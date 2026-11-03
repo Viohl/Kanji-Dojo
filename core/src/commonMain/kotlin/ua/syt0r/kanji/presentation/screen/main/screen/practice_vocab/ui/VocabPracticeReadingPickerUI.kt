@@ -138,8 +138,11 @@ fun VocabPracticeReadingPickerUI(
                 }
             },
             onClick = {
+                // A stray second tap can land after the next card has loaded,
+                // when no reading is selected yet; ignore it instead of crashing.
+                val selected = selectedAnswer ?: return@ExpandablePracticeAnswerButtonsRow
                 val updatedAnswer = it.copy(
-                    mistakes = if (selectedAnswer!!.isCorrect) 0 else 1
+                    mistakes = if (selected.isCorrect) 0 else 1
                 )
                 onNextClick(updatedAnswer)
             },
