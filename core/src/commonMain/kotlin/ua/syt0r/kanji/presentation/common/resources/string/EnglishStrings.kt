@@ -67,6 +67,7 @@ object EnglishStrings : Strings {
     override val letterPractice: LetterPracticeStrings = EnglishLetterPracticeStrings
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
+    override val notes: NotesStrings = EnglishNotesStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -684,6 +685,31 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
         "$it of 2500 most used kanji in newspapers"
     }
 
+}
+
+object EnglishNotesStrings : NotesStrings {
+    override val sectionTitle: String = "Notes"
+    override val myNoteLabel: String = "My note"
+    override val myNoteHint: String = "Add a note of your own"
+    override val claudeLabel: String = "Claude"
+    override val editButton: String = "Edit my note"
+    override val addButton: String = "Add a note"
+    override val dialogTitle: String = "My note"
+    override val dialogSave: String = "Save"
+    override val dialogCancel: String = "Cancel"
+    override val showMore: String = "Show more"
+    override val showLess: String = "Show less"
+    override val folderTitle: String = "Notes folder"
+    override val folderNotSet: String = "Not set. Choose a folder to import Claude's notes and export yours"
+    override val lastImport: (String?) -> String = {
+        if (it == null) "Not imported yet" else "Last import: $it"
+    }
+    override val folderDialogMessage: String =
+        "Claude's notes are imported from claude-notes.json in this folder when the app is opened. Your notes are written to my-notes.json."
+    override val folderChoose: String = "Choose folder"
+    override val folderChange: String = "Change"
+    override val folderClear: String = "Clear"
+    override val folderClose: String = "Close"
 }
 
 object EnglishReminderNotificationStrings : ReminderNotificationStrings {

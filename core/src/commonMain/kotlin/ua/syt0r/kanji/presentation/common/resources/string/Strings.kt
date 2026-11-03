@@ -81,6 +81,7 @@ interface Strings {
     val vocabPractice: VocabPracticeStrings
 
     val info: InfoScreenStrings
+    val notes: NotesStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -609,6 +610,28 @@ interface InfoScreenStrings {
     val gradeMessage: (grade: Int) -> String
     val jlptMessage: (level: Int) -> String
     val frequencyMessage: (frequency: Int) -> String
+}
+
+interface NotesStrings {
+    val sectionTitle: String
+    val myNoteLabel: String
+    val myNoteHint: String
+    val claudeLabel: String
+    val editButton: String
+    val addButton: String
+    val dialogTitle: String
+    val dialogSave: String
+    val dialogCancel: String
+    val showMore: String
+    val showLess: String
+    val folderTitle: String
+    val folderNotSet: String
+    val lastImport: (formattedTime: String?) -> String
+    val folderDialogMessage: String
+    val folderChoose: String
+    val folderChange: String
+    val folderClear: String
+    val folderClose: String
 }
 
 interface ReminderNotificationStrings {

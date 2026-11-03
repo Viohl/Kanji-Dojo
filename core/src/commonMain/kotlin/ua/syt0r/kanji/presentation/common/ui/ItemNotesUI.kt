@@ -1,0 +1,264 @@
+package ua.syt0r.kanji.presentation.common.ui
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import org.koin.compose.koinInject
+import ua.syt0r.kanji.core.notes.ItemNotes
+import ua.syt0r.kanji.core.notes.NoteTarget
+import ua.syt0r.kanji.core.notes.NotesManager
+import ua.syt0r.kanji.presentation.common.MultiplatformDialog
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+
+private const val CollapsedNoteMaxLines = 2
+private const val AutosaveDelayMillis = 2000L
+
+@Composable
+fun rememberItemNotes(
+    target: NoteTarget,
+    notesManager: NotesManager = koinInject()
+): State<ItemNotes?> {
+    // Keyed by target so another item's notes are never shown while the new ones load
+    return produceState<ItemNotes?>(initialValue = null, target) {
+        notesManager.observeNotes(target).collect { value = it }
+    }
+}
+
+/**
+ * Notes shown on practice screens. Only call this once the answer has been revealed, so the notes
+ * never give the answer away. Includes a button to write or edit my note.
+ */
+@Composable
+fun ItemNotesPracticeSection(
+    target: NoteTarget,
+    modifier: Modifier = Modifier,
+    notesManager: NotesManager = koinInject()
+) {
+    val strings = resolveString { notes }
+    val notes = rememberItemNotes(target, notesManager).value ?: return
+
+    var showEditDialog by remember(target) { mutableStateOf(false) }
+    if (showEditDialog) {
+        MyNoteEditDialog(
+            initialText = notes.mine?.text.orEmpty(),
+            onDismissRequest = { showEditDialog = false },
+            onSave = {
+                notesManager.saveMyNote(target, it)
+                showEditDialog = false
+            }
+        )
+    }
+
+    Column(
+        modifier = modifier.widthIn(max = 400.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+
+        notes.mine?.let {
+            NoteLabel(strings.myNoteLabel)
+            CollapsibleNoteText(text = it.text, resetKey = target)
+        }
+
+        notes.claude?.let {
+            NoteLabel(strings.claudeLabel)
+            CollapsibleNoteText(text = it.text, resetKey = target)
+        }
+
+        TextButton(
+            onClick = { showEditDialog = true },
+            modifier = Modifier.align(Alignment.End)
+        ) {
+            Icon(Icons.Outlined.EditNote, null, Modifier.padding(end = 4.dp))
+            Text(if (notes.mine == null) strings.addButton else strings.editButton)
+        }
+
+    }
+}
+
+/**
+ * Notes section of the info screen: my note is edited inline and saved when editing finishes
+ * (focus lost, leaving the screen, or a pause in typing); Claude's note is read-only.
+ */
+@Composable
+fun ItemNotesInfoSection(
+    target: NoteTarget,
+    modifier: Modifier = Modifier,
+    notesManager: NotesManager = koinInject()
+) {
+    val strings = resolveString { notes }
+    val notes = rememberItemNotes(target, notesManager).value
+
+    var text by rememberSaveable(target) { mutableStateOf<String?>(null) }
+    var isFocused by remember(target) { mutableStateOf(false) }
+    var lastSavedText by remember(target) { mutableStateOf<String?>(null) }
+
+    // Follow the stored note while not editing, so changes made elsewhere show up here
+    LaunchedEffect(notes, isFocused) {
+        if (notes == null || isFocused) return@LaunchedEffect
+        val stored = notes.mine?.text.orEmpty()
+        lastSavedText = stored
+        text = stored
+    }
+
+    val saveIfChanged = {
+        val current = text
+        if (current != null && lastSavedText != null && current.trim() != lastSavedText!!.trim()) {
+            notesManager.saveMyNote(target, current)
+            lastSavedText = current.trim()
+        }
+    }
+    val updatedSaveIfChanged = rememberUpdatedState(saveIfChanged)
+
+    LaunchedEffect(target) {
+        snapshotFlow { text }.collectLatest {
+            delay(AutosaveDelayMillis)
+            updatedSaveIfChanged.value()
+        }
+    }
+
+    DisposableEffect(target) {
+        onDispose { updatedSaveIfChanged.value() }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+
+        Text(
+            text = strings.sectionTitle,
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        OutlinedTextField(
+            value = text.orEmpty(),
+            onValueChange = { text = it },
+            enabled = text != null,
+            label = { Text(strings.myNoteLabel) },
+            placeholder = { Text(strings.myNoteHint) },
+            minLines = 2,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged {
+                    if (isFocused && !it.isFocused) saveIfChanged()
+                    isFocused = it.isFocused
+                }
+        )
+
+        notes?.claude?.let {
+            NoteLabel(strings.claudeLabel)
+            SelectionContainer {
+                Text(
+                    text = it.text,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+    }
+}
+
+@Composable
+fun MyNoteEditDialog(
+    initialText: String,
+    onDismissRequest: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    val strings = resolveString { notes }
+    var text by rememberSaveable { mutableStateOf(initialText) }
+
+    MultiplatformDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(strings.dialogTitle) },
+        content = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = { Text(strings.myNoteHint) },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)
+            )
+        },
+        buttons = {
+            TextButton(onClick = onDismissRequest) { Text(strings.dialogCancel) }
+            TextButton(onClick = { onSave(text) }) { Text(strings.dialogSave) }
+        }
+    )
+}
+
+@Composable
+private fun NoteLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** Long notes are collapsed to a couple of lines; tap to expand or collapse. */
+@Composable
+private fun CollapsibleNoteText(
+    text: String,
+    resetKey: Any
+) {
+    val strings = resolveString { notes }
+    var expanded by remember(resetKey, text) { mutableStateOf(false) }
+    var isOverflowing by remember(resetKey, text) { mutableStateOf(false) }
+    val canToggle = isOverflowing || expanded
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(enabled = canToggle) { expanded = !expanded }
+            .animateContentSize()
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = if (expanded) Int.MAX_VALUE else CollapsedNoteMaxLines,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded) isOverflowing = it.hasVisualOverflow }
+        )
+        if (canToggle) {
+            Text(
+                text = if (expanded) strings.showLess else strings.showMore,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}

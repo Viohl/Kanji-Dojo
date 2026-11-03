@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.core.notes.NoteTarget
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.updateTransition
@@ -196,6 +198,18 @@ fun LetterPracticeWritingInfoSection(
                     if (state.value == currentSectionData)
                         onExpressionSectionCoordinatesUpdate(null)
                 }
+            }
+
+            // Once the character is revealed (written, or shown in study mode)
+            val isCharacterRevealed = state.value.let {
+                it.characterData.character == currentSectionData.characterData.character &&
+                        (it.revealCharacter || it.isStudyMode)
+            }
+            if (isCharacterRevealed) {
+                ItemNotesPracticeSection(
+                    target = NoteTarget.letter(currentSectionData.characterData.character),
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
             }
 
             Spacer(modifier = Modifier.height(extraBottomPaddingState.value))

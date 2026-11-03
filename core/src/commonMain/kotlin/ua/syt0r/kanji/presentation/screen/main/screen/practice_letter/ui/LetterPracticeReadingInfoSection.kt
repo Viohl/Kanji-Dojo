@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.core.notes.NoteTarget
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -67,6 +69,13 @@ fun LetterPracticeReadingInfoSection(
                 )
             }
 
+        }
+
+        if (revealed.value) {
+            ItemNotesPracticeSection(
+                target = NoteTarget.letter(state.itemData.character),
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         }
 
     }

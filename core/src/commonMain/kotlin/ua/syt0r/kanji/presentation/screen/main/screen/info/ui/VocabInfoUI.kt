@@ -49,6 +49,7 @@ import ua.syt0r.kanji.presentation.common.collectAsState
 import ua.syt0r.kanji.presentation.common.theme.neutralTextButtonColors
 import ua.syt0r.kanji.presentation.common.trackList
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesInfoSection
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
@@ -89,6 +90,13 @@ fun VocabInfoUI(
 
                 item { VocabReadingSection(vocabData.word) }
 
+                item(key = "notes") {
+                    ItemNotesInfoSection(
+                        target = vocabData.noteTarget,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    )
+                }
+
                 expandableSenseSection(
                     senseList = vocabData.senseList,
                     expanded = senseExpanded
@@ -125,6 +133,13 @@ fun VocabInfoUI(
                         .fillMaxHeight()
                 ) {
                     item { VocabReadingSection(vocabData.word) }
+
+                    item(key = "notes") {
+                        ItemNotesInfoSection(
+                            target = vocabData.noteTarget,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+                    }
 
                     expandableSenseSection(
                         senseList = vocabData.senseList,

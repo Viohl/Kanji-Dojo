@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.info.ui
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -14,12 +15,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ExtraSpacer
 import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
 import ua.syt0r.kanji.presentation.common.collectAsState
 import ua.syt0r.kanji.presentation.common.trackList
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesInfoSection
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalUI
@@ -112,6 +116,7 @@ fun LetterInfoUI(
         ) {
 
             letterHeading(letterData)
+            letterNotes(letterData)
 
             infoScreenExpandableVocabSection(
                 expanded = vocabExpanded,
@@ -144,6 +149,7 @@ fun LetterInfoUI(
                     .fillMaxHeight()
             ) {
                 letterHeading(letterData)
+                letterNotes(letterData)
                 listSpacerState.ExtraSpacer(this)
             }
 
@@ -175,4 +181,13 @@ fun LetterInfoUI(
 
     }
 
+}
+
+private fun LazyListScope.letterNotes(letterData: LetterInfoData) {
+    item(key = "notes") {
+        ItemNotesInfoSection(
+            target = NoteTarget.letter(letterData.character),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        )
+    }
 }

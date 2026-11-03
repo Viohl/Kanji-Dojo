@@ -64,6 +64,7 @@ object JapaneseStrings : Strings {
     override val letterPractice: LetterPracticeStrings = JapaneseLetterPracticeStrings
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
+    override val notes: NotesStrings = JapaneseNotesStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -629,6 +630,31 @@ object JapaneseInfoScreenStrings : InfoScreenStrings {
         "新聞頻出漢字の2500中${it}番目"
     }
 
+}
+
+object JapaneseNotesStrings : NotesStrings {
+    override val sectionTitle: String = "メモ"
+    override val myNoteLabel: String = "自分のメモ"
+    override val myNoteHint: String = "メモを追加"
+    override val claudeLabel: String = "Claude"
+    override val editButton: String = "メモを編集"
+    override val addButton: String = "メモを追加"
+    override val dialogTitle: String = "自分のメモ"
+    override val dialogSave: String = "保存"
+    override val dialogCancel: String = "キャンセル"
+    override val showMore: String = "もっと見る"
+    override val showLess: String = "閉じる"
+    override val folderTitle: String = "メモフォルダ"
+    override val folderNotSet: String = "未設定。フォルダを選択すると、Claudeのメモを読み込み、自分のメモを書き出します"
+    override val lastImport: (String?) -> String = {
+        if (it == null) "まだ読み込まれていません" else "最終読み込み: $it"
+    }
+    override val folderDialogMessage: String =
+        "アプリを開くと、このフォルダの claude-notes.json からClaudeのメモを読み込みます。自分のメモは my-notes.json に書き出されます。"
+    override val folderChoose: String = "フォルダを選択"
+    override val folderChange: String = "変更"
+    override val folderClear: String = "解除"
+    override val folderClose: String = "閉じる"
 }
 
 object JapaneseReminderNotificationStrings : ReminderNotificationStrings {

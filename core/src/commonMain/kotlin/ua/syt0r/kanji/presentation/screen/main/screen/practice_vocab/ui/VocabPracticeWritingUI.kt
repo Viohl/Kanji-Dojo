@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
+import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -246,6 +248,12 @@ private fun Progress(
                 )
             }
 
+        }
+
+        if (revealAnswer.value) {
+            ItemNotesPracticeSection(
+                target = reviewState.vocabReference.toNoteTarget()
+            )
         }
     }
 

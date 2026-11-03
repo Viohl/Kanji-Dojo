@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
+import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -87,6 +89,14 @@ fun VocabPracticeReadingPickerUI(
                     }
                 }
             )
+
+            // Only after a reading is picked, so notes never give the answer away
+            if (selectedAnswer != null) {
+                ItemNotesPracticeSection(
+                    target = reviewState.vocabReference.toNoteTarget(),
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

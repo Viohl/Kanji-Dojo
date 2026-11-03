@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
+import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -142,6 +144,13 @@ fun VocabPracticeFlashcardUI(
 
                 sentenceUI(reviewState.showAnswer.value)
 
+            }
+
+            if (reviewState.showAnswer.value) {
+                Spacer(Modifier.height(Dimens.SpacingMid))
+                ItemNotesPracticeSection(
+                    target = reviewState.vocabReference.toNoteTarget()
+                )
             }
 
         }

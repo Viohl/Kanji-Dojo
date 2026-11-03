@@ -5,11 +5,13 @@ import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
+import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.presentation.common.paginateable
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabInfoData
+import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 
 class InfoLoadVocabStateUseCase(
     private val appDataRepository: AppDataRepository
@@ -59,7 +61,12 @@ class InfoLoadVocabStateUseCase(
             word = targetWord,
             senseList = matchingSenses,
             detailedJapaneseWord = detailedWord,
-            sentences = sentencePaginateable
+            sentences = sentencePaginateable,
+            noteTarget = when {
+                // Same key the practice screens use for the deck card this screen was opened from
+                data.kanaReading != null -> data.toNoteTarget()
+                else -> NoteTarget.word(targetWord.id, reading.kanjiReading, reading.kanaReading)
+            }
         )
 
         return ScreenState.Loaded.Vocab(vocabInfoData)

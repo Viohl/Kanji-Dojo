@@ -8,6 +8,7 @@ import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.KanaReading
+import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalsSectionData
 
@@ -27,6 +28,10 @@ sealed interface InfoScreenData {
     ) : InfoScreenData
 
 }
+
+/** Note key for a word referenced from a deck card (dictionary ID, else readings). */
+fun InfoScreenData.Vocab.toNoteTarget(): NoteTarget =
+    NoteTarget.word(id, kanjiReading, kanaReading.orEmpty())
 
 fun JapaneseWord.toInfoScreenData() = InfoScreenData.Vocab(
     id = id,
@@ -72,7 +77,8 @@ data class VocabInfoData(
     val word: JapaneseWord,
     val senseList: List<Sense>,
     val detailedJapaneseWord: DetailedJapaneseWord,
-    val sentences: Paginateable<Sentence>
+    val sentences: Paginateable<Sentence>,
+    val noteTarget: NoteTarget
 ) {
 
     data class Sense(
