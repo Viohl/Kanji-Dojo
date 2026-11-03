@@ -103,7 +103,9 @@ class DefaultNotesManager(
                 Logger.d("Database replaced, resyncing notes")
                 appPreferences.notesLastImportFingerprint.set(null)
                 importClaudeNotes()
-                requestExport()
+                // Don't let a backup without my notes (e.g. from before notes existed) wipe
+                // the copy in my-notes.json; it's rewritten on my next change instead
+                if (repository.getAllByAuthor(NoteAuthor.Me).isNotEmpty()) requestExport()
             }
         }
     }

@@ -124,11 +124,15 @@ fun ItemNotesInfoSection(
     var text by rememberSaveable(target) { mutableStateOf<String?>(null) }
     var isFocused by remember(target) { mutableStateOf(false) }
     var lastSavedText by remember(target) { mutableStateOf<String?>(null) }
+    // Text handed to the save queue but not yet seen back from the database
+    var pendingText by remember(target) { mutableStateOf<String?>(null) }
 
     // Follow the stored note while not editing, so changes made elsewhere show up here
     LaunchedEffect(notes, isFocused) {
         if (notes == null || isFocused) return@LaunchedEffect
         val stored = notes.mine?.text.orEmpty()
+        if (pendingText != null && stored != pendingText) return@LaunchedEffect
+        pendingText = null
         lastSavedText = stored
         text = stored
     }
@@ -138,6 +142,7 @@ fun ItemNotesInfoSection(
         if (current != null && lastSavedText != null && current.trim() != lastSavedText!!.trim()) {
             notesManager.saveMyNote(target, current)
             lastSavedText = current.trim()
+            pendingText = current.trim()
         }
     }
     val updatedSaveIfChanged = rememberUpdatedState(saveIfChanged)
@@ -167,7 +172,11 @@ fun ItemNotesInfoSection(
             value = text.orEmpty(),
             onValueChange = { text = it },
             enabled = text != null,
-            label = { Text(strings.myNoteLabel) },
+            // M3 hides the placeholder behind the label until focused, so an empty
+            // unfocused field shows the hint as its label instead
+            label = {
+                Text(if (text.isNullOrEmpty() && !isFocused) strings.myNoteHint else strings.myNoteLabel)
+            },
             placeholder = { Text(strings.myNoteHint) },
             minLines = 2,
             modifier = Modifier
