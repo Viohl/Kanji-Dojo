@@ -21,7 +21,6 @@ import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
-import kotlin.math.min
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
@@ -160,6 +159,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     }
 
     private suspend fun updateState() {
+        selectNextItem()
         val item = queue.getOrNull(0)
         if (item == null) {
             immediateFinish()
@@ -184,18 +184,25 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private fun placeItemBackToQueue(
         updatedQueueItem: QueueItem
     ) {
-        val nextReviewTime = getExpectedReviewTime(updatedQueueItem.srsCard)
-        val insertPosition = queue.asSequence()
-            .map { getExpectedReviewTime(it.srsCard) }
-            .indexOfFirst { nextReviewTime < it }
-            .takeIf { it != -1 }
-            ?.let {
-                if (it == 0 && queue.size > 0) min(MIN_QUEUE_POSITION_SHIFT - 1, queue.size)
-                else min(it, MAX_QUEUE_POSITION_SHIFT - 1)
-            }
-            ?: min(queue.size, MAX_QUEUE_POSITION_SHIFT - 1)
+        // Learning cards go to the back; selectNextItem() decides when they come up again
+        queue.add(updatedQueueItem)
+    }
 
-        queue.add(insertPosition, updatedQueueItem)
+    /**
+     * Moves the item that should be shown next to the front of the queue:
+     * 1. a repeat card whose interval has elapsed (earliest first),
+     * 2. otherwise the next card not yet seen this session,
+     * 3. otherwise (only learning cards remain) the one due soonest.
+     */
+    private fun selectNextItem() {
+        if (queue.size < 2) return
+        val now = timeUtils.now()
+        val nextIndex = queue.withIndex()
+            .filter { it.value.repeats > 0 && getExpectedReviewTime(it.value.srsCard) <= now }
+            .minByOrNull { getExpectedReviewTime(it.value.srsCard) }?.index
+            ?: queue.indexOfFirst { it.repeats == 0 }.takeIf { it != -1 }
+            ?: queue.withIndex().minBy { getExpectedReviewTime(it.value.srsCard) }.index
+        if (nextIndex != 0) queue.add(0, queue.removeAt(nextIndex))
     }
 
     private fun getExpectedReviewTime(srsItem: SrsCard): Instant {
@@ -234,11 +241,6 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         reviewHistoryRepository.addReview(item)
     }
 
-
-    companion object {
-        private const val MIN_QUEUE_POSITION_SHIFT = 3
-        private const val MAX_QUEUE_POSITION_SHIFT = 10
-    }
 
 }
 
