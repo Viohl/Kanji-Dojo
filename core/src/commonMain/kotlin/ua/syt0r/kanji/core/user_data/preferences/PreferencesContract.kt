@@ -47,6 +47,10 @@ interface PreferencesContract {
         val tutorialSeen: SuspendedProperty<Boolean>
         val generalDashboardStudyTargets: SuspendedProperty<Map<String, Boolean>>
 
+        val notesFolderUri: SuspendedProperty<String?>
+        val notesLastImportFingerprint: SuspendedProperty<String?>
+        val notesLastImportTime: SuspendedProperty<Instant?>
+
         val letterDashboardPracticeType: SuspendedProperty<PreferencesLetterPracticeType>
         val letterDashboardSortByTime: SuspendedProperty<Boolean>
 

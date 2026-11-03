@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.SqlDelightAppDataRepository
 import ua.syt0r.kanji.core.backup.BackupManager
+import ua.syt0r.kanji.core.notes.addNotesDefinitions
 import ua.syt0r.kanji.core.backup.BackupRestoreCompletionNotifier
 import ua.syt0r.kanji.core.backup.BackupRestoreEventsProvider
 import ua.syt0r.kanji.core.backup.BackupRestoreObservable
@@ -41,6 +42,7 @@ val coreModule = module {
     addSyncDefinitions()
     addAccountDefinitions()
     addUserDataDatabaseDefinitions()
+    addNotesDefinitions()
 
     single<AnalyticsManager> { PrintAnalyticsManager() }
 

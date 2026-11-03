@@ -218,4 +218,27 @@ class AppPreferences(
         affectSync = true
     )
 
+    // Device-specific (folder permission is granted per install), so excluded from backups
+
+    override val notesFolderUri: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "notes_folder_uri",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val notesLastImportFingerprint: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "notes_last_import_fingerprint",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val notesLastImportTime: SuspendedProperty<Instant?> = createNullableProperty(
+        type = InstantSuspendedPropertyType,
+        key = "notes_last_import_time",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
 }

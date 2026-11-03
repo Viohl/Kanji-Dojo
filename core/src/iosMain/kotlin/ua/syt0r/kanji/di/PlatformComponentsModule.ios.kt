@@ -8,6 +8,8 @@ import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.notes.NoOpNotesFolderAccess
+import ua.syt0r.kanji.core.notes.NotesFolderAccess
 import ua.syt0r.kanji.IosMainBuildConfig
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.IosAppDataDatabaseProvider
@@ -35,6 +37,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContr
 actual val platformComponentsModule: Module = module {
 
     factory { LoggerConfiguration(true) }
+
+    single<NotesFolderAccess> { NoOpNotesFolderAccess }
 
     factory<HttpClientEngineFactory<*>> { Darwin }
 
