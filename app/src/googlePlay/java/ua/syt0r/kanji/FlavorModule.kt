@@ -19,6 +19,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.account.AccountScreenContr
 import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenContent
 import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidNotesFolderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidReminderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.settingItemsQualifier
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
@@ -67,7 +68,8 @@ val flavorModule = module {
     factory(settingItemsQualifier) {
         listOf(
             get<GooglePlayAnalyticsSettingListItem>(),
-            get<AndroidReminderSettingListItem>()
+            get<AndroidReminderSettingListItem>(),
+            get<AndroidNotesFolderSettingListItem>()
         )
     }
 

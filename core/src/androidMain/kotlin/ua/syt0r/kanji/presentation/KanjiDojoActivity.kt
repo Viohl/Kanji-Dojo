@@ -9,6 +9,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import org.koin.android.ext.android.inject
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
 
@@ -16,6 +17,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
 
     private val deepLinkHandler by inject<DeepLinkHandler>()
     private val themeManager by inject<ThemeManager>()
+    private val notesManager by inject<NotesManager>()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +34,17 @@ open class KanjiDojoActivity : AppCompatActivity() {
                 deepLinkHandler = deepLinkHandler
             )
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // App start and every return to the foreground
+        notesManager.onAppForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        notesManager.onAppBackground()
     }
 
     override fun onNewIntent(intent: Intent) {

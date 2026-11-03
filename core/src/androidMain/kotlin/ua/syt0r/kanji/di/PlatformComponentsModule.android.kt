@@ -21,6 +21,8 @@ import ua.syt0r.kanji.core.backup.BackupArchiveHandler
 import ua.syt0r.kanji.core.file.AndroidPlatformFileHandler
 import ua.syt0r.kanji.core.file.PlatformFileHandler
 import ua.syt0r.kanji.core.logger.LoggerConfiguration
+import ua.syt0r.kanji.core.notes.AndroidNotesFolderAccess
+import ua.syt0r.kanji.core.notes.NotesFolderAccess
 import ua.syt0r.kanji.core.notification.ReminderNotificationContract
 import ua.syt0r.kanji.core.notification.ReminderNotificationHandleScheduledActionUseCase
 import ua.syt0r.kanji.core.notification.ReminderNotificationManager
@@ -35,6 +37,7 @@ import ua.syt0r.kanji.core.user_data.AndroidUserDataDatabasePlatformHandler
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
 import ua.syt0r.kanji.presentation.backupScreenComponents
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidNotesFolderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidReminderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.settingItemsQualifier
 
@@ -133,9 +136,18 @@ actual val platformComponentsModule: Module = module {
         )
     }
 
+    single<NotesFolderAccess> {
+        AndroidNotesFolderAccess(
+            contentResolver = androidContext().contentResolver
+        )
+    }
+
+    factory { AndroidNotesFolderSettingListItem(notesManager = get()) }
+
     factory(settingItemsQualifier) {
         listOf(
-            get<AndroidReminderSettingListItem>()
+            get<AndroidReminderSettingListItem>(),
+            get<AndroidNotesFolderSettingListItem>()
         )
     }
 
