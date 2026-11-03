@@ -1,0 +1,10 @@
+PRAGMA user_version = 13;
+
+CREATE TABLE IF NOT EXISTS item_note (
+    item_type TEXT NOT NULL,   -- 'letter' or 'word'
+    item_key TEXT NOT NULL,    -- the character itself, or the word key
+    author TEXT NOT NULL,      -- 'me' or 'claude'
+    text TEXT NOT NULL,
+    updated_at INTEGER NOT NULL, -- epoch milliseconds
+    PRIMARY KEY (item_type, item_key, author)
+);

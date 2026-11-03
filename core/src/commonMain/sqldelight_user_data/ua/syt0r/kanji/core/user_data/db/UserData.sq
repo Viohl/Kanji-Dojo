@@ -1,4 +1,4 @@
-PRAGMA user_version = 12;
+PRAGMA user_version = 13;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -267,3 +267,35 @@ SELECT id, text, timestamp, translation, annotatedTextJson
 FROM text_analysis
 ORDER BY timestamp DESC
 LIMIT :offset, :limit;
+
+
+------- ITEM NOTES -------
+
+CREATE TABLE IF NOT EXISTS item_note (
+    item_type TEXT NOT NULL,   -- 'letter' or 'word'
+    item_key TEXT NOT NULL,    -- the character itself, or the word key
+    author TEXT NOT NULL,      -- 'me' or 'claude'
+    text TEXT NOT NULL,
+    updated_at INTEGER NOT NULL, -- epoch milliseconds
+    PRIMARY KEY (item_type, item_key, author)
+);
+
+getItemNotes:
+SELECT * FROM item_note
+WHERE item_type = :itemType AND item_key = :itemKey;
+
+upsertItemNote:
+INSERT OR REPLACE INTO item_note(item_type, item_key, author, text, updated_at)
+VALUES (?, ?, ?, ?, ?);
+
+deleteItemNote:
+DELETE FROM item_note
+WHERE item_type = :itemType AND item_key = :itemKey AND author = :author;
+
+getItemNotesByAuthor:
+SELECT * FROM item_note
+WHERE author = :author
+ORDER BY item_type, item_key;
+
+deleteItemNotesByAuthor:
+DELETE FROM item_note WHERE author = :author;

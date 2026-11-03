@@ -3,6 +3,9 @@ package ua.syt0r.kanji.core.user_data.database
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
+import ua.syt0r.kanji.core.notes.ItemNote
+import ua.syt0r.kanji.core.notes.NoteAuthor
+import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import kotlin.time.Duration
@@ -75,4 +78,15 @@ interface TextAnalysisRepository : ObservableRepository {
     suspend fun add(data: TextAnalysisData)
     suspend fun getCount(): Long
     suspend fun get(offset: Long, limit: Long): List<TextAnalysisData>
+}
+
+interface ItemNoteRepository : ObservableRepository {
+    suspend fun getNotes(target: NoteTarget): List<ItemNote>
+    suspend fun upsert(note: ItemNote)
+    suspend fun delete(target: NoteTarget, author: NoteAuthor)
+    suspend fun getAllByAuthor(author: NoteAuthor): List<ItemNote>
+    suspend fun deleteAllByAuthor(author: NoteAuthor)
+
+    /** Applies deletes then upserts in a single transaction. */
+    suspend fun applyChanges(upserts: List<ItemNote>, deletes: List<Pair<NoteTarget, NoteAuthor>>)
 }
