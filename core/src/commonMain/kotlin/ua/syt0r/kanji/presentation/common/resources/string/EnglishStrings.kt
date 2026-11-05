@@ -77,6 +77,7 @@ object EnglishStrings : Strings {
     override val wordReading: WordReadingStrings = EnglishWordReadingStrings
     override val textAnalysis: TextAnalysisStrings = EnglishTextAnalysisStrings
     override val infoExtras: InfoExtrasStrings = EnglishInfoExtrasStrings
+    override val typeface: TypefaceStrings = EnglishTypefaceStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -1023,4 +1024,10 @@ object EnglishInfoExtrasStrings : InfoExtrasStrings {
     }
     override val decksTitle: String = "In my decks"
     override val lookalikesTitle: String = "Lookalikes"
+}
+
+object EnglishTypefaceStrings : TypefaceStrings {
+    override val varyTitle: String = "Vary the typeface on cards"
+    override val varyMessage: String =
+        "Shows the word or kanji being asked about in a different typeface each time: the system one, Mincho or a textbook style"
 }

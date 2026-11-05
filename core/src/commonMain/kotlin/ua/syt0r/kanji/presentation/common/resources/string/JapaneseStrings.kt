@@ -74,6 +74,7 @@ object JapaneseStrings : Strings {
     override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
     override val textAnalysis: TextAnalysisStrings = JapaneseTextAnalysisStrings
     override val infoExtras: InfoExtrasStrings = JapaneseInfoExtrasStrings
+    override val typeface: TypefaceStrings = JapaneseTypefaceStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -964,4 +965,10 @@ object JapaneseInfoExtrasStrings : InfoExtrasStrings {
     }
     override val decksTitle: String = "所属デッキ"
     override val lookalikesTitle: String = "似ている漢字"
+}
+
+object JapaneseTypefaceStrings : TypefaceStrings {
+    override val varyTitle: String = "カードの書体を変える"
+    override val varyMessage: String =
+        "出題される単語や漢字を、毎回、システム書体・明朝体・教科書体のいずれかで表示します"
 }

@@ -1,5 +1,10 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.credits
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import ua.syt0r.kanji.Res
+
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,7 +35,15 @@ import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A typeface bundled with the app. [licensePath] is the OFL.txt shipped with it. */
+private data class BundledFontCredit(val name: String, val licensePath: String)
+
+private val BundledFontCredits = listOf(
+    BundledFontCredit("Noto Serif JP (Mincho)", "files/OFL-NotoSerifJP.txt"),
+    BundledFontCredit("Klee One (textbook)", "files/OFL-KleeOne.txt")
+)
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalResourceApi::class)
 @Composable
 fun CreditsScreen(
     state: MainNavigationState
@@ -53,6 +66,28 @@ fun CreditsScreen(
 
         LaunchedEffect(Unit) {
             libsState.value = getCreditsUseCase()
+        }
+
+        var selectedFont by remember { mutableStateOf<BundledFontCredit?>(null) }
+        selectedFont?.let { font ->
+            var licenseText by remember(font) { mutableStateOf<String?>(null) }
+            LaunchedEffect(font) {
+                licenseText = runCatching { Res.readBytes(font.licensePath).decodeToString() }
+                    .getOrDefault("Can't find license text")
+            }
+            MultiplatformDialog(
+                onDismissRequest = { selectedFont = null },
+                title = { Text("License") },
+                content = {
+                    Text(
+                        text = licenseText ?: "",
+                        modifier = Modifier.verticalScroll(rememberScrollState())
+                    )
+                },
+                buttons = {
+                    TextButton(onClick = { selectedFont = null }) { Text("Close") }
+                }
+            )
         }
 
         var selectedLib by remember { mutableStateOf<Library?>(null) }
@@ -88,6 +123,13 @@ fun CreditsScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        items(BundledFontCredits) { font ->
+                            AppListItem(
+                                onClick = { selectedFont = font },
+                                headlineContent = { Text(font.name) },
+                                supportingContent = { Text("SIL Open Font License 1.1") }
+                            )
+                        }
                         items(it.libraries) {
                             AppListItem(
                                 onClick = { selectedLib = it },

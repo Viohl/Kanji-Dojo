@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
@@ -42,8 +43,12 @@ fun LetterPracticeReadingInfoSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
+        val promptFont = rememberCardPromptFontFamily(state)
+            .takeIf { state.itemData is LetterPracticeItemData.KanjiReadingData }
+
         Text(
             text = state.itemData.character,
+            fontFamily = promptFont,
             fontSize = 80.textDp,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )

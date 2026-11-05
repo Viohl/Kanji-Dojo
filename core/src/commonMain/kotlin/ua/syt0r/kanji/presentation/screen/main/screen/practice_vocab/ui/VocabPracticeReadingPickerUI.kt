@@ -65,6 +65,7 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -122,12 +123,16 @@ fun VocabPracticeReadingPickerUI(
         val rightColor = MaterialTheme.extraColorScheme.success
         val wrongColor = MaterialTheme.colorScheme.error
 
+        val promptFont = rememberCardPromptFontFamily(reviewState)
+
         CenteredBoxWithSide(
             placeSideContentAtStart = false,
             centerContent = {
                 FuriganaText(
                     furiganaString = reviewState.displayReading.value,
-                    textStyle = MaterialTheme.typography.displayLarge,
+                    textStyle = MaterialTheme.typography.displayLarge.run {
+                        if (promptFont != null) copy(fontFamily = promptFont) else this
+                    },
                     annotationTextStyle = MaterialTheme.typography.bodyLarge,
                     annotatedCompoundColor = {
                         when (partMarks[it]) {

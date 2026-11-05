@@ -31,6 +31,7 @@ import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
 import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -85,13 +86,19 @@ fun VocabPracticeFlashcardUI(
             )
         }
 
+        // With the meaning in front the word is the answer, which keeps the normal font
+        val promptFont = rememberCardPromptFontFamily(reviewState)
+            .takeIf { !reviewState.showMeaningInFront }
+
         val wordUI = @Composable { furigana: FuriganaString ->
             CenteredBoxWithSide(
                 placeSideContentAtStart = false,
                 centerContent = {
                     FuriganaText(
                         furiganaString = furigana,
-                        textStyle = MaterialTheme.typography.displayLarge,
+                        textStyle = MaterialTheme.typography.displayLarge.run {
+                            if (promptFont != null) copy(fontFamily = promptFont) else this
+                        },
                         annotationTextStyle = MaterialTheme.typography.bodyLarge
                     )
                 },

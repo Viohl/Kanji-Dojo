@@ -93,6 +93,9 @@ interface PreferencesContract {
         val vocabSentenceFurigana: SuspendedProperty<Boolean>
         val vocabAutoPlayAudio: SuspendedProperty<Boolean>
 
+        /** Draws the prompt of reading cards in a typeface picked at random for each review. */
+        val varyCardTypeface: SuspendedProperty<Boolean>
+
     }
 
 }

@@ -91,6 +91,7 @@ interface Strings {
     val wordReading: WordReadingStrings
     val textAnalysis: TextAnalysisStrings
     val infoExtras: InfoExtrasStrings
+    val typeface: TypefaceStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -803,4 +804,9 @@ interface InfoExtrasStrings {
     val gradeName: (Int) -> String
     val decksTitle: String
     val lookalikesTitle: String
+}
+
+interface TypefaceStrings {
+    val varyTitle: String
+    val varyMessage: String
 }

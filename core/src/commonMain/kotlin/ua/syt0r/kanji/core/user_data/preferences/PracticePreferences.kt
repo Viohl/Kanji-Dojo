@@ -109,4 +109,10 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val varyCardTypeface: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vary_card_typeface",
+        initialValue = { false }
+    )
+
 }
