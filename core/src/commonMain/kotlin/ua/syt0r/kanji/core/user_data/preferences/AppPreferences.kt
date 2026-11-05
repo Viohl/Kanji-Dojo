@@ -267,4 +267,11 @@ class AppPreferences(
             initialValue = { null }
         )
 
+    override val dailyBackupLastStudyDate: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "daily_backup_last_study_date",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
 }

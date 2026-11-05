@@ -1,9 +1,12 @@
 package ua.syt0r.kanji.core.notes
 
 import org.koin.core.module.Module
+import ua.syt0r.kanji.core.folder_sync.DailyFolderBackup
+import ua.syt0r.kanji.core.folder_sync.DefaultDailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.DefaultPracticeSessionExporter
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionExporter
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
+import ua.syt0r.kanji.core.time.getDayStart
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 
 /** [NotesFolderAccess] is provided by each platform module. */
@@ -33,5 +36,16 @@ fun Module.addNotesDefinitions() {
     }
 
     single<PracticeSessionRecorder> { get<PracticeSessionExporter>() }
+
+    single<DailyFolderBackup> {
+        val preferences = get<PreferencesContract.AppPreferences>()
+        DefaultDailyFolderBackup(
+            folderUri = preferences.notesFolderUri,
+            lastBackupStudyDate = preferences.dailyBackupLastStudyDate,
+            dayStart = { preferences.getDayStart() },
+            folderAccess = get(),
+            backupManager = get()
+        )
+    }
 
 }

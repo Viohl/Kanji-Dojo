@@ -13,7 +13,10 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.readUserVersion
@@ -45,6 +48,11 @@ class DefaultUserDataDatabaseManager(
         value = DatabaseState.Disconnected
     )
 
+    // A backup can now start by itself while the rest of the app is busy. Closing the connection
+    // has to wait for transactions in progress, and new ones for the connection to come back.
+    private val disconnectGate = Mutex()
+    private val activeTransactions = MutableStateFlow(0)
+
     init {
         coroutineScope.launch { connectToDatabase() }
     }
@@ -74,15 +82,19 @@ class DefaultUserDataDatabaseManager(
 
     override suspend fun withDisconnectedDatabase(scope: suspend (info: UserDatabaseInfo) -> Unit) {
         withContext(dispatcher) {
-            val databaseInfo = withConnectedDatabase {
-                getActiveDatabaseInfo().also { closeConnection() }
+            disconnectGate.withLock {
+                activeTransactions.first { it == 0 }
+
+                val databaseInfo = withConnectedDatabase {
+                    getActiveDatabaseInfo().also { closeConnection() }
+                }
+
+                state.value = DatabaseState.Disconnected
+                val result = runCatching { scope(databaseInfo) }
+                connectToDatabase()
+
+                result.exceptionOrNull()?.let { throw it }
             }
-
-            state.value = DatabaseState.Disconnected
-            val result = runCatching { scope(databaseInfo) }
-            connectToDatabase()
-
-            result.exceptionOrNull()?.let { throw it }
         }
     }
 
@@ -98,9 +110,14 @@ class DefaultUserDataDatabaseManager(
         block: UserDataQueries.() -> T
     ): T {
         Logger.d(">> transaction isWritingChanges[$isWritingChanges]")
-        var result = withConnectedDatabase {
-            val queries = database.userDataQueries
-            queries.transactionWithResult { block(queries) }
+        disconnectGate.withLock { activeTransactions.update { it + 1 } }
+        val result = try {
+            withConnectedDatabase {
+                val queries = database.userDataQueries
+                queries.transactionWithResult { block(queries) }
+            }
+        } finally {
+            activeTransactions.update { it - 1 }
         }
         if (isWritingChanges) updateLocalDataTimestampUseCase()
         Logger.d("<< transaction isWritingChanges[$isWritingChanges]")
