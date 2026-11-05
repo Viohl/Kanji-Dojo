@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.credits
 
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -36,6 +37,8 @@ import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 /** A typeface bundled with the app. [licensePath] is the OFL.txt shipped with it. */
+private const val PitchAccentCreditUrl = "https://github.com/mifunetoshiro/kanjium"
+
 private data class BundledFontCredit(val name: String, val licensePath: String)
 
 private val BundledFontCredits = listOf(
@@ -128,6 +131,16 @@ fun CreditsScreen(
                                 onClick = { selectedFont = font },
                                 headlineContent = { Text(font.name) },
                                 supportingContent = { Text("SIL Open Font License 1.1") }
+                            )
+                        }
+                        item {
+                            val uriHandler = LocalUriHandler.current
+                            AppListItem(
+                                onClick = { uriHandler.openUri(PitchAccentCreditUrl) },
+                                headlineContent = { Text("Kanjium pitch accent data") },
+                                supportingContent = {
+                                    Text("CC BY-SA 4.0 · $PitchAccentCreditUrl")
+                                }
                             )
                         }
                         items(it.libraries) {

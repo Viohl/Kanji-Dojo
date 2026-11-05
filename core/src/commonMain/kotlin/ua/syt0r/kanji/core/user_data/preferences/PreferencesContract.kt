@@ -98,6 +98,7 @@ interface PreferencesContract {
 
         /** Draws the prompt of reading cards in a typeface picked at random for each review. */
         val varyCardTypeface: SuspendedProperty<Boolean>
+        val showPitchAccent: SuspendedProperty<Boolean>
 
     }
 

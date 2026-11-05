@@ -76,6 +76,7 @@ object JapaneseStrings : Strings {
     override val textAnalysis: TextAnalysisStrings = JapaneseTextAnalysisStrings
     override val infoExtras: InfoExtrasStrings = JapaneseInfoExtrasStrings
     override val typeface: TypefaceStrings = JapaneseTypefaceStrings
+    override val pitchAccent: PitchAccentStrings = JapanesePitchAccentStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -1042,4 +1043,10 @@ object JapaneseWidgetStrings : WidgetStrings {
     override val pinShortcut: String = "ホーム画面に追加"
     override val pinUnsupported: String = "このランチャーはショートカットを追加できません"
     override val pinnedShortcutLabel: (String) -> String = { it }
+}
+
+object JapanesePitchAccentStrings : PitchAccentStrings {
+    override val settingTitle: String = "アクセントを表示"
+    override val settingMessage: String = "単語の読みの高い拍の上に線を引き、下がり目に印を付けます"
+    override val accentNumber: (Int) -> String = { "[$it]" }
 }

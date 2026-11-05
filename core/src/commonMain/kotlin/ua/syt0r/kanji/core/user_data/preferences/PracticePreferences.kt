@@ -115,4 +115,10 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "show_pitch_accent",
+        initialValue = { true }
+    )
+
 }

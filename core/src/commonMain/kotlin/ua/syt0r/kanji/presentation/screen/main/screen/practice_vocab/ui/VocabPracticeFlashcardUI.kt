@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
@@ -147,6 +148,7 @@ fun VocabPracticeFlashcardUI(
                 if (reviewState.showAnswer.value) {
                     Spacer(Modifier.height(8.dp))
                     wordUI(reviewState.reading)
+                    PitchAccentForWord(reviewState.reading)
                     sentenceUI(true)
                 }
 
@@ -156,6 +158,7 @@ fun VocabPracticeFlashcardUI(
                 wordUI(text)
 
                 if (reviewState.showAnswer.value) {
+                    PitchAccentForWord(reviewState.reading)
                     Spacer(Modifier.height(Dimens.SpacingMid))
                     meaningUI()
                 }

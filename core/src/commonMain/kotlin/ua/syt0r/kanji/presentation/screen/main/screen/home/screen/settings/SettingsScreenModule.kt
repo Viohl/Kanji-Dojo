@@ -6,6 +6,7 @@ import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DefaultHomeTabSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VaryTypefaceSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.PitchAccentSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DayStartSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyTargetSettingItem
 
@@ -28,7 +29,8 @@ val settingsScreenModule = module {
             DefaultHomeTabSettingItem(appPreferences = get()),
             DayStartSettingItem(appPreferences = get()),
             DailyTargetSettingItem(appPreferences = get()),
-            VaryTypefaceSettingItem(practicePreferences = get())
+            VaryTypefaceSettingItem(practicePreferences = get()),
+            PitchAccentSettingItem(practicePreferences = get())
         )
     }
 

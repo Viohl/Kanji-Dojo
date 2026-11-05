@@ -59,6 +59,14 @@ val coreModule = module {
         )
     }
 
+    single {
+        ua.syt0r.kanji.core.pitch.PitchAccentDictionary(
+            loadText = {
+                ua.syt0r.kanji.core.pitch.gunzip(Res.readBytes("files/accents.txt.gz")).decodeToString()
+            }
+        )
+    }
+
     single<AnalyticsManager> { PrintAnalyticsManager() }
 
     single<AppDataRepository> {

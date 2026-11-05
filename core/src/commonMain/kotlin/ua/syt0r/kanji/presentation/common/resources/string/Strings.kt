@@ -93,6 +93,7 @@ interface Strings {
     val textAnalysis: TextAnalysisStrings
     val infoExtras: InfoExtrasStrings
     val typeface: TypefaceStrings
+    val pitchAccent: PitchAccentStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -870,4 +871,10 @@ interface WidgetStrings {
     val pinShortcut: String
     val pinUnsupported: String
     val pinnedShortcutLabel: (deckTitle: String) -> String
+}
+
+interface PitchAccentStrings {
+    val settingTitle: String
+    val settingMessage: String
+    val accentNumber: (Int) -> String
 }

@@ -79,6 +79,7 @@ object EnglishStrings : Strings {
     override val textAnalysis: TextAnalysisStrings = EnglishTextAnalysisStrings
     override val infoExtras: InfoExtrasStrings = EnglishInfoExtrasStrings
     override val typeface: TypefaceStrings = EnglishTypefaceStrings
+    override val pitchAccent: PitchAccentStrings = EnglishPitchAccentStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -1101,4 +1102,11 @@ object EnglishWidgetStrings : WidgetStrings {
     override val pinShortcut: String = "Add to home screen"
     override val pinUnsupported: String = "This launcher can't add shortcuts"
     override val pinnedShortcutLabel: (String) -> String = { it }
+}
+
+object EnglishPitchAccentStrings : PitchAccentStrings {
+    override val settingTitle: String = "Show pitch accent"
+    override val settingMessage: String =
+        "Draws a line over the high morae of a word's reading, with a mark where the pitch drops"
+    override val accentNumber: (Int) -> String = { "[$it]" }
 }

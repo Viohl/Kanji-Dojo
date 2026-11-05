@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info.ui
 
+import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -249,6 +250,8 @@ private fun VocabReadingSection(word: JapaneseWord) {
             }
         }
         }
+
+        PitchAccentForWord(writtenForm = reading.kanjiReading, reading = reading.kanaReading)
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),

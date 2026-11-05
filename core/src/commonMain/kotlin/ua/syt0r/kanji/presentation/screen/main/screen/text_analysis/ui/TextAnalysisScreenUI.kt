@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.ui
 
+import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -486,11 +487,18 @@ private fun WordListItem(
             )
         },
         supportingContent = {
-            Text(
-                text = word.word.glossary.firstOrNull().orEmpty(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column {
+                PitchAccentForWord(
+                    writtenForm = word.word.reading.kanjiReading,
+                    reading = word.word.reading.kanaReading,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = word.word.glossary.firstOrNull().orEmpty(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         },
         trailingContent = {
             val (label, color) = when (word.status) {
