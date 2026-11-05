@@ -1,137 +1,52 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.text_analysis
 
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
-import ua.syt0r.kanji.core.app_data.data.VocabReading
+import ua.syt0r.kanji.core.app_data.data.FuriganaString
+import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 
+sealed interface TextAnalysisState {
 
-sealed interface TextAnalysisInputState {
+    data object Empty : TextAnalysisState
 
-    data class Typing(
-        val input: MutableState<String>,
-        val isInputValid: State<Boolean>,
-        val submit: () -> Unit
-    ) : TextAnalysisInputState
+    data class Analysing(val text: String) : TextAnalysisState
 
-    data class Loading(
-        val input: String
-    ) : TextAnalysisInputState
+    data class Analysed(val analysis: TextAnalysis) : TextAnalysisState
+
+    data class Error(val message: String) : TextAnalysisState
 
 }
 
-sealed interface TextAnalysisContentState {
+data class TextAnalysis(
+    val text: String,
+    val segments: List<TextAnalysisSegment>,
+    /** Each dictionary word of the text once, in the order they first appear. */
+    val words: List<TextAnalysisWord>,
+    /** The kanji of the text, each once. */
+    val kanji: List<String>
+)
 
-    object Empty : TextAnalysisContentState
+sealed interface TextAnalysisSegment {
 
-    data class Loaded(
-        val contentMode: State<TextAnalysisContentMode>,
-        val result: TextAnalysisResult,
-    ) : TextAnalysisContentState
+    data class Plain(val text: String) : TextAnalysisSegment
 
-}
-
-sealed interface TextAnalysisContentMode {
-
-    data class Browse(
-        val furigana: MutableState<Boolean>,
-        val highlight: MutableState<Boolean>,
-        val alternativeWords: Set<TextAnalysisNode.Word>,
-        val switchToSaveLettersMode: () -> Unit
-    ) : TextAnalysisContentMode
-
-    data class SaveLetters(
-        val letters: List<String>,
-        val selected: State<Set<String>>,
-        val toggleSelection: (String) -> Unit,
-        val selectAll: () -> Unit,
-        val selectNone: () -> Unit,
-        val selectAllKanji: () -> Unit,
-        val switchToBrowseMode: () -> Unit
-    ) : TextAnalysisContentMode
-
-}
-
-sealed interface TextAnalysisResult {
-
-    data class Success(
-        val text: String,
-        val translation: String,
-        val nodeList: List<TextAnalysisNode>,
-        val letters: List<String>,
-        val alternativeWords: Set<TextAnalysisNode.Word>
-    ) : TextAnalysisResult
-
-    data class Error(
-        val message: String
-    ) : TextAnalysisResult
-
-}
-
-sealed interface TextAnalysisNode {
-
-    data class Text(
-        val value: String
-    ) : TextAnalysisNode
+    data object LineBreak : TextAnalysisSegment
 
     data class Word(
-        val sequence: Long?,
-        val text: String,
-        val reading: VocabReading,
-        val cards: List<CardData>,
-        val highlightPartOfSpeech: PartOfSpeech?
-    ) : TextAnalysisNode
-
-    data class Compound(
-        val childNodeList: List<TextAnalysisNode>
-    ) : TextAnalysisNode
-
-    data class Error(
-        val text: String?
-    ) : TextAnalysisNode
-
-    data class AlternativeGroup(
-        val childNodeList: List<TextAnalysisNode>
-    ) : TextAnalysisNode
-
-    data class CardData(
-        val sequence: Long?,
-        val reading: VocabReading,
-        val notes: List<String>,
-        val glossary: List<String>,
-        val partOfSpeech: List<PartOfSpeech>
-    )
-
-    enum class PartOfSpeech(regexPattern: String) {
-        Noun("^(n|n-adv|n-pr|n-pref|n-suf|n-t|adj-no)\$"),
-        Verb("^v.*"),
-        Adjective("^adj.*"),
-        Particle("^prt\$"),
-        Suffix("^suf\$"),
-        Prefix("^pref\$"),
-        Expression("^exp\$"),
-        Counter("^ctr\$"),
-        Interjection("^int\$"),
-        Conjunction("^conj\$"),
-        Pronoun("^pn\$"),
-        Number("^num\$"),
-        Adverb("^adv.*"),
-        Auxiliary("^aux.*"),
-        Copula("^cop\$"),
-        Unclassified("^unc\$");
-
-        val regex = Regex(regexPattern)
-
-        companion object {
-
-            fun detect(tag: String): PartOfSpeech? {
-                return entries.firstOrNull { it.regex.matches(tag) }
-            }
-
-            fun detectAll(tags: List<String>): Set<PartOfSpeech> {
-                return tags.mapNotNull { detect(it) }.toSet()
-            }
-
-        }
-    }
+        val surface: String,
+        /** Null if the word has no kanji or its reading is unknown. */
+        val furigana: FuriganaString?,
+        /** A word I know: its furigana can be hidden. */
+        val isKnown: Boolean,
+        /** The dictionary word it opens; null when the dictionary doesn't have it. */
+        val dictionaryWord: JapaneseWord?
+    ) : TextAnalysisSegment
 
 }
+
+enum class TextAnalysisWordStatus { Known, InDeck, New }
+
+data class TextAnalysisWord(
+    /** Unique within an analysis: dictionary id and reading. */
+    val key: String,
+    val word: JapaneseWord,
+    val status: TextAnalysisWordStatus
+)

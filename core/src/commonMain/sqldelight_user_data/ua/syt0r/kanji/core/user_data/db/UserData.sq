@@ -325,6 +325,13 @@ FROM text_analysis
 ORDER BY timestamp DESC
 LIMIT :offset, :limit;
 
+deleteTextAnalysisDataWithText:
+DELETE FROM text_analysis WHERE text = :text;
+
+keepLatestTextAnalysisData:
+DELETE FROM text_analysis
+WHERE id NOT IN (SELECT id FROM text_analysis ORDER BY timestamp DESC, id DESC LIMIT :count);
+
 
 ------- ITEM NOTES -------
 

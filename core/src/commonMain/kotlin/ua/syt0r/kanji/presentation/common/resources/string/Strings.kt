@@ -758,4 +758,24 @@ interface TextAnalysisStrings {
     val onDeviceDescription: String
     val onDeviceUnavailable: String
     val close: String
+    val title: String
+    val historyTitle: String
+    val historyEmpty: String
+    val showHistory: String
+    val showAnalysis: String
+    val settings: String
+    val inputPlaceholder: String
+    val analyse: String
+    val characterCount: (count: Int, limit: Int) -> String
+    val emptyMessage: String
+    val error: (message: String) -> String
+    val hideKnownFurigana: String
+    val wordsTitle: (count: Int) -> String
+    val noWords: String
+    val statusKnown: String
+    val statusInDeck: String
+    val statusNew: String
+    val tickedCount: (count: Int) -> String
+    val addWords: String
+    val addKanji: String
 }

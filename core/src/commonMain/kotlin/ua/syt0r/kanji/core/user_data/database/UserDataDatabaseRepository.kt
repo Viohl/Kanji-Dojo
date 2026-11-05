@@ -88,7 +88,8 @@ interface ReviewHistoryRepository {
 }
 
 interface TextAnalysisRepository : ObservableRepository {
-    suspend fun add(data: TextAnalysisData)
+    /** Adds [data], replacing an earlier analysis of the same text, and keeps the [keepLatest] newest. */
+    suspend fun add(data: TextAnalysisData, keepLatest: Int)
     suspend fun getCount(): Long
     suspend fun get(offset: Long, limit: Long): List<TextAnalysisData>
 }

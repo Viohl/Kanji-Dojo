@@ -953,4 +953,24 @@ object EnglishTextAnalysisStrings : TextAnalysisStrings {
     override val onDeviceDescription: String = "Kuromoji with the IPADIC dictionary. Works offline; no account needed."
     override val onDeviceUnavailable: String = "Not available on this platform"
     override val close: String = "Close"
+    override val title: String = "Text analysis"
+    override val historyTitle: String = "Recent"
+    override val historyEmpty: String = "Nothing analysed yet"
+    override val showHistory: String = "Recent analyses"
+    override val showAnalysis: String = "Back to analysis"
+    override val settings: String = "How text is analysed"
+    override val inputPlaceholder: String = "Japanese text to analyse"
+    override val analyse: String = "Analyse"
+    override val characterCount: (count: Int, limit: Int) -> String = { count, limit -> "$count/$limit" }
+    override val emptyMessage: String = "Type or paste Japanese text, or select text in another app and choose Kanji Dojo."
+    override val error: (message: String) -> String = { "Couldn't analyse the text: $it" }
+    override val hideKnownFurigana: String = "Hide furigana for words I know"
+    override val wordsTitle: (count: Int) -> String = { if (it == 1) "1 word" else "$it words" }
+    override val noWords: String = "No dictionary words in this text"
+    override val statusKnown: String = "Known"
+    override val statusInDeck: String = "In a deck"
+    override val statusNew: String = "New"
+    override val tickedCount: (count: Int) -> String = { "$it ticked" }
+    override val addWords: String = "Add new words to a deck…"
+    override val addKanji: String = "Add kanji to a letter deck…"
 }

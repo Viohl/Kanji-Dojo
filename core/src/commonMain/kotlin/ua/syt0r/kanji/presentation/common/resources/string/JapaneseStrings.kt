@@ -894,4 +894,24 @@ object JapaneseTextAnalysisStrings : TextAnalysisStrings {
     override val onDeviceDescription: String = "Kuromoji（IPADIC辞書）を使います。オフラインで動作し、アカウントは不要です。"
     override val onDeviceUnavailable: String = "この環境では使えません"
     override val close: String = "閉じる"
+    override val title: String = "テキスト分析"
+    override val historyTitle: String = "最近の分析"
+    override val historyEmpty: String = "まだ分析したテキストはありません"
+    override val showHistory: String = "最近の分析"
+    override val showAnalysis: String = "分析に戻る"
+    override val settings: String = "分析の方法"
+    override val inputPlaceholder: String = "分析する日本語の文"
+    override val analyse: String = "分析する"
+    override val characterCount: (count: Int, limit: Int) -> String = { count, limit -> "$count/$limit" }
+    override val emptyMessage: String = "日本語を入力するか貼り付けてください。他のアプリで文字を選んで「Kanji Dojo」を選ぶこともできます。"
+    override val error: (message: String) -> String = { "分析できませんでした：$it" }
+    override val hideKnownFurigana: String = "知っている語のふりがなを隠す"
+    override val wordsTitle: (count: Int) -> String = { "単語 ${it}語" }
+    override val noWords: String = "辞書にある単語はありません"
+    override val statusKnown: String = "既知"
+    override val statusInDeck: String = "デッキにあり"
+    override val statusNew: String = "新出"
+    override val tickedCount: (count: Int) -> String = { "${it}語を選択中" }
+    override val addWords: String = "新しい単語をデッキに追加…"
+    override val addKanji: String = "漢字を文字デッキに追加…"
 }

@@ -11,8 +11,9 @@ class SqlDelightTextAnalysisRepository(
 ) : ObservableUserDataRepository(manager),
     TextAnalysisRepository {
 
-    override suspend fun add(data: TextAnalysisData) = writeTransaction {
+    override suspend fun add(data: TextAnalysisData, keepLatest: Int) = writeTransaction {
         data.run {
+            deleteTextAnalysisDataWithText(text)
             insertTextAnalysisData(
                 text = text,
                 timestamp = timestamp.toEpochMilliseconds(),
@@ -20,6 +21,7 @@ class SqlDelightTextAnalysisRepository(
                 annotatedTextJson = annotatedTextJson
             )
         }
+        keepLatestTextAnalysisData(keepLatest.toLong())
     }
 
     override suspend fun getCount(): Long = readTransaction {
@@ -36,7 +38,7 @@ class SqlDelightTextAnalysisRepository(
         ) { id, text, timestamp, translation, annotatedTextJson ->
             TextAnalysisData(
                 text = text,
-                timestamp = Instant.fromEpochSeconds(timestamp),
+                timestamp = Instant.fromEpochMilliseconds(timestamp),
                 translation = translation,
                 annotatedTextJson = annotatedTextJson
             )

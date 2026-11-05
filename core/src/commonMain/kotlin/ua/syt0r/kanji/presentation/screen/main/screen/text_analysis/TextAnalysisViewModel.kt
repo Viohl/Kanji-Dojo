@@ -1,251 +1,197 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.text_analysis
 
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import org.jetbrains.compose.resources.getString
-import ua.syt0r.kanji.Res
-import ua.syt0r.kanji.core.app_data.data.VocabReading
+import ua.syt0r.kanji.core.WordReadingOption
+import ua.syt0r.kanji.core.WordReadingOptionsLoader
+import ua.syt0r.kanji.core.app_data.AppDataRepository
+import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.claude_sets.ClaudeSuggestedWord
+import ua.syt0r.kanji.core.claude_sets.ResolvedSuggestedWord
+import ua.syt0r.kanji.core.claude_sets.SuggestedWordResolver
 import ua.syt0r.kanji.core.japanese.analysis.AnalysedSegment
 import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
-import ua.syt0r.kanji.core.japanese.analysis.WordClass
 import ua.syt0r.kanji.core.japanese.isKanji
-import ua.syt0r.kanji.core.launcherLambda
 import ua.syt0r.kanji.core.user_data.database.TextAnalysisData
 import ua.syt0r.kanji.core.user_data.database.TextAnalysisRepository
-import ua.syt0r.kanji.error_unknown
-import ua.syt0r.kanji.presentation.common.paginateable
-import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.use_case.CreateAnalysisResultUseCase
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
+import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.use_case.WordStudySnapshot
+import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.use_case.WordStudyStatusLoader
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class TextAnalysisViewModel(
     private val viewModelScope: CoroutineScope,
     private val analysisRepository: TextAnalysisRepository,
     private val textAnalyzer: JapaneseTextAnalyzer,
-    private val createAnalysisResultUseCase: CreateAnalysisResultUseCase
+    private val studyStatusLoader: WordStudyStatusLoader,
+    private val appDataRepository: AppDataRepository,
+    vocabPracticeRepository: VocabPracticeRepository
 ) {
 
-    private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
-    val state: StateFlow<ScreenState> = _state
+    val input = mutableStateOf("")
+    val hideKnownFurigana = mutableStateOf(false)
 
-    init {
-        viewModelScope.launch { _state.value = createNormalState() }
+    /** Keys of the words ticked in the list; new words are ticked after each analysis. */
+    val tickedWords = mutableStateOf<Set<String>>(emptySet())
+
+    private val _state = MutableStateFlow<TextAnalysisState>(TextAnalysisState.Empty)
+    val state: StateFlow<TextAnalysisState> = _state
+
+    /** Texts analysed before, newest first. */
+    val history: StateFlow<List<String>> = analysisRepository.changesFlow
+        .onStart { emit(Unit) }
+        .map { analysisRepository.get(0, TextAnalysisContract.HISTORY_LIMIT.toLong()).map { it.text } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val deckWordResolver = SuggestedWordResolver(appDataRepository, vocabPracticeRepository)
+
+    val isAvailable: Boolean get() = textAnalyzer.isAvailable
+
+    private var analysisJob: Job? = null
+    private var initialTextHandled = false
+
+    /** Analyses text handed to the screen when it opens; only once, not again on recomposition. */
+    fun analyseInitialText(text: String) {
+        if (initialTextHandled) return
+        initialTextHandled = true
+        input.value = text.take(TextAnalysisContract.INPUT_LIMIT)
+        submit()
     }
 
-    private suspend fun createNormalState(): ScreenState.Loaded {
-        val displayedResult = MutableStateFlow<TextAnalysisResult?>(null)
+    fun submit() {
+        val text = input.value.trim()
+        if (text.isEmpty() || text.length > TextAnalysisContract.INPUT_LIMIT) return
+        analyse(text, save = true)
+    }
 
-        val contentState: StateFlow<TextAnalysisContentState> = displayedResult
-            .flatMapLatest { createContentStateFlow(it) }
-            .stateIn(viewModelScope)
+    fun openFromHistory(text: String) {
+        input.value = text
+        analyse(text, save = false)
+    }
 
-        val requestsChannel = Channel<String>()
+    /** After words were added to a deck: look up which words are known or in a deck again. */
+    fun refreshStatuses() {
+        val current = _state.value as? TextAnalysisState.Analysed ?: return
+        analyse(current.analysis.text, save = false, showLoading = false)
+    }
 
-        val requestInputFlow = requestsChannel.consumeAsFlow().transform { input ->
-            emit(TextAnalysisInputState.Loading(input))
-            val analysisResult = analyzeText(input)
-            displayedResult.emit(analysisResult)
-            val resultInputState = when (analysisResult) {
-                is TextAnalysisResult.Success -> createNewInputState(requestsChannel)
-                is TextAnalysisResult.Error -> createNewInputState(requestsChannel, input)
+    fun toggleWord(key: String) {
+        tickedWords.value = tickedWords.value.let { if (key in it) it - key else it + key }
+    }
+
+    private fun analyse(text: String, save: Boolean, showLoading: Boolean = true) {
+        analysisJob?.cancel()
+        analysisJob = viewModelScope.launch {
+            if (showLoading) _state.value = TextAnalysisState.Analysing(text)
+            val result = try {
+                val analysis = buildAnalysis(text)
+                if (save) {
+                    analysisRepository.add(
+                        data = TextAnalysisData(
+                            text = text,
+                            timestamp = Clock.System.now(),
+                            translation = "",
+                            annotatedTextJson = ""
+                        ),
+                        keepLatest = TextAnalysisContract.HISTORY_LIMIT
+                    )
+                }
+                TextAnalysisState.Analysed(analysis)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                TextAnalysisState.Error(e.message ?: e::class.simpleName.orEmpty())
             }
-            emit(resultInputState)
-        }
-
-        val inputState: StateFlow<TextAnalysisInputState> = requestInputFlow
-            .onStart { emit(createNewInputState(requestsChannel)) }
-            .stateIn(viewModelScope)
-
-        val historyState = analysisRepository.changesFlow
-            .onStart { emit(Unit) }
-            .map { getLatestHistory() }
-            .stateIn(viewModelScope)
-
-        return ScreenState.Loaded(
-            contentState = contentState,
-            inputState = inputState,
-            history = historyState,
-            setContent = { displayedResult.value = it }
-        )
-    }
-
-    private suspend fun analyzeText(input: String): TextAnalysisResult {
-        return runCatching {
-            val result = createResult(input)
-            analysisRepository.add(
-                TextAnalysisData(
-                    text = input,
-                    timestamp = Clock.System.now(),
-                    translation = "",
-                    annotatedTextJson = ""
-                )
-            )
-            result
-        }.getOrElse {
-            TextAnalysisResult.Error(
-                message = it.message ?: getString(Res.string.error_unknown)
-            )
+            if (result is TextAnalysisState.Analysed) {
+                tickedWords.value = result.analysis.words
+                    .filter { it.status == TextAnalysisWordStatus.New }
+                    .map { it.key }
+                    .toSet()
+            }
+            _state.value = result
         }
     }
 
-    private suspend fun createResult(text: String): TextAnalysisResult.Success {
+    private suspend fun buildAnalysis(text: String): TextAnalysis {
         val analysed = textAnalyzer.analyze(text)
-        return createAnalysisResultUseCase(
-            text = text,
-            translation = "",
-            nodeList = analysed.segments.map { it.toNode() }
-        )
-    }
+        val snapshot = studyStatusLoader.load()
 
-    private fun AnalysedSegment.toNode(): TextAnalysisNode = when (this) {
-        is AnalysedSegment.Plain -> TextAnalysisNode.Text(text)
-        is AnalysedSegment.Word -> TextAnalysisNode.Word(
-            sequence = match?.id,
-            text = word.surface,
-            reading = VocabReading(
-                kanjiReading = word.surface.takeIf { furigana != null },
-                kanaReading = word.reading ?: word.surface,
-                furigana = furigana
-            ),
-            cards = listOfNotNull(
-                match?.let {
-                    TextAnalysisNode.CardData(
-                        sequence = it.id,
-                        reading = it.reading,
-                        notes = emptyList(),
-                        glossary = it.glossary,
-                        partOfSpeech = it.partOfSpeechList.mapNotNull { tag ->
-                            TextAnalysisNode.PartOfSpeech.detect(tag)
-                        }
+        val segments = analysed.segments.flatMap { segment ->
+            when (segment) {
+                is AnalysedSegment.Plain -> segment.text.toPlainSegments()
+                is AnalysedSegment.Word -> listOf(
+                    TextAnalysisSegment.Word(
+                        surface = segment.word.surface,
+                        furigana = segment.furigana,
+                        isKnown = snapshot.isKnown(segment.match, segment.word.surface),
+                        dictionaryWord = segment.match
                     )
-                }
-            ),
-            highlightPartOfSpeech = when (word.wordClass) {
-                WordClass.Noun, WordClass.Pronoun -> TextAnalysisNode.PartOfSpeech.Noun
-                WordClass.Verb -> TextAnalysisNode.PartOfSpeech.Verb
-                WordClass.Adjective -> TextAnalysisNode.PartOfSpeech.Adjective
-                else -> null
-            }
-        )
-    }
-
-    private fun createContentStateFlow(
-        result: TextAnalysisResult?
-    ) = channelFlow<TextAnalysisContentState> {
-
-        if (result == null) {
-            send(TextAnalysisContentState.Empty)
-            return@channelFlow
-        }
-
-        val changeContentModeRequestsChannel = Channel<String>()
-
-        val browseContentMode = TextAnalysisContentMode.Browse(
-            furigana = mutableStateOf(true),
-            highlight = mutableStateOf(true),
-            alternativeWords = result.let { it as? TextAnalysisResult.Success }
-                ?.alternativeWords
-                ?: emptySet(),
-            switchToSaveLettersMode = launcherLambda {
-                val name = TextAnalysisContentMode.SaveLetters::class.simpleName!!
-                changeContentModeRequestsChannel.send(name)
-            }
-        )
-
-        val contentMode = mutableStateOf<TextAnalysisContentMode>(browseContentMode)
-
-        val state = TextAnalysisContentState.Loaded(
-            contentMode = contentMode,
-            result = result
-        )
-        send(state)
-
-        changeContentModeRequestsChannel.consumeAsFlow().collect { className ->
-            contentMode.value = when (className) {
-                TextAnalysisContentMode.Browse::class.simpleName -> browseContentMode
-
-                TextAnalysisContentMode.SaveLetters::class.simpleName -> {
-                    createSaveLettersContentMode(
-                        result = result as TextAnalysisResult.Success,
-                        switchToBrowseMode = launcherLambda {
-                            val name = TextAnalysisContentMode.Browse::class.simpleName!!
-                            changeContentModeRequestsChannel.send(name)
-                        }
-                    )
-                }
-
-                else -> error("Invalid content mode value[$className]")
-            }
-
-        }
-
-    }
-
-    private fun createSaveLettersContentMode(
-        result: TextAnalysisResult.Success,
-        switchToBrowseMode: () -> Unit
-    ): TextAnalysisContentMode.SaveLetters {
-        val lettersSet = result.letters.toSet()
-        val selected = mutableStateOf(emptySet<String>())
-
-        return TextAnalysisContentMode.SaveLetters(
-            letters = result.letters,
-            selected = selected,
-            toggleSelection = { word ->
-                selected.value = selected.value.let {
-                    if (it.contains(word)) it.minus(word)
-                    else it.plus(word)
-                }
-            },
-            selectAll = { selected.value = lettersSet },
-            selectNone = { selected.value = emptySet() },
-            selectAllKanji = {
-                selected.value = selected.value.plus(
-                    lettersSet.filter { it.first().isKanji() }
                 )
-            },
-            switchToBrowseMode = switchToBrowseMode
+            }
+        }
+
+        val words = analysed.segments.asSequence()
+            .filterIsInstance<AnalysedSegment.Word>()
+            .mapNotNull { it.match }
+            .distinctBy { it.key() }
+            .map { TextAnalysisWord(key = it.key(), word = it, status = snapshot.status(it)) }
+            .toList()
+
+        return TextAnalysis(
+            text = text,
+            segments = segments,
+            words = words,
+            kanji = text.filter { it.isKanji() }.map { it.toString() }.distinct()
         )
     }
 
-    private fun createNewInputState(
-        submitRequestsChannel: Channel<String>,
-        input: String = ""
-    ): TextAnalysisInputState {
-        val input = mutableStateOf(input)
-        return TextAnalysisInputState.Typing(
-            input = input,
-            isInputValid = derivedStateOf {
-                input.value.length <= TextAnalysisContract.INPUT_LIMIT
-            },
-            submit = { viewModelScope.launch { submitRequestsChannel.send(input.value) } }
-        )
+    private fun JapaneseWord.key(): String =
+        "$id|${reading.kanjiReading.orEmpty()}|${reading.kanaReading}"
+
+    private fun String.toPlainSegments(): List<TextAnalysisSegment> {
+        val lines = replace("\r\n", "\n").replace('\r', '\n').split('\n')
+        return lines.flatMapIndexed { index, line ->
+            listOfNotNull(
+                TextAnalysisSegment.LineBreak.takeIf { index > 0 },
+                line.takeIf { it.isNotEmpty() }?.let { TextAnalysisSegment.Plain(it) }
+            )
+        }
     }
 
-    private suspend fun getLatestHistory() = paginateable<TextAnalysisResult.Success>(
-        coroutineScope = viewModelScope,
-        limit = analysisRepository.getCount().toInt(),
-        loadMoreImmediately = true
-    ) { offset ->
-        // Analysis on the device is quick, so only the text is kept and analysed again
-        analysisRepository.get(
-            offset = offset.toLong(),
-            limit = 10
-        ).map { createResult(it.text) }
+    /** The ticked words, ready for the add-to-deck dialog with their reading choices. */
+    suspend fun tickedWordsForDeck(): List<ResolvedSuggestedWord> {
+        val analysis = (_state.value as? TextAnalysisState.Analysed)?.analysis ?: return emptyList()
+        val ticked = tickedWords.value
+        val optionsLoader = WordReadingOptionsLoader(appDataRepository)
+        return analysis.words.filter { it.key in ticked }.map { word ->
+            val reading = WordReadingOption(
+                kanjiReading = word.word.reading.kanjiReading,
+                kanaReading = word.word.reading.kanaReading
+            )
+            ResolvedSuggestedWord(
+                source = ClaudeSuggestedWord(
+                    key = word.key,
+                    written = reading.kanjiReading,
+                    kana = reading.kanaReading
+                ),
+                wordId = word.word.id,
+                reading = reading,
+                displayMeaning = word.word.combinedGlossary(),
+                cardMeaning = word.word.combinedGlossary(),
+                options = runCatching { optionsLoader.load(word.word.id, reading) }
+                    .getOrDefault(emptyList()),
+                isInDeck = word.status != TextAnalysisWordStatus.New
+            )
+        }
     }
 
 }
