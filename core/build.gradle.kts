@@ -184,4 +184,16 @@ buildConfig {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+
+    // The migration test reads this file; always re-run while it's set, as the file can change
+    val realDataDatabase = providers.environmentVariable("KD_TEST_DB").orElse("")
+    inputs.property("KD_TEST_DB", realDataDatabase)
+    outputs.upToDateWhen { realDataDatabase.get().isEmpty() }
+
+    testLogging { events("skipped", "failed") }
+    addTestOutputListener(
+        TestOutputListener { _, event ->
+            if (event.message.startsWith("[KD_TEST_DB]")) logger.lifecycle(event.message.trim())
+        }
+    )
 }
