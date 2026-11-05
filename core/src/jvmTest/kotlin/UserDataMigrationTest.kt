@@ -1,10 +1,14 @@
 import app.cash.sqldelight.db.AfterVersion
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import kotlinx.datetime.Instant
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabSense
+import ua.syt0r.kanji.core.srs.fsrs.DefaultFsrsScheduler
+import ua.syt0r.kanji.core.srs.fsrs.Fsrs5
+import ua.syt0r.kanji.core.srs.fsrs.FsrsReviewRating
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import java.io.File
 import kotlin.test.Test
@@ -182,7 +186,13 @@ class UserDataMigrationTest {
 
                 val after = RealDataSnapshot.takeFrom(driver)
                 assertEquals(before.reviewHistory, after.reviewHistory)
-                println("[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: ${after.summary()}")
+                assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
+                driver.assertLapsesMatchHistory()
+                println(
+                    "[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: " +
+                            "${after.reviewHistory.size} reviews, ${after.cardsWithoutLapses.size} cards, " +
+                            "lapses ${before.totalLapses} -> ${after.totalLapses}"
+                )
             }
         } finally {
             copy.parentFile.deleteRecursively()
@@ -191,13 +201,111 @@ class UserDataMigrationTest {
         assertEquals(sourceHash, source.sha256(), "$KD_TEST_DB_VARIABLE file was modified")
     }
 
+    @Test
+    fun recountReplaysHistoryAndChangesOnlyLapses() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        UserDataDatabase.Schema.create(driver)
+        driver.execAll("PRAGMA user_version = 13;")
+
+        // Inflated lapses, as the old scheduler left them; grades are 1 Again .. 4 Easy
+        driver.insertCard("twoLapses", 0, lapses = 9)
+        driver.insertHistory("twoLapses", 0, 1, 3, 1, 2, 3, 3, 1)
+        driver.insertCard("easyThenAgain", 1, lapses = 9)
+        driver.insertHistory("easyThenAgain", 1, 4, 1)
+        driver.insertCard("neverInReview", 10, lapses = 9)
+        driver.insertHistory("neverInReview", 10, 1, 1, 2, 1)
+        driver.insertCard("noHistory", 11, lapses = 9)
+        driver.insertCard("twoLapses", 12, lapses = 9) // Same key, its own history
+        driver.insertHistory("twoLapses", 12, 3, 3)
+        driver.insertHistory("historyWithoutCard", 0, 1, 3, 1)
+
+        // Inserted newest first: the replay must order by timestamp, not by row
+        driver.insertCard("outOfOrder", 0, lapses = 9)
+        listOf(3000L to 1, 1000L to 4, 2000L to 3).forEach { (timestamp, grade) ->
+            driver.insertReview("outOfOrder", 0, timestamp, grade)
+        }
+
+        val before = RealDataSnapshot.takeFrom(driver)
+        UserDataDatabase.Schema.migrate(driver, 13, currentVersion, *realMigrationHooks())
+
+        assertEquals(
+            mapOf(
+                "twoLapses|0" to 2L,
+                "easyThenAgain|1" to 1L,
+                "neverInReview|10" to 0L,
+                "noHistory|11" to 0L,
+                "twoLapses|12" to 0L,
+                "outOfOrder|0" to 1L
+            ),
+            driver.queryList("SELECT key, practice_type, lapses FROM fsrs_card;") {
+                "${it.getString(0)}|${it.getLong(1)}" to it.getLong(2)!!
+            }.toMap()
+        )
+
+        val after = RealDataSnapshot.takeFrom(driver)
+        assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
+        assertEquals(before.reviewHistory, after.reviewHistory)
+        driver.assertLapsesMatchHistory()
+    }
+
+    private fun SqlDriver.insertCard(key: String, practiceType: Long, lapses: Long) = execAll(
+        """
+        INSERT INTO fsrs_card(key, practice_type, status, stability, difficulty, lapses, repeats, last_review, interval)
+        VALUES ('$key', $practiceType, 2, 12.5, 4.25, $lapses, 6, 123456, 86400000);
+        """
+    )
+
+    private fun SqlDriver.insertHistory(key: String, practiceType: Long, vararg grades: Int) {
+        grades.forEachIndexed { index, grade ->
+            insertReview(key, practiceType, 1000L * (index + 1), grade)
+        }
+    }
+
+    private fun SqlDriver.insertReview(key: String, practiceType: Long, timestamp: Long, grade: Int) = execAll(
+        """
+        INSERT INTO review_history(key, practice_type, timestamp, duration, grade, mistakes, deck_id)
+        VALUES ('$key', $practiceType, $timestamp, 1000, $grade, 0, 1);
+        """
+    )
+
+    /**
+     * No card has more lapses than Again grades, and each count equals replaying its history
+     * through the real scheduler, which checks the hook's status machine against the app's.
+     */
+    private fun SqlDriver.assertLapsesMatchHistory() {
+        val history = queryList(
+            "SELECT key, practice_type, timestamp, grade FROM review_history ORDER BY timestamp;"
+        ) {
+            Triple(it.getString(0)!! to it.getLong(1)!!, it.getLong(2)!!, it.getLong(3)!!.toInt())
+        }.groupBy({ it.first }, { it.second to it.third })
+
+        val scheduler = DefaultFsrsScheduler(Fsrs5())
+        queryList("SELECT key, practice_type, lapses FROM fsrs_card;") {
+            Triple(it.getString(0)!! to it.getLong(1)!!, it.getLong(2)!!.toInt(), Unit)
+        }.forEach { (card, lapses, _) ->
+            val reviews = history[card].orEmpty()
+            val agains = reviews.count { (_, grade) -> grade == FsrsReviewRating.Again.grade }
+            assertTrue(lapses <= agains, "$card has $lapses lapses but $agains Again grades")
+
+            val replayed = reviews.fold(scheduler.newCard()) { fsrsCard, (timestamp, grade) ->
+                val answers = scheduler.schedule(fsrsCard, Instant.fromEpochMilliseconds(timestamp))
+                when (grade) {
+                    FsrsReviewRating.Again.grade -> answers.again
+                    FsrsReviewRating.Hard.grade -> answers.hard
+                    FsrsReviewRating.Good.grade -> answers.good
+                    else -> answers.easy
+                }
+            }
+            assertEquals(replayed.lapses, lapses, "Lapses of $card differ from the scheduler's replay")
+        }
+    }
+
     /** What the real-data check compares before and after upgrading. */
     private class RealDataSnapshot(
         val reviewHistory: List<String>,
-        val cardCount: Int,
+        val cardsWithoutLapses: List<String>,
+        val totalLapses: Long,
     ) {
-        fun summary() = "${reviewHistory.size} reviews, $cardCount cards"
-
         companion object {
             fun takeFrom(driver: SqlDriver) = RealDataSnapshot(
                 reviewHistory = driver.queryList(
@@ -206,7 +314,16 @@ class UserDataMigrationTest {
                     FROM review_history ORDER BY key, practice_type, timestamp;
                     """.trimIndent()
                 ) { cursor -> (0..6).joinToString("|") { cursor.getString(it).orEmpty() } },
-                cardCount = driver.queryLong("SELECT COUNT(*) FROM fsrs_card;").toInt()
+                cardsWithoutLapses = driver.queryList(
+                    """
+                    SELECT key, practice_type, status, repeats, last_review, interval, stability, difficulty
+                    FROM fsrs_card ORDER BY key, practice_type;
+                    """.trimIndent()
+                ) { cursor ->
+                    (0..5).joinToString("|") { cursor.getString(it).orEmpty() } +
+                            "|${cursor.getDouble(6)}|${cursor.getDouble(7)}"
+                },
+                totalLapses = driver.queryLong("SELECT IFNULL(SUM(lapses), 0) FROM fsrs_card;")
             )
         }
     }

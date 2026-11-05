@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.srs.fsrs.FsrsAlgorithm
 import ua.syt0r.kanji.core.srs.fsrs.FsrsAnswers
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Learning
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Relearning
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Review
@@ -113,6 +114,44 @@ class FsrsSchedulerTest {
 
         assertEquals(expectStability, resultStability)
         assertEquals(expectDifficulty, resultDifficulty)
+    }
+
+    private fun cardWithStatus(status: FsrsCardStatus) = FsrsCard(
+        status = status,
+        params = FsrsCardParams.Existing(difficulty = 5.0, stability = 10.0, reviewTime = now),
+        interval = 10.days,
+        lapses = 3,
+        repeats = 7
+    )
+
+    private fun assertLapses(answers: FsrsAnswers, again: Int, others: Int) {
+        assertEquals(again, answers.again.lapses, "Again")
+        assertEquals(others, answers.hard.lapses, "Hard")
+        assertEquals(others, answers.good.lapses, "Good")
+        assertEquals(others, answers.easy.lapses, "Easy")
+    }
+
+    @Test
+    fun onlyAgainOnReviewCardAddsLapse() {
+        val answers = scheduler.schedule(cardWithStatus(FsrsCardStatus.Review), now + 10.days)
+        assertLapses(answers, again = 4, others = 3)
+    }
+
+    @Test
+    fun newCardGradesAddNoLapse() {
+        assertLapses(scheduler.schedule(scheduler.newCard(), now), again = 0, others = 0)
+    }
+
+    @Test
+    fun learningCardGradesAddNoLapse() {
+        val answers = scheduler.schedule(cardWithStatus(Learning), now + 10.days)
+        assertLapses(answers, again = 3, others = 3)
+    }
+
+    @Test
+    fun relearningCardGradesAddNoLapse() {
+        val answers = scheduler.schedule(cardWithStatus(Relearning), now + 10.days)
+        assertLapses(answers, again = 3, others = 3)
     }
 
     private fun FsrsAnswers.get(rating: FsrsReviewRating) = when (rating) {

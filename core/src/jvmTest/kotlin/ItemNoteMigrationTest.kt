@@ -24,11 +24,6 @@ class ItemNoteMigrationTest {
     }
 
     @Test
-    fun schemaVersionIs13() {
-        assertEquals(13L, UserDataDatabase.Schema.version)
-    }
-
-    @Test
     fun freshInstallHasNotesTable() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         UserDataDatabase.Schema.create(driver)
@@ -46,7 +41,7 @@ class ItemNoteMigrationTest {
 
         UserDataDatabase.Schema.migrate(driver, 12, UserDataDatabase.Schema.version)
 
-        assertEquals(13L, driver.userVersion())
+        assertEquals(UserDataDatabase.Schema.version, driver.userVersion())
         val database = UserDataDatabase(driver)
         assertEquals(listOf("deck"), database.userDataQueries.getAllLetterDecks().executeAsList().map { it.name })
         database.roundTripNote()

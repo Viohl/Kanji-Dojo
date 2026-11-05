@@ -1,0 +1,3 @@
+PRAGMA user_version = 14;
+
+-- fsrs_card.lapses is recounted from review_history in UserDataDatabaseMigrationAfter13

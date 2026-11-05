@@ -76,9 +76,9 @@ class DefaultFsrsScheduler(
             Review -> {
                 again = card.nextCard(Relearning, Again, 5.minutes, true)
 
-                val tmpHard = card.nextCard(Review, Hard, incrementLapses = true)
-                val tmpGood = card.nextCard(Review, Good, incrementLapses = true)
-                val tmpEasy = card.nextCard(Review, Easy, incrementLapses = true)
+                val tmpHard = card.nextCard(Review, Hard)
+                val tmpGood = card.nextCard(Review, Good)
+                val tmpEasy = card.nextCard(Review, Easy)
 
                 val hardInterval = minOf(tmpHard.interval, tmpGood.interval)
                 val goodInterval = maxOf(tmpGood.interval, hardInterval + 1.days)
