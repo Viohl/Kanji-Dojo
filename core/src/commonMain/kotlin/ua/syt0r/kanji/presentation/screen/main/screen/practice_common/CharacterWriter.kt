@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import ua.syt0r.kanji.presentation.common.ui.kanji.StrokeAnimationEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -106,7 +107,7 @@ private fun BoxScope.MultipleStrokeInputContent(
                 Animatable(if (currentState.completedAnimation.value) 1f else 0f)
             }
 
-            LaunchedEffect(Unit) {
+            StrokeAnimationEffect(Unit) {
                 lerpProgress.animateTo(1f)
                 currentState.completedAnimation.value = true
             }
@@ -244,7 +245,7 @@ fun HintStroke(
     val strokeDrawProgress = remember { Animatable(initialValue = 0f) }
     val strokeAlpha = remember { Animatable(initialValue = 0f) }
 
-    LaunchedEffect(Unit) {
+    StrokeAnimationEffect(Unit) {
 
         hintClicksFlow.collectLatest {
             stroke.value = currentState.run {
@@ -283,7 +284,7 @@ fun ErrorFadeOutStroke(
     val lastData = remember { mutableStateOf<StrokeProcessingResult.Mistake?>(null) }
     val strokeAlpha = remember { Animatable(initialValue = 0f) }
 
-    LaunchedEffect(Unit) {
+    StrokeAnimationEffect(Unit) {
         mistakeFlow.collect {
             lastData.value = it
             strokeAlpha.snapTo(1f)
@@ -313,7 +314,7 @@ fun CorrectMovingStroke(
     val lastData = remember { mutableStateOf<StrokeProcessingResult.Correct?>(null) }
     val strokeLength = remember { Animatable(initialValue = 0f) }
 
-    LaunchedEffect(Unit) {
+    StrokeAnimationEffect(Unit) {
         correctFlow.collect {
             lastData.value = it
             strokeLength.snapTo(0f)
@@ -344,7 +345,7 @@ private fun StudyStroke(
     val stroke = remember { mutableStateOf<Path?>(null) }
     val strokeDrawProgress = remember { Animatable(initialValue = 0f) }
 
-    LaunchedEffect(Unit) {
+    StrokeAnimationEffect(Unit) {
         val autoStartFlow = merge(flowOf(Unit), hintClicksFlow)
         snapshotFlow { drawnStrokesCount.value }
             .combine(autoStartFlow) { a, b -> a }
@@ -380,7 +381,7 @@ private fun AnimatedCharacter(
     val strokesToDraw = remember { mutableStateOf(strokes) }
     val lastStrokeAnimationProgress = remember { Animatable(0f) }
 
-    LaunchedEffect(Unit) {
+    StrokeAnimationEffect(Unit) {
         for (strokesCount in 1..strokes.size) {
             val paths = strokes.subList(0, strokesCount)
             strokesToDraw.value = paths

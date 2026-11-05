@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,9 +35,9 @@ fun AnimatedKanji(
     var clicksCount by remember { mutableStateOf(0) }
     val strokeAlpha = if (clicksCount == 0) 0.5f else strokeColor.alpha
 
-    LaunchedEffect(clicksCount) {
+    StrokeAnimationEffect(clicksCount) {
         if (clicksCount == 0)
-            return@LaunchedEffect
+            return@StrokeAnimationEffect
 
         for (strokesCount in 1..strokes.size) {
             val paths = strokes.subList(0, strokesCount)
