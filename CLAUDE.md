@@ -80,6 +80,14 @@ The user picks a folder (Settings, "Notes folder"; Android only). Both files sha
 - `type` is `letter` (key is the character) or `word` (key is `word_id` as text, or
   `kanji_reading|kana_reading` when there is no `word_id`). `label` is ignored on import.
 
+## Which day a review belongs to
+
+`core/time/StudyDay.kt` is the only rule: a study day runs from "Day starts at" (Settings, hours
+0-6, default 04:00, preference key `daily_reset_time`) until the same time next morning. Use
+`toStudyDate` and `studyDayStartInstant` rather than `.date` of a local time. The one exception is
+`getReviewStreaks` in `UserData.sq`, which applies the same rule in SQL. `TimeUtils.getCurrentTime()`
+is plain wall-clock time, for things like scheduling reminders.
+
 ## Conventions
 
 - British English in user-facing strings, following the `Strings.kt` pattern, with a Japanese

@@ -6,15 +6,13 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
-import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.time.getDayStart
+import ua.syt0r.kanji.core.time.toStudyDate
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import kotlin.time.measureTime
 
@@ -30,7 +28,9 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 
     private var cache: SrsDecksData<Deck, PracticeType>? = null
 
-    private lateinit var cachedResetTime: LocalTime
+    private var cacheDate: LocalDate? = null
+
+    private lateinit var cachedDayStart: LocalTime
 
     private val srsCardComparator: Comparator<SrsCardData> =
         compareByDescending { (_, srsCardData) -> srsCardData?.lastReview }
@@ -77,8 +77,11 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     }
 
     protected suspend fun getDecksInternal(): SrsDecksData<Deck, PracticeType> {
-        cache?.let { return it }
-        cachedResetTime = appPreferences.dailyResetTime.get()
+        cachedDayStart = appPreferences.getDayStart()
+        val currentSrsDate = timeUtils.now().toSrsDate()
+        // Also refresh once the day rolls over: due cards and daily limits depend on the date
+        cache?.takeIf { cacheDate == currentSrsDate }?.let { return it }
+        cacheDate = currentSrsDate
 
         val deckDescriptors: List<SrsDeckDescriptor<ItemType, PracticeType>>
 
@@ -98,8 +101,6 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             .toList()
             .sortedByDescending { (_, data) -> data.lastReview }
             .toMap()
-
-        val currentSrsDate = timeUtils.now().toSrsDate()
 
         val cardsReviewedToday: Map<SrsCardKey, SrsCardData> = cardsMap
             .filter { (_, cardData) -> cardData.lastReview?.toSrsDate() == currentSrsDate }
@@ -140,14 +141,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         ).also { cache = it }
     }
 
-    protected fun Instant.toSrsDate(): LocalDate {
-        val localDateTime = toLocalDateTime(TimeZone.currentSystemDefault())
-        return if (localDateTime.time < cachedResetTime) {
-            localDateTime.date.minus(1, DateTimeUnit.DAY)
-        } else {
-            localDateTime.date
-        }
-    }
+    protected fun Instant.toSrsDate(): LocalDate = toStudyDate(cachedDayStart)
 
     protected fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {
         val expectedReviewTime = srsCard?.run { lastReview?.plus(interval) }

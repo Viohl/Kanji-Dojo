@@ -31,7 +31,7 @@ fun Module.applySrsDefinitions() {
     }
 
     factory<GetSrsStatusUseCase> {
-        DefaultGetSrsStatusUseCase(timeUtils = get())
+        DefaultGetSrsStatusUseCase(timeUtils = get(), appPreferences = get())
     }
 
     single<SrsCardRepository> {

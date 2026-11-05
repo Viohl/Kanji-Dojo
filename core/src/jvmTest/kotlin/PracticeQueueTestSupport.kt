@@ -10,7 +10,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.Instant
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.file.PlatformFile
@@ -42,7 +41,6 @@ import kotlin.time.Duration
 
 class FakeTimeUtils(var instant: Instant) : TimeUtils {
     override fun now(): Instant = instant
-    override fun getCurrentDate(): LocalDate = error("Not used by the practice queue")
     override fun getCurrentTime(): LocalDateTime = error("Not used by the practice queue")
 }
 

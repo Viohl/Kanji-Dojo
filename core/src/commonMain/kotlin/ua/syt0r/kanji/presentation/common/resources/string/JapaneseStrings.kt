@@ -256,6 +256,7 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val sync: String = "同期（プレビュー）"
     override val backupTitle: String = "バックアップと復元"
     override val aboutTitle: String = "このアプリについて"
+    override val dayStartTitle: String = "1日の開始時刻"
     override val pickerDialogCancel: String = "キャンセル"
     override val pickerDialogApply: String = "適用"
 }

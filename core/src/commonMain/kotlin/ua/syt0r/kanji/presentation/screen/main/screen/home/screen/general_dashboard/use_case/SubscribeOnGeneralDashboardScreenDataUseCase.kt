@@ -17,7 +17,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ua.syt0r.kanji.core.RefreshableData
@@ -33,6 +32,9 @@ import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.srs.VocabSrsDeck
 import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.time.getDayStart
+import ua.syt0r.kanji.core.time.studyDayStartInstant
+import ua.syt0r.kanji.core.time.toStudyDate
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -226,11 +228,11 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             return date in start..end
         }
 
-        val resetTime = preferencesRepository.dailyResetTime.get()
-        val streaks = reviewHistoryRepository.getStreaks(resetTime)
+        val dayStart = preferencesRepository.getDayStart()
+        val streaks = reviewHistoryRepository.getStreaks(dayStart)
         val longestStreak = streaks.maxByOrNull { it.length }
 
-        val currentDate = timeUtils.getCurrentDate()
+        val currentDate = timeUtils.now().toStudyDate(dayStart)
         val streakCalendarStartDate = currentDate.minus(
             value = STREAK_CALENDAR_DAYS - 1,
             unit = DateTimeUnit.DAY
@@ -254,14 +256,11 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             currentStreakSearchDates.any { streak.includesDate(it) }
         }
 
-        val reviewsToday = timeUtils.getCurrentDate()
-            .atStartOfDayIn(TimeZone.currentSystemDefault())
-            .let {
-                reviewHistoryRepository.getReviews(
-                    start = it,
-                    end = it.plus(1.days)
-                )
-            }
+        val reviewsToday = reviewHistoryRepository
+            .getReviews(
+                start = currentDate.studyDayStartInstant(dayStart),
+                end = currentDate.plus(1, DateTimeUnit.DAY).studyDayStartInstant(dayStart)
+            )
             .size
 
         return GeneralDashboardStats(

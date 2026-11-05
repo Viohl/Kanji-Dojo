@@ -11,11 +11,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.RefreshableData
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.refreshableDataFlow
@@ -23,6 +19,9 @@ import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.time.getDayStart
+import ua.syt0r.kanji.core.time.studyDayStartInstant
+import ua.syt0r.kanji.core.time.toStudyDate
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.LifecycleState
@@ -33,7 +32,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.TimePeri
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.TotalStats
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.YearMonth
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 interface SubscribeOnStatsDataUseCase {
@@ -60,13 +58,8 @@ class DefaultSubscribeOnStatsDataUseCase(
     private suspend fun getStats(coroutineScope: CoroutineScope): StatsData {
         Logger.logMethod()
 
-        val resetTime = appPreferences.dailyResetTime.get()
-        val currentDateTime = timeUtils.getCurrentTime()
-        val today = if (currentDateTime.time < resetTime) {
-            currentDateTime.date.minus(1, DateTimeUnit.DAY)
-        } else {
-            currentDateTime.date
-        }
+        val resetTime = appPreferences.getDayStart()
+        val today = timeUtils.now().toStudyDate(resetTime)
 
         return StatsData(
             todayStats = getDayStats(today, resetTime),
@@ -172,25 +165,12 @@ class DefaultSubscribeOnStatsDataUseCase(
         end: LocalDate,
         resetTime: LocalTime
     ): TimePeriodStats {
-        val timeZone = TimeZone.currentSystemDefault()
-        val resetTimeOffsetDuration = resetTime.toMillisecondOfDay().milliseconds
-        val startInstant = start.atStartOfDayIn(timeZone).plus(resetTimeOffsetDuration)
-        val endInstant = end.atStartOfDayIn(timeZone).plus(resetTimeOffsetDuration)
+        val startInstant = start.studyDayStartInstant(resetTime)
+        val endInstant = end.studyDayStartInstant(resetTime)
 
         val reviewsToDateMap = reviewHistoryRepository
             .getReviews(startInstant, endInstant)
-            .map { historyItem ->
-                val adjustedDateTime = historyItem.timestamp
-                    .toLocalDateTime(timeZone)
-                    .run {
-                        if (time < resetTime) {
-                            date.minus(1, DateTimeUnit.DAY)
-                        } else {
-                            date
-                        }
-                    }
-                historyItem to adjustedDateTime
-            }
+            .map { historyItem -> historyItem to historyItem.timestamp.toStudyDate(resetTime) }
 
         val dateToReviewsMap = reviewsToDateMap
             .groupBy { (_, date) -> date }

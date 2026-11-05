@@ -332,6 +332,7 @@ interface SettingsStrings {
     val backupTitle: String
     val aboutTitle: String
 
+    val dayStartTitle: String
     val pickerDialogCancel: String
     val pickerDialogApply: String
 }

@@ -264,6 +264,7 @@ object EnglishSettingsStrings : SettingsStrings {
     override val sync: String = "Sync (Preview)"
     override val backupTitle: String = "Backup & Restore"
     override val aboutTitle: String = "About"
+    override val dayStartTitle: String = "Day starts at"
     override val pickerDialogCancel: String = "Cancel"
     override val pickerDialogApply: String = "Apply"
 }

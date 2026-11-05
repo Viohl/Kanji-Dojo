@@ -2,6 +2,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
+import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.InstantSuspendedPropertyType
@@ -214,7 +215,7 @@ class AppPreferences(
     override val dailyResetTime: SuspendedProperty<LocalTime> = createProperty(
         type = LocalTimeSuspendedPropertyType,
         key = "daily_reset_time",
-        initialValue = { LocalTime(0, 0) },
+        initialValue = { StudyDay.DefaultDayStart },
         affectSync = true
     )
 

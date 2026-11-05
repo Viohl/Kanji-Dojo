@@ -168,7 +168,7 @@ WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;
 getReviewHistory:
 SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
 FROM review_history
-WHERE timestamp > :start AND timestamp < :end;
+WHERE timestamp >= :start AND timestamp < :end;
 
 migrateDeckForReviewHistory:
 UPDATE OR REPLACE review_history
@@ -215,7 +215,9 @@ FROM review_history;
 
 getReviewStreaks:
 WITH DateList AS (
-    SELECT DISTINCT date(round(timestamp / 1000 - :offset_millis / 1000), 'unixepoch', 'localtime') AS date
+    -- offset_millis is how long after local midnight the day starts. It's subtracted after
+    -- converting to local time, so days match StudyDay.kt when the clocks change as well.
+    SELECT DISTINCT date(timestamp / 1000, 'unixepoch', 'localtime', '-' || (:offset_millis / 1000) || ' seconds') AS date
     FROM review_history
 ),
 DateWithLag AS (

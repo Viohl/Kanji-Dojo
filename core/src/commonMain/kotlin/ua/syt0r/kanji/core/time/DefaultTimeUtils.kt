@@ -4,10 +4,6 @@ import kotlinx.datetime.*
 
 object DefaultTimeUtils : TimeUtils {
 
-    override fun getCurrentDate(): LocalDate {
-        return getCurrentTime().date
-    }
-
     override fun getCurrentTime(): LocalDateTime {
         return Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
     }
