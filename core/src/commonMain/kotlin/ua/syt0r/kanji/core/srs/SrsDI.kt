@@ -53,6 +53,7 @@ fun Module.applySrsDefinitions() {
             timeUtils = get(),
             appPreferences = get(),
             reviewHistoryRepository = get(),
+            deckSettingsManager = get(),
             coroutineScope = CoroutineScope(Dispatchers.IO)
         )
     }

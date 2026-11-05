@@ -24,6 +24,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.use_case.Deck
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.use_case.GetDeckDetailsVisibleDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.use_case.SubscribeOnDeckDetailsDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.use_case.SubscribeOnVocabDeckDetailsDataUseCase
+import ua.syt0r.kanji.core.srs.VocabDeckSettingsManager
+import kotlinx.coroutines.flow.drop
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.use_case.UpdateDeckDetailsConfigurationUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
@@ -35,6 +37,7 @@ class DeckDetailsViewModel(
     private val getConfigurationUseCase: DeckDetailsGetConfigurationUseCase,
     private val updateConfigurationUseCase: UpdateDeckDetailsConfigurationUseCase,
     private val getVisibleDataUseCase: GetDeckDetailsVisibleDataUseCase,
+    private val deckSettingsManager: VocabDeckSettingsManager,
     private val analyticsManager: AnalyticsManager,
 ) : DeckDetailsScreenContract.ViewModel, LifecycleAwareViewModel {
 
@@ -189,7 +192,15 @@ class DeckDetailsViewModel(
                             .onEach { updateConfigurationUseCase(it) }
                             .launchIn(viewModelScope)
 
+                        val settings = mutableStateOf(value.settings)
+                        val deckId = this@DeckDetailsViewModel.configuration.deckId
+                        snapshotFlow { settings.value }
+                            .drop(1)
+                            .onEach { deckSettingsManager.update(deckId, it) }
+                            .launchIn(viewModelScope)
+
                         _state.value = ScreenState.Loaded.Vocab(
+                            settings = settings,
                             title = value.deckTitle,
                             items = value.items,
                             configuration = configuration,

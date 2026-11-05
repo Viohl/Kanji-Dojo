@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.RefreshableData
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -64,7 +65,14 @@ class VocabDashboardViewModel(
                             mode = mutableStateOf(DeckDashboardListMode.Browsing)
                         )
 
+                        // The extra modes show once a deck uses them
                         val practiceTypeItems = ScreenVocabPracticeType.values()
+                            .filter { practiceType ->
+                                practiceType.dataType !in OPTIONAL_PRACTICE_TYPES ||
+                                        listState.items.any {
+                                            it.studyProgress.getValue(practiceType).all.isNotEmpty()
+                                        }
+                            }
                             .map { practiceType ->
                                 val hasPendingReviews = listState.items.any {
                                     it.studyProgress.getValue(practiceType).run {
@@ -81,7 +89,8 @@ class VocabDashboardViewModel(
                             .from(preferencesRepository.vocabDashboardPracticeType.get())
 
                         val selectedItemState = mutableStateOf(
-                            practiceTypeItems.first { it.practiceType == practiceType }
+                            practiceTypeItems.firstOrNull { it.practiceType == practiceType }
+                                ?: practiceTypeItems.first()
                         )
 
                         snapshotFlow { selectedItemState.value }
@@ -118,3 +127,5 @@ class VocabDashboardViewModel(
     }
 
 }
+
+private val OPTIONAL_PRACTICE_TYPES = setOf(VocabPracticeType.MeaningQuiz, VocabPracticeType.ReverseQuiz)

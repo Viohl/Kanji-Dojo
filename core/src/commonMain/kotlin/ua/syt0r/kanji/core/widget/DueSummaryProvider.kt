@@ -73,9 +73,13 @@ class DueSummaryProvider(
     suspend fun shownTargets(): List<StudyTarget> {
         val hasLetterDecks = letterSrsManager.getDecks().decks.isNotEmpty()
         val hasVocabDecks = vocabSrsManager.getDecks().decks.isNotEmpty()
+        val vocabDecks = vocabSrsManager.getDecks().decks
         fun StudyTarget.hasDecks() = when (practiceType) {
             is LetterPracticeType -> hasLetterDecks
-            is VocabPracticeType -> hasVocabDecks
+            // The extra modes only count where a deck uses them
+            is VocabPracticeType -> hasVocabDecks && vocabDecks.any {
+                it.progressMap.getValue(practiceType).itemsData.isNotEmpty()
+            }
         }
 
         val saved = appPreferences.generalDashboardStudyTargets.get()

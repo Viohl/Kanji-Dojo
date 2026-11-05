@@ -37,6 +37,7 @@ class DefaultVocabSrsManager(
     timeUtils: TimeUtils,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
+    private val deckSettingsManager: VocabDeckSettingsManager,
     coroutineScope: CoroutineScope
 ) : SrsManager<Long, VocabPracticeType, VocabSrsDeck>(
     deckChangesFlow = practiceRepository.changesFlow,
@@ -44,7 +45,8 @@ class DefaultVocabSrsManager(
     dailyLimitManager = dailyLimitManager,
     timeUtils = timeUtils,
     appPreferences = appPreferences,
-    coroutineScope = coroutineScope
+    coroutineScope = coroutineScope,
+    extraChangesFlow = deckSettingsManager.changesFlow
 ), VocabSrsManager {
 
     override val practiceTypes: List<VocabPracticeType> = VocabPracticeType.entries
@@ -60,12 +62,18 @@ class DefaultVocabSrsManager(
     }
 
     override suspend fun getDeckDescriptors(): List<VocabSrsDeckDescriptor> {
+        val deckSettings = deckSettingsManager.getAll()
         return practiceRepository.getDecks().map {
+            val settings = deckSettings[it.id] ?: VocabDeckSettings()
             val items = practiceRepository.getCardIdList(it.id)
             val historyStats = reviewHistoryRepository
                 .getReviewHistoryStatsForKeys(keys = items.map { it.toString() })
 
             val itemsDataMap = VocabPracticeType.entries.associateWith { practiceType ->
+                // A mode the deck doesn't use has no cards: nothing new, due or done in it
+                if (!settings.isEnabled(practiceType)) {
+                    return@associateWith PracticeTypeDeckData<Long>(itemsData = emptyMap())
+                }
                 val itemsData: Map<Long, SrsCardData> = items.associateWith { wordId ->
                     val key = practiceType.toSrsKey(wordId)
                     val card = srsCardRepository.get(key)

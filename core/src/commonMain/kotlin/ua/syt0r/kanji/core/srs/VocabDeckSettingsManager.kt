@@ -10,9 +10,22 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 /** How one vocab deck is practised. A deck with no saved settings has the defaults. */
 @Serializable
 data class VocabDeckSettings(
+    /** Whether the deck is practised with the meaning quiz. Off until switched on. */
+    val meaningQuizEnabled: Boolean = false,
     /** Whether the meaning quiz shows the word with furigana. */
-    val meaningQuizFurigana: Boolean = false
-)
+    val meaningQuizFurigana: Boolean = false,
+    /** Whether the deck is practised with the reverse quiz. Off until switched on. */
+    val reverseQuizEnabled: Boolean = false
+) {
+
+    /** The three original modes are always on; the quizzes are a choice. */
+    fun isEnabled(practiceType: VocabPracticeType): Boolean = when (practiceType) {
+        VocabPracticeType.MeaningQuiz -> meaningQuizEnabled
+        VocabPracticeType.ReverseQuiz -> reverseQuizEnabled
+        else -> true
+    }
+
+}
 
 interface VocabDeckSettingsManager {
 

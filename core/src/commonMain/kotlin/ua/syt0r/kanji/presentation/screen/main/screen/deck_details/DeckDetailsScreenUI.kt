@@ -23,6 +23,9 @@ import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tune
+import ua.syt0r.kanji.core.srs.VocabDeckSettings
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsVocabSettingsDialog
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.LocalLibrary
@@ -534,8 +537,22 @@ private fun SrsFilterChip(
 @Composable
 fun DeckDetailsConfigurationRow(
     configuration: DeckDetailsConfiguration.VocabDeckConfiguration,
+    settings: VocabDeckSettings,
+    onSettingsChange: (VocabDeckSettings) -> Unit,
     onConfigurationUpdate: (DeckDetailsConfiguration.VocabDeckConfiguration) -> Unit,
 ) {
+
+    var showSettingsDialog by remember { mutableStateOf(false) }
+    if (showSettingsDialog) {
+        DeckDetailsVocabSettingsDialog(
+            settings = settings,
+            onDismissRequest = { showSettingsDialog = false },
+            onApplySettings = {
+                showSettingsDialog = false
+                onSettingsChange(it)
+            }
+        )
+    }
 
     var showFilterOptionDialog by remember { mutableStateOf(false) }
     if (showFilterOptionDialog) {
@@ -560,10 +577,10 @@ fun DeckDetailsConfigurationRow(
         FilterChip(
             selected = true,
             onClick = {
-                val practiceTypes = ScreenVocabPracticeType.entries
-                val newPracticeTypeOrdinal =
-                    (configuration.practiceType.ordinal + 1) % practiceTypes.size
-                val newPracticeType = practiceTypes[newPracticeTypeOrdinal]
+                // Only the modes this deck uses
+                val practiceTypes = ScreenVocabPracticeType.entries.filter { settings.isEnabled(it.dataType) }
+                val newPracticeTypeIndex = (practiceTypes.indexOf(configuration.practiceType) + 1) % practiceTypes.size
+                val newPracticeType = practiceTypes[newPracticeTypeIndex]
                 onConfigurationUpdate(configuration.copy(practiceType = newPracticeType))
             },
             modifier = Modifier.wrapContentSize(Alignment.CenterStart),
@@ -573,6 +590,13 @@ fun DeckDetailsConfigurationRow(
         SrsFilterChip(
             filterConfiguration = configuration.filterConfiguration,
             onClick = { showFilterOptionDialog = true }
+        )
+
+        FilterChip(
+            selected = false,
+            onClick = { showSettingsDialog = true },
+            label = { Text(resolveString { vocabQuiz.settingsChip }) },
+            trailingIcon = { Icon(Icons.Default.Tune, null) }
         )
 
     }

@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import ua.syt0r.kanji.core.srs.VocabDeckSettings
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
@@ -104,6 +105,80 @@ fun DeckDetailsFilterDialog(
         filterRowsData.forEach { FilterRow(it) }
     }
 
+}
+
+@Composable
+fun DeckDetailsVocabSettingsDialog(
+    settings: VocabDeckSettings,
+    onDismissRequest: () -> Unit,
+    onApplySettings: (VocabDeckSettings) -> Unit
+) {
+
+    var current by remember { mutableStateOf(settings) }
+
+    BaseDialog(
+        title = resolveString { vocabQuiz.settingsTitle },
+        onDismissRequest = onDismissRequest,
+        onApplyClick = { onApplySettings(current) }
+    ) {
+        Text(
+            text = resolveString { vocabQuiz.settingsModesTitle },
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+        )
+        SettingSwitchRow(
+            title = resolveString { vocabQuiz.meaningQuizTitle },
+            subtitle = resolveString { vocabQuiz.meaningQuizHint },
+            checked = current.meaningQuizEnabled,
+            onChange = { current = current.copy(meaningQuizEnabled = it) }
+        )
+        if (current.meaningQuizEnabled) {
+            SettingSwitchRow(
+                title = resolveString { vocabQuiz.meaningQuizFuriganaTitle },
+                subtitle = null,
+                checked = current.meaningQuizFurigana,
+                onChange = { current = current.copy(meaningQuizFurigana = it) },
+                indented = true
+            )
+        }
+        SettingSwitchRow(
+            title = resolveString { vocabQuiz.reverseQuizTitle },
+            subtitle = resolveString { vocabQuiz.reverseQuizHint },
+            checked = current.reverseQuizEnabled,
+            onChange = { current = current.copy(reverseQuizEnabled = it) }
+        )
+    }
+
+}
+
+@Composable
+private fun SettingSwitchRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    indented: Boolean = false
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = { onChange(!checked) })
+            .padding(start = if (indented) 30.dp else 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(text = title)
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
 }
 
 @Composable

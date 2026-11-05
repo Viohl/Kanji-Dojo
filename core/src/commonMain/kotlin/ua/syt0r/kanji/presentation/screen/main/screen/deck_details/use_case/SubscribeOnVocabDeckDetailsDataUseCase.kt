@@ -13,6 +13,7 @@ import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.core.logger.runWithTimeLog
 import ua.syt0r.kanji.core.refreshableDataFlow
+import ua.syt0r.kanji.core.srs.VocabDeckSettingsManager
 import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.LifecycleState
@@ -34,6 +35,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
     private val vocabSrsManager: VocabSrsManager,
     private val vocabPracticeRepository: VocabPracticeRepository,
     private val appDataRepository: AppDataRepository,
+    private val deckSettingsManager: VocabDeckSettingsManager,
     private val coroutineContext: CoroutineContext = Dispatchers.IO
 ) : SubscribeOnVocabDeckDetailsDataUseCase {
 
@@ -44,7 +46,8 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
         return refreshableDataFlow(
             dataChangeFlow = merge(
                 vocabSrsManager.dataChangeFlow,
-                vocabPracticeRepository.changesFlow
+                vocabPracticeRepository.changesFlow,
+                deckSettingsManager.changesFlow
             ),
             lifecycleState = lifecycleState,
             valueProvider = {
@@ -70,6 +73,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
 
         DeckDetailsData.VocabDeckData(
             deckTitle = deckInfo.title,
+            settings = deckSettingsManager.get(configuration.deckId),
             items = deckCards.mapIndexed { index, card ->
                 val reading = card.data.run {
                     formattedVocabStringReading(kanaReading, kanjiReading)
@@ -91,10 +95,11 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
                     meaning = meaning,
                     card = card,
                     positionInPractice = index,
-                    srsStatus = ScreenVocabPracticeType.entries.associateWith {
-                        deckInfo.progressMap.getValue(it.dataType).itemsData
-                            .getValue(card.cardId).status
-                    }
+                    // A mode the deck doesn't use has no status
+                    srsStatus = ScreenVocabPracticeType.entries.mapNotNull {
+                        deckInfo.progressMap.getValue(it.dataType).itemsData[card.cardId]
+                            ?.let { data -> it to data.status }
+                    }.toMap()
                 )
             }
         )

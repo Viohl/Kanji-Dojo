@@ -1,7 +1,9 @@
 package ua.syt0r.kanji.core.srs
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
@@ -22,7 +24,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     private val dailyLimitManager: DailyLimitManager,
     private val timeUtils: TimeUtils,
     private val appPreferences: PreferencesContract.AppPreferences,
-    coroutineScope: CoroutineScope
+    coroutineScope: CoroutineScope,
+    extraChangesFlow: Flow<Unit> = emptyFlow()
 ) where PracticeType : ua.syt0r.kanji.core.srs.PracticeType,
         Deck : SrsDeckData<PracticeType, ItemType> {
 
@@ -43,7 +46,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             deckChangesFlow,
             srsChangesFlow,
             dailyLimitManager.changesFlow,
-            appPreferences.dailyResetTime.onModified
+            appPreferences.dailyResetTime.onModified,
+            extraChangesFlow
         )
             .onEach {
                 cache = null

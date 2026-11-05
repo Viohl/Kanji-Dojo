@@ -45,7 +45,7 @@ class DefaultDeckDetailsApplyFilterUseCase : DeckDetailsApplyFilterUseCase {
         filterConfiguration: FilterConfiguration
     ): List<DeckDetailsItemData.VocabData> {
         return items.filter {
-            val reviewState = it.srsStatus.getValue(practiceType)
+            val reviewState = it.srsStatus[practiceType] ?: SrsItemStatus.New
             when (reviewState) {
                 SrsItemStatus.New -> filterConfiguration.showNew
                 SrsItemStatus.Review -> filterConfiguration.showDue

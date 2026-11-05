@@ -60,6 +60,8 @@ fun DeckDetailsVocabUI(
         Column {
             DeckDetailsConfigurationRow(
                 configuration = screenState.configuration.value,
+                settings = screenState.settings.value,
+                onSettingsChange = { screenState.settings.value = it },
                 onConfigurationUpdate = onConfigurationUpdate
             )
 
@@ -86,6 +88,8 @@ fun DeckDetailsVocabUI(
         ) {
             DeckDetailsConfigurationRow(
                 configuration = screenState.configuration.value,
+                settings = screenState.settings.value,
+                onSettingsChange = { screenState.settings.value = it },
                 onConfigurationUpdate = onConfigurationUpdate
             )
         }
@@ -141,7 +145,7 @@ private fun WordItem(
 
     ListItem(
         leadingContent = {
-            val srsIndicatorColor = when (vocab.data.srsStatus.getValue(practiceType)) {
+            val srsIndicatorColor = when (vocab.data.srsStatus[practiceType] ?: SrsItemStatus.New) {
                 SrsItemStatus.New -> MaterialTheme.extraColorScheme.new
                 SrsItemStatus.Done -> MaterialTheme.extraColorScheme.success
                 SrsItemStatus.Review -> MaterialTheme.extraColorScheme.due

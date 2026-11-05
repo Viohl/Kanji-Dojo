@@ -29,6 +29,7 @@ val deckDetailsScreenModule = module {
             getConfigurationUseCase = get(),
             updateConfigurationUseCase = get(),
             getVisibleDataUseCase = get(),
+            deckSettingsManager = get(),
             analyticsManager = get()
         )
     }
@@ -44,7 +45,8 @@ val deckDetailsScreenModule = module {
         DefaultSubscribeOnVocabDeckDetailsDataUseCase(
             vocabSrsManager = get(),
             vocabPracticeRepository = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
+            deckSettingsManager = get()
         )
     }
 

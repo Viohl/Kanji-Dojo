@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_details
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import kotlinx.coroutines.flow.StateFlow
+import ua.syt0r.kanji.core.srs.VocabDeckSettings
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsItemData
@@ -49,7 +50,9 @@ interface DeckDetailsScreenContract {
                 override val items: List<DeckDetailsItemData.VocabData>,
                 override val configuration: MutableState<DeckDetailsConfiguration.VocabDeckConfiguration>,
                 override val isSelectionModeEnabled: MutableState<Boolean>,
-                override val visibleDataState: State<DeckDetailsVisibleData>
+                override val visibleDataState: State<DeckDetailsVisibleData>,
+                /** How the deck is practised; changes are saved as they are made. */
+                val settings: MutableState<VocabDeckSettings>
             ) : Loaded
 
         }

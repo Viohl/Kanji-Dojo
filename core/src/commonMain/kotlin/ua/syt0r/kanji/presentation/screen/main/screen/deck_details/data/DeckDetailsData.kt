@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.srs.SrsItemStatus
+import ua.syt0r.kanji.core.srs.VocabDeckSettings
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -37,7 +38,8 @@ sealed interface DeckDetailsData {
 
     data class VocabDeckData(
         override val deckTitle: String,
-        override val items: List<DeckDetailsItemData.VocabData>
+        override val items: List<DeckDetailsItemData.VocabData>,
+        val settings: VocabDeckSettings
     ) : DeckDetailsData
 
 }
