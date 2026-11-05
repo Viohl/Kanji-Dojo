@@ -48,6 +48,9 @@ class VocabPracticeViewModel(
     // Undo also steps back inside the current card, once one of its parts is answered
     private val hasAnsweredParts = MutableStateFlow(false)
 
+    // From grading until the queue shows the next card, the card on screen is no longer undoable by part
+    private var gradePending = false
+
     override val canUndo: StateFlow<Boolean> = combine(practiceQueue.canUndo, hasAnsweredParts) { graded, parts ->
         graded || parts
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -185,13 +188,15 @@ class VocabPracticeViewModel(
     }
 
     override fun next(answer: PracticeAnswer) {
+        gradePending = true
+        hasAnsweredParts.value = false
         viewModelScope.launch { practiceQueue.submitAnswer(answer) }
     }
 
     override fun undo() {
         val reading = (_reviewState.takeIf { this::_reviewState.isInitialized }?.value?.state)
                 as? MutableVocabReviewState.Reading
-        if (reading != null && reading.undoLastPart()) {
+        if (!gradePending && reading != null && reading.undoLastPart()) {
             practiceQueue.discardLastPartAnswer()
             hasAnsweredParts.value = reading.partAnswers.value.isNotEmpty()
             return
@@ -212,6 +217,7 @@ class VocabPracticeViewModel(
             is VocabPracticeQueueState.Review -> {
                 // A card is always shown afresh, whether new, repeated or brought back by undo
                 hasAnsweredParts.value = false
+                gradePending = false
                 if (::_reviewState.isInitialized.not()) {
                     _reviewState = mutableStateOf(queueState)
                 } else {
@@ -226,6 +232,8 @@ class VocabPracticeViewModel(
             }
 
             is VocabPracticeQueueState.Summary -> {
+                gradePending = false
+                hasAnsweredParts.value = false
                 _state.value = ScreenState.Summary(
                     practiceDuration = queueState.duration,
                     results = queueState.items
