@@ -81,6 +81,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.Ra
 
 @Composable
 fun SearchScreenUI(
+    initialQuery: String = "",
     state: State<ScreenState>,
     radicalsState: State<RadicalSearchState>,
     onSubmitInput: (String) -> Unit,
@@ -96,7 +97,7 @@ fun SearchScreenUI(
     val sheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
 
     val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue())
+        mutableStateOf(TextFieldValue(initialQuery, TextRange(initialQuery.length)))
     }
     val selectedRadicalsState = rememberSaveable() {
         mutableStateOf(emptySet<String>())

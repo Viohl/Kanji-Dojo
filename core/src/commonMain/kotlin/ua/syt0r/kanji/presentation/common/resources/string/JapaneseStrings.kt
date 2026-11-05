@@ -679,6 +679,7 @@ object JapaneseNotesStrings : NotesStrings {
     override val myNoteHint: String = "メモを追加"
     override val claudeLabel: String = "Claude"
     override val editButton: String = "メモを編集"
+    override val doneButton: String = "完了"
     override val addButton: String = "メモを追加"
     override val dialogTitle: String = "自分のメモ"
     override val dialogSave: String = "保存"

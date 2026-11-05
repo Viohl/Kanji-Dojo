@@ -8,6 +8,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.database.DatabaseMigrationState
+import ua.syt0r.kanji.presentation.common.ui.LocalNoteLinkHandler
 import ua.syt0r.kanji.presentation.dialog.VersionChangeDialog
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
@@ -45,7 +47,11 @@ fun MainScreen(
             )
         }
     ) {
-        MainNavigation(navigationState)
+        CompositionLocalProvider(
+            LocalNoteLinkHandler provides rememberNoteLinkHandler(navigationState)
+        ) {
+            MainNavigation(navigationState)
+        }
     }
 
     deepLinkHandler.HandleDeepLinksLaunchedEffect(navigationState)

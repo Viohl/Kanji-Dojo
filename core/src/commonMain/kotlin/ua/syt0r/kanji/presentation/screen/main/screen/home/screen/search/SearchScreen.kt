@@ -13,10 +13,12 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.toInfoScreenData
 @Composable
 fun SearchScreen(
     mainNavigationState: MainNavigationState,
+    initialQuery: String = "",
     viewModel: SearchScreenContract.ViewModel = getMultiplatformViewModel()
 ) {
 
     SearchScreenUI(
+        initialQuery = initialQuery,
         state = viewModel.state,
         radicalsState = viewModel.radicalsState,
         onSubmitInput = { viewModel.search(it) },

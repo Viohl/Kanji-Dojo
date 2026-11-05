@@ -734,6 +734,7 @@ object EnglishNotesStrings : NotesStrings {
     override val myNoteHint: String = "Add a note of your own"
     override val claudeLabel: String = "Claude"
     override val editButton: String = "Edit my note"
+    override val doneButton: String = "Done"
     override val addButton: String = "Add a note"
     override val dialogTitle: String = "My note"
     override val dialogSave: String = "Save"

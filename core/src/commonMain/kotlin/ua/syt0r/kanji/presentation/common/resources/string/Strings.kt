@@ -654,6 +654,7 @@ interface NotesStrings {
     val myNoteHint: String
     val claudeLabel: String
     val editButton: String
+    val doneButton: String
     val addButton: String
     val dialogTitle: String
     val dialogSave: String

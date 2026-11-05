@@ -36,9 +36,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -170,6 +173,9 @@ fun ItemNotesInfoSection(
 
     var text by rememberSaveable(target) { mutableStateOf<String?>(null) }
     var isFocused by remember(target) { mutableStateOf(false) }
+    var isEditing by rememberSaveable(target) { mutableStateOf(false) }
+    val focusRequester = remember(target) { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     var lastSavedText by remember(target) { mutableStateOf<String?>(null) }
     // Text handed to the save queue but not yet seen back from the database
     var pendingText by remember(target) { mutableStateOf<String?>(null) }
@@ -222,32 +228,56 @@ fun ItemNotesInfoSection(
             ItemFlagButton(target = target, practiceType = null)
         }
 
-        OutlinedTextField(
-            value = text.orEmpty(),
-            onValueChange = { text = it },
-            enabled = text != null,
-            // M3 hides the placeholder behind the label until focused, so an empty
-            // unfocused field shows the hint as its label instead
-            label = {
-                Text(if (text.isNullOrEmpty() && !isFocused) strings.myNoteHint else strings.myNoteLabel)
-            },
-            placeholder = { Text(strings.myNoteHint) },
-            minLines = 2,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged {
-                    if (isFocused && !it.isFocused) saveIfChanged()
-                    isFocused = it.isFocused
-                }
-        )
+        // A text field can't hold links, so a written note is shown as text until it's being edited
+        val currentText = text
+        if (isEditing || currentText.isNullOrEmpty()) {
+            OutlinedTextField(
+                value = text.orEmpty(),
+                onValueChange = { text = it },
+                enabled = text != null,
+                // M3 hides the placeholder behind the label until focused, so an empty
+                // unfocused field shows the hint as its label instead
+                label = {
+                    Text(if (text.isNullOrEmpty() && !isFocused) strings.myNoteHint else strings.myNoteLabel)
+                },
+                placeholder = { Text(strings.myNoteHint) },
+                minLines = 2,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged {
+                        if (isFocused && !it.isFocused) {
+                            saveIfChanged()
+                            isEditing = false
+                        }
+                        isFocused = it.isFocused
+                    }
+            )
+            if (isFocused) {
+                TextButton(
+                    onClick = { focusManager.clearFocus() },
+                    modifier = Modifier.align(Alignment.End)
+                ) { Text(strings.doneButton) }
+            }
+            LaunchedEffect(isEditing) {
+                if (isEditing) focusRequester.requestFocus()
+            }
+        } else {
+            NoteLabel(strings.myNoteLabel)
+            SelectionContainer { NoteText(text = currentText) }
+            TextButton(
+                onClick = { isEditing = true },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Icon(Icons.Outlined.EditNote, null, Modifier.padding(end = 4.dp))
+                Text(strings.editButton)
+            }
+        }
 
         notes?.claude?.let {
             ClaudeNoteBlock(it.text, target, notes.claudeIsUnread, notesManager, strings.claudeLabel) {
                 SelectionContainer {
-                    Text(
-                        text = it.text,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    NoteText(text = it.text)
                 }
             }
         }
@@ -359,9 +389,8 @@ private fun CollapsibleNoteText(
             .clickable(enabled = canToggle) { expanded = !expanded }
             .animateContentSize()
     ) {
-        Text(
+        NoteText(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
             maxLines = if (expanded) Int.MAX_VALUE else CollapsedNoteMaxLines,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { if (!expanded) isOverflowing = it.hasVisualOverflow }
