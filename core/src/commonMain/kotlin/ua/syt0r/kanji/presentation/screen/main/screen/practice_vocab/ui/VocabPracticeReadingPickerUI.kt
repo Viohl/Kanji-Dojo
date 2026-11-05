@@ -182,6 +182,10 @@ fun VocabPracticeReadingPickerUI(
                     practiceType = VocabPracticeType.ReadingPicker.srsPracticeType.value,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
+                VocabWordKanjiUI(
+                    kanji = reviewState.kanji,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                )
             }
         }
 

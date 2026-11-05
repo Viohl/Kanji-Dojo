@@ -170,6 +170,10 @@ fun VocabPracticeFlashcardUI(
                     target = reviewState.vocabReference.toNoteTarget(),
                     practiceType = VocabPracticeType.Flashcard.srsPracticeType.value
                 )
+                VocabWordKanjiUI(
+                    kanji = reviewState.kanji,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
 
         }
