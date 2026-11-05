@@ -149,11 +149,12 @@ object StatsCalculator {
         val perDay: List<Int>
     )
 
-    /** Cards whose next review falls before today count as overdue, the rest by study day. */
+    /** Cards whose next review time has passed count as overdue, the rest by study day. */
     fun forecast(
         cards: Map<SrsCardKey, SrsCard>,
         today: LocalDate,
         dayStart: LocalTime,
+        now: Instant,
         timeZone: TimeZone = TimeZone.currentSystemDefault()
     ): List<Forecast> {
         return cards.entries.groupBy { it.key.practiceType }.toSortedMap().map { (type, entries) ->
@@ -164,7 +165,7 @@ object StatsCalculator {
                 val date = expected.toStudyDate(dayStart, timeZone)
                 val offset = today.daysUntil(date)
                 when {
-                    offset < 0 -> overdue++
+                    expected < now -> overdue++
                     offset < ForecastDays -> perDay[offset]++
                 }
             }

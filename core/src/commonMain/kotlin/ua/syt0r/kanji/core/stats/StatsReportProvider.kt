@@ -81,7 +81,7 @@ class StatsReportProvider(
             dayStart = s.dayStart,
             reviews = s.reviews,
             passRates = StatsCalculator.passRates(s.reviews, s.today, s.dayStart),
-            forecast = StatsCalculator.forecast(s.cards, s.today, s.dayStart),
+            forecast = StatsCalculator.forecast(s.cards, s.today, s.dayStart, s.now),
             answerTimes = StatsCalculator.answerTimes(recent, answers),
             leechCount = StatsCalculator.leeches(s.cards, s.reviews, s.now).size,
             letterCounts = StatsCalculator.letterCounts(s.reviews)

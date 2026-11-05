@@ -44,7 +44,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
         themeManager.invalidate()
 
         Logger.d("intentData[${intent.dataString}]")
-        intent.dataString?.let { deepLinkHandler.notifyDeepLink(it) }
+        if (savedInstanceState == null) intent.dataString?.let { deepLinkHandler.notifyDeepLink(it) }
 
         setContent {
             KanjiDojoApp(

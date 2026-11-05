@@ -72,7 +72,7 @@ private fun Note(text: String) {
 @Composable
 fun StatsDaySection(report: StatsReport) {
     val strings = resolveString { stats }
-    var selected by remember(report) { mutableStateOf(report.today) }
+    var selected by remember(report.today) { mutableStateOf(report.today) }
     var showPicker by remember { mutableStateOf(false) }
     val day = remember(selected, report) { report.dayReport(selected) }
 
