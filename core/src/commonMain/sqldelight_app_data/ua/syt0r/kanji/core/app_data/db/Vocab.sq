@@ -171,15 +171,44 @@ CREATE TABLE vocab_deck_card(
     PRIMARY KEY (jmdict_seq, kanji, kana, deck)
 );
 
+-- Words that are usually written in kana (JMdict "uk" on the main sense) are offered without
+-- their kanji form; several kanji forms of one word then collapse into one card.
 getVocabDeckCardsCount:
-SELECT COUNT(*)
-FROM vocab_deck_card
-WHERE deck = ?;
+SELECT COUNT(*) FROM (
+    SELECT DISTINCT vocab_deck_card.jmdict_seq,
+       CAST(CASE
+           WHEN vocab_deck_card.kanji IS NOT NULL AND EXISTS(
+               SELECT 1
+               FROM vocab_sense_miscellaneous
+               WHERE vocab_sense_miscellaneous.sense_id = (
+                   SELECT MIN(vocab_sense.id) FROM vocab_sense
+                   WHERE vocab_sense.entry_id = vocab_deck_card.jmdict_seq
+               ) AND vocab_sense_miscellaneous.miscellaneous_info = 'uk'
+           ) THEN NULL
+           ELSE vocab_deck_card.kanji
+       END AS TEXT) AS kanji,
+       vocab_deck_card.kana
+    FROM vocab_deck_card
+    WHERE vocab_deck_card.deck = ?
+);
 
 getVocabDeckCards:
-SELECT *
+SELECT DISTINCT vocab_deck_card.jmdict_seq,
+       CAST(CASE
+           WHEN vocab_deck_card.kanji IS NOT NULL AND EXISTS(
+               SELECT 1
+               FROM vocab_sense_miscellaneous
+               WHERE vocab_sense_miscellaneous.sense_id = (
+                   SELECT MIN(vocab_sense.id) FROM vocab_sense
+                   WHERE vocab_sense.entry_id = vocab_deck_card.jmdict_seq
+               ) AND vocab_sense_miscellaneous.miscellaneous_info = 'uk'
+           ) THEN NULL
+           ELSE vocab_deck_card.kanji
+       END AS TEXT) AS kanji,
+       vocab_deck_card.kana,
+       vocab_deck_card.definition
 FROM vocab_deck_card
-WHERE deck = ?;
+WHERE vocab_deck_card.deck = ?;
 
 getVocabKanaReadingsOfLength:
 SELECT DISTINCT reading
