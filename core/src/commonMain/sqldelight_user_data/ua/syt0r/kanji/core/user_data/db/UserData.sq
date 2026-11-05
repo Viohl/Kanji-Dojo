@@ -141,6 +141,9 @@ VALUES ?;
 getFsrsCards:
 SELECT * FROM fsrs_card;
 
+deleteFsrsCard:
+DELETE FROM fsrs_card WHERE key = :key AND practice_type = :practiceType;
+
 ------- REVIEW HISTORY -------
 
 CREATE TABLE IF NOT EXISTS review_history(
@@ -157,6 +160,10 @@ CREATE TABLE IF NOT EXISTS review_history(
 upsertReview:
 INSERT OR REPLACE INTO review_history(key, practice_type, timestamp, duration, grade, mistakes, deck_id)
 VALUES (?,?,?,?,?,?,?);
+
+deleteReview:
+DELETE FROM review_history
+WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;
 
 getReviewHistory:
 SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
@@ -260,6 +267,10 @@ CREATE TABLE IF NOT EXISTS review_answer (
 upsertReviewAnswer:
 INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms)
 VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteReviewAnswer:
+DELETE FROM review_answer
+WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;
 
 
 ------- TEXT ANALYSIS -------

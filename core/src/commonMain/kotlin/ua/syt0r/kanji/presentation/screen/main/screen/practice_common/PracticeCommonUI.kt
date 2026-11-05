@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Insights
@@ -121,7 +122,9 @@ sealed interface PracticeToolbarState {
 @Composable
 fun PracticeToolbar(
     state: State<PracticeToolbarState>,
-    onUpButtonClick: () -> Unit
+    onUpButtonClick: () -> Unit,
+    canUndo: Boolean = false,
+    onUndoClick: (() -> Unit)? = null
 ) {
     TopAppBar(
         navigationIcon = {
@@ -146,6 +149,21 @@ fun PracticeToolbar(
             }
         },
         actions = {
+            // Idle covers the summary, where the last grade can still be undone
+            val showUndo = when (state.value) {
+                is PracticeToolbarState.Review -> true
+                PracticeToolbarState.Idle -> canUndo
+                PracticeToolbarState.Configuration -> false
+            }
+            if (onUndoClick != null && showUndo) {
+                IconButton(onClick = onUndoClick, enabled = canUndo) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Undo,
+                        contentDescription = resolveString { commonPractice.undoButton }
+                    )
+                }
+            }
+
             AnimatedContent(
                 targetState = state.value,
                 transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),

@@ -57,6 +57,12 @@ interface FsrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): FsrsCard?
     suspend fun getAll(): Map<SrsCardKey, FsrsCard>
     suspend fun update(key: SrsCardKey, card: FsrsCard)
+
+    /**
+     * Reverses one grade in a single transaction: puts back [previousCard], removing the row if it
+     * was still new, and deletes the review and answer log rows saved at [reviewTimestamp].
+     */
+    suspend fun undoReview(key: SrsCardKey, previousCard: FsrsCard, reviewTimestamp: Instant)
 }
 
 interface ReviewHistoryRepository {

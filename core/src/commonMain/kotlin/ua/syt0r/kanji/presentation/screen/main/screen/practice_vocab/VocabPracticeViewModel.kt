@@ -39,6 +39,9 @@ class VocabPracticeViewModel(
     override val state: StateFlow<ScreenState>
         get() = _state
 
+    override val canUndo: StateFlow<Boolean>
+        get() = practiceQueue.canUndo
+
     override fun initialize(configuration: VocabPracticeScreenConfiguration) {
         if (this::configuration.isInitialized) return
         this.configuration = configuration
@@ -124,6 +127,10 @@ class VocabPracticeViewModel(
 
     override fun next(answer: PracticeAnswer) {
         viewModelScope.launch { practiceQueue.submitAnswer(answer) }
+    }
+
+    override fun undo() {
+        viewModelScope.launch { practiceQueue.undo() }
     }
 
     override fun finishPractice() {

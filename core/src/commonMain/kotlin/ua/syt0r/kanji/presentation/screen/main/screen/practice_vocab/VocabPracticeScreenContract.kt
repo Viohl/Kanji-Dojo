@@ -15,6 +15,7 @@ interface VocabPracticeScreenContract {
 
     interface ViewModel {
         val state: StateFlow<ScreenState>
+        val canUndo: StateFlow<Boolean>
 
         fun initialize(configuration: VocabPracticeScreenConfiguration)
         fun configure()
@@ -22,6 +23,7 @@ interface VocabPracticeScreenContract {
         fun revealFlashcard()
         fun submitReadingPickerAnswer(answer: String)
         fun next(answer: PracticeAnswer)
+        fun undo()
         fun finishPractice()
 
     }

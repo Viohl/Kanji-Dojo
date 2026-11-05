@@ -23,6 +23,8 @@ fun VocabPracticeScreen(
 
     VocabPracticeScreenUI(
         state = viewModel.state.collectAsState(),
+        canUndo = viewModel.canUndo.collectAsState(),
+        onUndo = { viewModel.undo() },
         onConfigured = { viewModel.configure() },
         onFlashcardAnswerRevealClick = { viewModel.revealFlashcard() },
         onReadingPickerAnswerSelected = { viewModel.submitReadingPickerAnswer(it) },

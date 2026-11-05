@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import kotlinx.coroutines.flow.StateFlow
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -33,11 +34,13 @@ interface LetterPracticeScreenContract {
     interface ViewModel {
 
         val state: State<ScreenState>
+        val canUndo: StateFlow<Boolean>
 
         fun initialize(configuration: LetterPracticeScreenConfiguration)
         fun configure()
 
         fun submitAnswer(answer: PracticeAnswer)
+        fun undo()
         fun speakKana(reading: KanaReading)
         fun finishPractice()
 

@@ -560,6 +560,7 @@ object EnglishCommonPracticeStrings : CommonPracticeStrings {
 
     override val formattedSrsInterval: (Duration) -> String = { formattedSrsDuration(it) }
     override val flashcardRevealButton: String = "Show Answer"
+    override val undoButton: String = "Undo"
     override val againButton: String = "Again"
     override val hardButton: String = "Hard"
     override val goodButton: String = "Good"

@@ -42,6 +42,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPra
 @Composable
 fun VocabPracticeScreenUI(
     state: State<ScreenState>,
+    canUndo: State<Boolean>,
+    onUndo: () -> Unit,
     onConfigured: () -> Unit,
     onFlashcardAnswerRevealClick: () -> Unit,
     onReadingPickerAnswerSelected: (String) -> Unit,
@@ -79,7 +81,9 @@ fun VocabPracticeScreenUI(
         topBar = {
             PracticeToolbar(
                 state = state.toPracticeToolbarState(),
-                onUpButtonClick = tryNavigateBack
+                onUpButtonClick = tryNavigateBack,
+                canUndo = canUndo.value,
+                onUndoClick = onUndo
             )
         },
         modifier = Modifier.fillMaxSize()

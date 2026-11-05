@@ -35,10 +35,15 @@ expect fun Char.getUnicodeHex(): String
 
 fun <T> Flow<T>.debounceFirst(
     windowDuration: Duration = 500.milliseconds,
+    shouldDebounce: (T) -> Boolean = { true },
 ): Flow<T> {
     return flow {
         var lastEmitTime = Instant.DISTANT_PAST
         collect {
+            if (!shouldDebounce(it)) {
+                emit(it)
+                return@collect
+            }
             val now = Clock.System.now()
             if (now.minus(lastEmitTime) > windowDuration) {
                 emit(it)

@@ -30,8 +30,15 @@ interface PracticeQueue<State, Descriptor> {
 
     val state: StateFlow<State>
 
+    /** True once a card has been graded in this session and not yet undone. */
+    val canUndo: StateFlow<Boolean>
+
     suspend fun initialize(items: List<Descriptor>)
     suspend fun submitAnswer(answer: PracticeAnswer)
+
+    /** Reverses the most recent grade of this session; can be repeated back to its start. */
+    suspend fun undo()
+
     fun immediateFinish()
 
     /**
@@ -90,7 +97,25 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private lateinit var currentReviewStartInstant: Instant
     private var currentFirstAnswer: ReviewAnswerItem? = null
 
-    private val submittedAnswersChannel = Channel<PracticeAnswer>()
+    private sealed interface QueueAction {
+        data class Answer(val answer: PracticeAnswer) : QueueAction
+        data object Undo : QueueAction
+    }
+
+    /** What's needed to reverse one grade. */
+    private inner class GradedReview(
+        val queueBeforeGrade: List<QueueItem>,
+        val summaryBeforeGrade: Map<SrsCardKey, SummaryItem>,
+        val item: QueueItem,
+        val reviewTimestamp: Instant
+    )
+
+    // One channel so that answers and undos are handled strictly in order, one at a time
+    private val actionsChannel = Channel<QueueAction>()
+    private val gradedReviews = mutableListOf<GradedReview>()
+
+    private val _canUndo = MutableStateFlow(false)
+    override val canUndo: StateFlow<Boolean> = _canUndo
 
     private val _state: MutableStateFlow<State> = MutableStateFlow(value = this.getLoadingState())
     override val state: StateFlow<State> = _state
@@ -98,9 +123,14 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private val reviewReporter = PracticeReviewReporter(analyticsManager)
 
     init {
-        submittedAnswersChannel.consumeAsFlow()
-            .debounceFirst()
-            .onEach { handleAnswer(it) }
+        actionsChannel.consumeAsFlow()
+            .debounceFirst(shouldDebounce = { it is QueueAction.Answer })
+            .onEach {
+                when (it) {
+                    is QueueAction.Answer -> handleAnswer(it.answer)
+                    QueueAction.Undo -> handleUndo()
+                }
+            }
             .launchIn(practiceScope)
     }
 
@@ -121,7 +151,11 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     }
 
     override suspend fun submitAnswer(answer: PracticeAnswer) {
-        submittedAnswersChannel.send(answer)
+        actionsChannel.send(QueueAction.Answer(answer))
+    }
+
+    override suspend fun undo() {
+        actionsChannel.send(QueueAction.Undo)
     }
 
     override fun recordFirstAnswer(answer: PracticeFirstAnswer) {
@@ -163,6 +197,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     }
 
     private suspend fun handleAnswer(answer: PracticeAnswer) {
+        val queueBeforeGrade = queue.toList()
+        val summaryBeforeGrade = summaryItems.toMap()
+
         val item = queue.removeFirstOrNull() ?: return
         val updatedItem = item.copyForRepeat(answer)
 
@@ -183,10 +220,37 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
         saveReviewHistory(item, answer, firstAnswer, instant, reviewDuration)
         reviewReporter.reportReview(updatedItem, answer, reviewDuration)
+
+        gradedReviews.add(GradedReview(queueBeforeGrade, summaryBeforeGrade, item, instant))
+        _canUndo.value = true
+    }
+
+    private suspend fun handleUndo() {
+        val review = gradedReviews.removeLastOrNull() ?: return
+        _canUndo.value = gradedReviews.isNotEmpty()
+
+        srsCardRepository.undoReview(
+            key = review.item.srsCardKey,
+            previousCard = review.item.srsCard,
+            reviewTimestamp = review.reviewTimestamp
+        )
+
+        queue.clear()
+        queue.addAll(review.queueBeforeGrade)
+        summaryItems.clear()
+        summaryItems.putAll(review.summaryBeforeGrade)
+        currentFirstAnswer = null
+
+        // Not updateState(): the undone item must come back even if another one is now due
+        showFirstItem()
     }
 
     private suspend fun updateState() {
         selectNextItem()
+        showFirstItem()
+    }
+
+    private suspend fun showFirstItem() {
         val item = queue.getOrNull(0)
         if (item == null) {
             immediateFinish()

@@ -46,6 +46,24 @@ class SqlDelightFsrsCardRepository private constructor(
         writeTransaction { upsertFsrsCard(covert(key, card)) }
     }
 
+    override suspend fun undoReview(
+        key: SrsCardKey,
+        previousCard: FsrsCard,
+        reviewTimestamp: Instant
+    ) {
+        val repoData = getRepoData()
+        val isNewCard = previousCard.params is FsrsCardParams.New
+        if (isNewCard) repoData.cardsMap.remove(key) else repoData.cardsMap[key] = previousCard
+
+        val timestamp = reviewTimestamp.toEpochMilliseconds()
+        writeTransaction {
+            if (isNewCard) deleteFsrsCard(key.itemKey, key.practiceType)
+            else upsertFsrsCard(covert(key, previousCard))
+            deleteReview(key.itemKey, key.practiceType, timestamp)
+            deleteReviewAnswer(key.itemKey, key.practiceType, timestamp)
+        }
+    }
+
     private suspend fun getRepoData(): RepoData {
         return cachedUserDataState.data.value.await()
     }

@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.core.srs
 
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableRepository
 
@@ -7,6 +8,7 @@ interface SrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): SrsCard?
     suspend fun getAll(): Map<SrsCardKey, SrsCard>
     suspend fun update(key: SrsCardKey, card: SrsCard)
+    suspend fun undoReview(key: SrsCardKey, previousCard: SrsCard, reviewTimestamp: Instant)
 }
 
 class DefaultSrsCardRepository(
@@ -24,6 +26,14 @@ class DefaultSrsCardRepository(
 
     override suspend fun update(key: SrsCardKey, card: SrsCard) {
         fsrsCardRepository.update(key, card.fsrsCard)
+    }
+
+    override suspend fun undoReview(
+        key: SrsCardKey,
+        previousCard: SrsCard,
+        reviewTimestamp: Instant
+    ) {
+        fsrsCardRepository.undoReview(key, previousCard.fsrsCard, reviewTimestamp)
     }
 
 }

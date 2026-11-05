@@ -543,6 +543,7 @@ object JapaneseCommonPracticeStrings : CommonPracticeStrings {
         "${duration}後"
     }
     override val flashcardRevealButton: String = "答えを見る"
+    override val undoButton: String = "元に戻す"
     override val againButton: String = "もう一度"
     override val hardButton: String = "難しい"
     override val goodButton: String = "正解"

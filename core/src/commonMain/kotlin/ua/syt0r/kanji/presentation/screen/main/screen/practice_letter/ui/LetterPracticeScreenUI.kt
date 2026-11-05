@@ -86,6 +86,8 @@ import kotlin.math.cos
 @Composable
 fun LetterPracticeScreenUI(
     state: State<ScreenState>,
+    canUndo: State<Boolean>,
+    onUndo: () -> Unit,
     navigateBack: () -> Unit,
     navigateToWordFeedback: (JapaneseWord) -> Unit,
     onConfigured: () -> Unit,
@@ -129,7 +131,9 @@ fun LetterPracticeScreenUI(
                     } else {
                         navigateBack()
                     }
-                }
+                },
+                canUndo = canUndo.value,
+                onUndoClick = onUndo
             )
         },
         configuration = {

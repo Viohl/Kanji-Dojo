@@ -1,11 +1,19 @@
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
+import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeFirstAnswer
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 class PracticeQueueTest {
 
@@ -85,6 +93,199 @@ class PracticeQueueTest {
                     it.getString(0)!!
                 }
             )
+        }
+    }
+
+    private fun TestQueueState.Review.summaryLine() =
+        "$key repeats=$repeats pending=${progress.pending} repeating=${progress.repeats} done=${progress.completed}"
+
+    /** Every column of the card, or null when there is no row. */
+    private fun PracticeQueueFixture.cardRow(key: String): String? = driver.queryList(
+        """
+        SELECT status, stability, difficulty, lapses, repeats, last_review, interval
+        FROM fsrs_card WHERE key = '$key';
+        """.trimIndent()
+    ) {
+        "${it.getLong(0)}|${it.getDouble(1)}|${it.getDouble(2)}|${it.getLong(3)}|" +
+                "${it.getLong(4)}|${it.getLong(5)}|${it.getLong(6)}"
+    }.singleOrNull()
+
+    private suspend fun PracticeQueueFixture.undoAndWait() {
+        val count = historyCount()
+        queue.undo()
+        waitUntil { historyCount() == count - 1 }
+        // The state changes just after the rows do
+        waitUntil { queue.state.value !is TestQueueState.Loading }
+        delay(50)
+    }
+
+    private fun PracticeQueueFixture.insertExistingCard(key: String) = driver.execAll(
+        """
+        INSERT INTO fsrs_card(key, practice_type, status, stability, difficulty, lapses, repeats, last_review, interval)
+        VALUES ('$key', ${TestQueue.PRACTICE_TYPE}, 2, 12.5, 4.25, 3, 6, ${startTime.toEpochMilliseconds() - 86400000}, 86400000);
+        """
+    )
+
+    @Test
+    fun undoIsOnlyAvailableAfterAGrade(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            currentReview()
+            assertFalse(queue.canUndo.value)
+
+            // Does nothing, without failing, when there is nothing to undo
+            queue.undo()
+            assertEquals("a", currentReview().key)
+
+            grade { good }
+            waitUntil { queue.canUndo.value }
+
+            undoAndWait()
+            assertFalse(queue.canUndo.value)
+        }
+    }
+
+    @Test
+    fun undoingANewCardRemovesEveryTrace(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            val before = currentReview()
+            queue.recordFirstAnswer(PracticeFirstAnswer("食", "た", "しょく"))
+            grade { easy }
+            assertEquals(1, answerRows().size)
+            assertNotNull(cardRow("a"))
+
+            undoAndWait()
+
+            assertNull(cardRow("a"))
+            assertNull(srsCardRepository.get(SrsCardKey("a", TestQueue.PRACTICE_TYPE)))
+            assertEquals(0, historyCount())
+            assertEquals(emptyList(), answerRows())
+
+            val after = currentReview()
+            assertEquals(before.summaryLine(), after.summaryLine())
+            assertEquals(before.card, after.card)
+        }
+    }
+
+    @Test
+    fun undoRestoresAnExistingCardExactly(): Unit = runBlocking {
+        fixture.apply {
+            insertExistingCard("a")
+            val rowBefore = cardRow("a")
+            queue.initialize(listOf("a"))
+            currentReview()
+
+            timeUtils.instant += 1.days
+            grade { again }
+            assertNotEquals(rowBefore, cardRow("a"))
+
+            undoAndWait()
+
+            assertEquals(rowBefore, cardRow("a"))
+            assertEquals(0, historyCount())
+        }
+    }
+
+    @Test
+    fun severalUndosGoBackToTheStartOfTheSession(): Unit = runBlocking {
+        fixture.apply {
+            insertExistingCard("b")
+            val rowOfB = cardRow("b")
+            queue.initialize(listOf("a", "b", "c"))
+
+            grade { easy }
+            grade { easy }
+            grade { easy }
+            assertIs<TestQueueState.Summary>(queue.state.value)
+
+            undoAndWait()
+            assertEquals("c repeats=0 pending=1 repeating=0 done=2", currentReview().summaryLine())
+            undoAndWait()
+            assertEquals("b repeats=0 pending=2 repeating=0 done=1", currentReview().summaryLine())
+            assertEquals(rowOfB, cardRow("b"))
+            undoAndWait()
+            assertEquals("a repeats=0 pending=3 repeating=0 done=0", currentReview().summaryLine())
+
+            assertEquals(0, historyCount())
+            assertNull(cardRow("a"))
+            assertEquals(rowOfB, cardRow("b"))
+            assertNull(cardRow("c"))
+            assertFalse(queue.canUndo.value)
+
+            // Nothing earlier than the session is touched
+            queue.undo()
+            delay(50)
+            assertEquals(rowOfB, cardRow("b"))
+        }
+    }
+
+    @Test
+    fun undoingARepeatRestoresTheStateAfterTheEarlierGrade(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a"))
+            grade { again }
+            val rowAfterFirstGrade = cardRow("a")
+            val reviewAfterFirstGrade = currentReview()
+
+            timeUtils.instant += 1.days
+            grade { easy }
+            assertIs<TestQueueState.Summary>(queue.state.value)
+
+            undoAndWait()
+
+            assertEquals(rowAfterFirstGrade, cardRow("a"))
+            assertEquals(1, historyCount())
+            val review = currentReview()
+            assertEquals("a repeats=1 pending=0 repeating=1 done=0", review.summaryLine())
+            assertEquals(reviewAfterFirstGrade.card, review.card)
+        }
+    }
+
+    @Test
+    fun undoneItemComesBackEvenIfAnotherIsDue(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            grade { again } // "a" comes back after a minute
+            assertEquals("b", currentReview().key)
+
+            timeUtils.instant += 2.minutes
+            grade { easy }
+            assertEquals("a", currentReview().key)
+
+            undoAndWait()
+            assertEquals("b", currentReview().key)
+        }
+    }
+
+    @Test
+    fun undoFromTheSummaryAllowsGradingAgain(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a"))
+            grade { easy }
+            assertEquals(TestQueueState.Summary(listOf("a")), queue.state.value)
+
+            undoAndWait()
+            assertEquals("a repeats=0 pending=1 repeating=0 done=0", currentReview().summaryLine())
+
+            grade { easy }
+            assertEquals(TestQueueState.Summary(listOf("a")), queue.state.value)
+            assertEquals(1, historyCount())
+        }
+    }
+
+    @Test
+    fun undoStraightAfterAGradeIsNotDropped(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            delay(520)
+            queue.submitAnswer(currentReview().answers.good)
+            queue.undo() // Waits its turn, even though the grade may still be saving
+
+            waitUntil { !queue.canUndo.value && historyCount() == 0L }
+            delay(50)
+            assertEquals("a", currentReview().key)
+            assertNull(cardRow("a"))
         }
     }
 

@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
@@ -26,6 +27,8 @@ object DefaultLetterPracticeScreenContent : LetterPracticeScreenContract.Content
 
         LetterPracticeScreenUI(
             state = viewModel.state,
+            canUndo = viewModel.canUndo.collectAsState(),
+            onUndo = { viewModel.undo() },
             navigateBack = { mainNavigationState.navigateBack() },
             navigateToWordFeedback = {
                 val feedbackTopic = FeedbackTopic.Expression(it.id, FeedbackScreen.WritingPractice)
