@@ -29,7 +29,8 @@ private sealed interface WrittenSegment {
     }
 }
 
-private fun String.splitToCharacters(): List<String> = buildList {
+/** Splits into characters, keeping those outside the basic plane whole. */
+fun String.splitToCharacters(): List<String> = buildList {
     var index = 0
     val text = this@splitToCharacters
     while (index < text.length) {

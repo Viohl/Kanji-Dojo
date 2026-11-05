@@ -3,9 +3,12 @@ import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.data.VocabReading
 import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
+import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
@@ -23,6 +26,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VocabReadingDataUseCaseTest {
+
+    private var wrongAnswers = emptyList<WrongReviewAnswer>()
 
     private val cards = listOf(
         SavedVocabCard(1, 1, VocabCardData(null, "もっと", "more", null)),
@@ -48,7 +53,10 @@ class VocabReadingDataUseCaseTest {
 
     private val appDataRepository = fake<AppDataRepository> { name, args ->
         when (name) {
-            "getCharacterReadingsOfLength" -> listOf("た", "しょく", "めし")
+            "getCharacterReadingsOfLength" -> listOf("た", "しょく", "めし", "テスト")
+            "getReadings" -> emptyMap<String, ReadingType>()
+            "getKanjiSharingRadicals" -> emptyList<String>()
+            "getWordReadings" -> emptyList<String>()
             "getAlignedFurigana" -> when (args[0]) {
                 "無" -> buildFuriganaString { append("無") } // No annotated part at all
                 else -> buildFuriganaString { append(args[0] as String, args[1] as String) }
@@ -72,7 +80,13 @@ class VocabReadingDataUseCaseTest {
 
     private val useCase = DefaultGetVocabPracticeReadingDataUseCase(
         vocabCardResolver = VocabCardResolver(vocabRepository, appDataRepository),
-        appDataRepository = appDataRepository
+        appDataRepository = appDataRepository,
+        reviewHistoryRepository = fake<ReviewHistoryRepository> { name, _ ->
+            when (name) {
+                "getWrongAnswers" -> wrongAnswers
+                else -> error("Unexpected call: $name")
+            }
+        }
     )
 
     private fun load(cardId: Long, showMeaning: Boolean = false) = runBlocking {
@@ -185,6 +199,29 @@ class VocabReadingDataUseCaseTest {
         val part = assertIs<VocabPracticeItemData.Reading>(load(6)).parts.single()
         assertEquals("無", part.text)
         assertEquals("む", part.correctAnswer)
+    }
+
+    @Test
+    fun pastWrongChoicesAreMatchedOnThePartNotItsIndex() {
+        wrongAnswers = listOf(
+            // Logged before parts were: part 0 in the table, but about 問
+            WrongReviewAnswer("問", "ぶん", "もん"),
+            WrongReviewAnswer("質", "しち", "しつ"),
+            // The same text for a different reading says nothing about this one
+            WrongReviewAnswer("問", "とん", "とい"),
+        )
+        val parts = assertIs<VocabPracticeItemData.Reading>(load(4)).parts
+        assertTrue(parts[0].answers.contains("しち"))
+        assertFalse(parts[0].answers.contains("ぶん"))
+        assertTrue(parts[1].answers.contains("ぶん"))
+        assertFalse(parts[1].answers.contains("しち"))
+        assertFalse(parts[1].answers.contains("とん"))
+    }
+
+    @Test
+    fun katakanaFromTheRandomSourceIsNeverOffered() {
+        val data = assertIs<VocabPracticeItemData.Reading>(load(3))
+        assertFalse(data.parts.single().answers.contains("テスト"))
     }
 
 }

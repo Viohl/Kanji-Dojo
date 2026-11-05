@@ -93,6 +93,13 @@ data class ReviewAnswerItem(
     val mode: ReviewAnswerMode,
 )
 
+/** An answer logged as different from the correct one; a typed one may still be right. */
+data class WrongReviewAnswer(
+    val testedPart: String?,
+    val chosenAnswer: String,
+    val correctAnswer: String?
+)
+
 data class ReviewHistoryStatItem(
     val key: String,
     val practiceTypeToDataMap: Map<Long, PracticeTypeData>

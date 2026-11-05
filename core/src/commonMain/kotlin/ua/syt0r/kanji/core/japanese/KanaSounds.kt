@@ -42,6 +42,10 @@ private val O_ROW = "おこごそぞとどのほぼぽもよろをょぉ".toSet(
 private val U_ROW = "うくぐすずつづぬふぶぷむゆるゅぅ".toSet()
 private val E_ROW = "えけげせぜてでねへべぺめれぇ".toSet()
 
+/** True for one mora such as こ or しょ, the only readings that lengthen or take a final っ or ん. */
+private fun String.isSingleMora(): Boolean =
+    length == 1 || (length == 2 && this[1] in SMALL_KANA)
+
 private fun String.withFirst(char: Char): String = char + substring(1)
 
 /** か→が, は→ば/ぱ, and so on. */
@@ -63,8 +67,10 @@ private fun String.longVowelForms(): List<String> {
             add(reading.dropLast(1))
         }
         if (last == 'い' && beforeLast != null && beforeLast in E_ROW) add(reading.dropLast(1))
-        if (last in O_ROW || last in U_ROW) add(reading + "う")
-        if (last in E_ROW) add(reading + "い")
+        if (reading.isSingleMora()) {
+            if (last in O_ROW || last in U_ROW) add(reading + "う")
+            if (last in E_ROW) add(reading + "い")
+        }
     }
 }
 
@@ -73,9 +79,12 @@ private fun String.swappedSmallYaForms(): List<String> = buildList {
     val text = this@swappedSmallYaForms
     text.forEachIndexed { index, char ->
         if (char in "ゃゅょ") {
-            "ゃゅょ".filter { it != char }.forEach { swapped ->
-                add(text.replaceRange(index, index + 1, swapped.toString()))
-            }
+            "ゃゅょ".filter { it != char }
+                // きゃう isn't a sound of modern Japanese
+                .filterNot { it == 'ゃ' && text.getOrNull(index + 1) == 'う' }
+                .forEach { swapped ->
+                    add(text.replaceRange(index, index + 1, swapped.toString()))
+                }
         }
     }
 }
@@ -105,17 +114,17 @@ fun String.readingSoundVariants(): List<String> = buildList {
     addAll(reading.otherFirstMoraForms())
     addAll(reading.longVowelForms())
 
-    when (reading.last()) {
-        'っ' -> add(reading.dropLast(1))
-        'ん', 'う', 'い' -> Unit
-        else -> add(reading + "っ")
+    when {
+        reading.last() == 'っ' -> add(reading.dropLast(1))
+        reading.last() in GEMINATING_ENDINGS && !reading.isSingleMora() -> add(reading.dropLast(1) + "っ")
+        reading.isSingleMora() -> add(reading + "っ")
     }
 
     addAll(reading.swappedSmallYaForms())
 
     // Not a vowel length, but ぜ for ぜん tempts in the same way
     if (reading.last() == 'ん') add(reading.dropLast(1))
-    else if (reading.last() != 'っ') add(reading + "ん")
+    else if (reading.isSingleMora()) add(reading + "ん")
 }
 
 /**

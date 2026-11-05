@@ -211,6 +211,12 @@ FROM vocab_deck_card
 WHERE vocab_deck_card.deck = ?
 GROUP BY vocab_deck_card.jmdict_seq, 2, vocab_deck_card.kana;
 
+getKanaReadingsOfKanjiElement:
+SELECT DISTINCT kana.reading
+FROM vocab_kanji_element AS kanji
+JOIN vocab_kana_element AS kana ON kana.entry_id = kanji.entry_id
+WHERE kanji.reading = ?;
+
 getVocabKanaReadingsOfLength:
 SELECT DISTINCT reading
 FROM vocab_kana_element

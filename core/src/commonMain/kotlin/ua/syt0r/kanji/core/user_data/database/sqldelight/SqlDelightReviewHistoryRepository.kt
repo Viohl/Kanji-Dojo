@@ -10,6 +10,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
+import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
 import ua.syt0r.kanji.core.userdata.db.Review_history
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -46,6 +47,15 @@ class SqlDelightReviewHistoryRepository(
                     answer_mode = answer.mode.dbValue
                 )
             }
+        }
+    }
+
+    override suspend fun getWrongAnswers(
+        key: String,
+        practiceType: Long
+    ): List<WrongReviewAnswer> = userDataDatabaseManager.readTransaction {
+        getWrongReviewAnswers(key, practiceType).executeAsList().map {
+            WrongReviewAnswer(it.tested_part, it.chosen_answer!!, it.correct_answer)
         }
     }
 

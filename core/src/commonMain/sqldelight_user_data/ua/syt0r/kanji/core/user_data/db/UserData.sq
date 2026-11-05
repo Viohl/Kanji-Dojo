@@ -284,6 +284,15 @@ upsertReviewAnswer:
 INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
+getWrongReviewAnswers:
+SELECT tested_part, chosen_answer, correct_answer
+FROM review_answer
+WHERE key = :key
+  AND practice_type = :practiceType
+  AND chosen_answer IS NOT NULL
+  AND chosen_answer != correct_answer
+ORDER BY timestamp DESC;
+
 deleteReviewAnswer:
 DELETE FROM review_answer
 WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;

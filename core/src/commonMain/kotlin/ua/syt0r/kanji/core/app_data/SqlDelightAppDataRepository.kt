@@ -113,6 +113,13 @@ class SqlDelightAppDataRepository(
         getCharsWithRadicals(radicals, radicals.size.toLong()).executeAsList()
     }
 
+    override suspend fun getKanjiSharingRadicals(
+        kanji: String,
+        limit: Int
+    ): List<String> = lettersQuery {
+        getKanjiSharingRadicals(kanji, limit.toLong()).executeAsList()
+    }
+
     override suspend fun getAllRadicalsInCharactersWithSelectedRadicals(
         radicals: Set<String>
     ): List<String> = lettersQuery {
@@ -462,6 +469,10 @@ class SqlDelightAppDataRepository(
         }
         Logger.d("Word not found, id[$id], kanaReading[$kanaReading], kanjiReading[$kanjiReading]")
         return null
+    }
+
+    override suspend fun getWordReadings(kanjiReading: String): List<String> = vocabQuery {
+        getKanaReadingsOfKanjiElement(kanjiReading).executeAsList()
     }
 
     override suspend fun getAlignedFurigana(

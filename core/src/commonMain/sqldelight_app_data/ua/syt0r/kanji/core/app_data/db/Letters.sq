@@ -101,6 +101,16 @@ WHERE (
 ) = ?
 ORDER BY c.kanji;
 
+getKanjiSharingRadicals:
+SELECT other.kanji
+FROM kanji_radical AS own
+JOIN kanji_radical AS other ON other.radical = own.radical AND other.kanji != own.kanji
+LEFT JOIN kanji_data ON kanji_data.kanji = other.kanji
+WHERE own.kanji = :kanji
+GROUP BY other.kanji
+ORDER BY kanji_data.frequency IS NULL, kanji_data.frequency
+LIMIT :limit;
+
 getAllRadicalsInCharactersWithSelectedRadicals:
 WITH characters_with_selected_radicals AS (SELECT kanji
                                            FROM kanji_radical

@@ -33,6 +33,9 @@ interface AppDataRepository {
 
     suspend fun getRadicals(): List<RadicalData>
     suspend fun getCharactersWithRadicals(radicals: List<String>): List<String>
+
+    /** Other kanji with any radical in common with [kanji], most common kanji first. */
+    suspend fun getKanjiSharingRadicals(kanji: String, limit: Int): List<String>
     suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String>
 
     suspend fun getWordsWithTextCount(text: String): Int
@@ -45,6 +48,9 @@ interface AppDataRepository {
     suspend fun getWordExamples(letter: String): List<JapaneseWord>
 
     suspend fun getWord(id: Long, kanjiReading: String?, kanaReading: String): JapaneseWord?
+
+    /** Every kana reading the dictionary has for this written form, across all its entries. */
+    suspend fun getWordReadings(kanjiReading: String): List<String>
 
     /** Furigana worked out from the kanji's readings, for a word the dictionary has none for. */
     suspend fun getAlignedFurigana(kanjiReading: String, kanaReading: String): FuriganaString
