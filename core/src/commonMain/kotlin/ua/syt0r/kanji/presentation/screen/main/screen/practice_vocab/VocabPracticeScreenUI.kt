@@ -43,6 +43,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPra
 fun VocabPracticeScreenUI(
     state: State<ScreenState>,
     canUndo: State<Boolean>,
+    showSentenceFurigana: Boolean,
+    onShowSentenceFuriganaChange: (Boolean) -> Unit,
     onUndo: () -> Unit,
     onConfigured: () -> Unit,
     onFlashcardAnswerRevealClick: () -> Unit,
@@ -116,7 +118,9 @@ fun VocabPracticeScreenUI(
                         onReadingNextPart = onReadingNextPart,
                         onNextClick = onNext,
                         onInfoClick = onInfoClick,
-                        onFeedbackClick = onFeedback
+                        onFeedbackClick = onFeedback,
+                        showSentenceFurigana = showSentenceFurigana,
+                        onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
                     )
                 }
 
@@ -222,7 +226,9 @@ private fun ScreenReview(
     onReadingNextPart: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onFeedbackClick: (JapaneseWord) -> Unit,
+    showSentenceFurigana: Boolean,
+    onShowSentenceFuriganaChange: (Boolean) -> Unit
 ) {
 
     Box(
@@ -237,6 +243,8 @@ private fun ScreenReview(
                     onRevealAnswerClick = onFlashcardAnswerRevealClick,
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
+                    showSentenceFurigana = showSentenceFurigana,
+                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
                 )
             }
 
@@ -248,7 +256,9 @@ private fun ScreenReview(
                     onNextPartClick = onReadingNextPart,
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
-                    onFeedbackClick = onFeedbackClick
+                    onFeedbackClick = onFeedbackClick,
+                    showSentenceFurigana = showSentenceFurigana,
+                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
                 )
             }
 

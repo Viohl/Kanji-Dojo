@@ -3,6 +3,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
+import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.data.VocabReading
@@ -59,6 +60,7 @@ class VocabReadingDataUseCaseTest {
             "getReadings" -> emptyMap<String, ReadingType>()
             "getKanjiSharingRadicals" -> emptyList<String>()
             "getWordReadings" -> emptyList<String>()
+            "getExampleSentences", "getSentencesWithText" -> emptyList<Sentence>()
             "getAlignedFurigana" -> when (args[0]) {
                 "無" -> buildFuriganaString { append("無") } // No annotated part at all
                 else -> buildFuriganaString { append(args[0] as String, args[1] as String) }

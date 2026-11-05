@@ -42,6 +42,18 @@ class VocabPracticeViewModel(
     override val canUndo: StateFlow<Boolean>
         get() = practiceQueue.canUndo
 
+    private val _sentenceFurigana = MutableStateFlow(true)
+    override val sentenceFurigana: StateFlow<Boolean> = _sentenceFurigana
+
+    init {
+        viewModelScope.launch { _sentenceFurigana.value = practicePreferences.vocabSentenceFurigana.get() }
+    }
+
+    override fun setSentenceFurigana(show: Boolean) {
+        _sentenceFurigana.value = show
+        viewModelScope.launch { practicePreferences.vocabSentenceFurigana.set(show) }
+    }
+
     override fun initialize(configuration: VocabPracticeScreenConfiguration) {
         if (this::configuration.isInitialized) return
         this.configuration = configuration

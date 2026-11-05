@@ -638,6 +638,7 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val writingKanaReadingConfigurationMessage: String =
         "Show kana readings even before answer is entered"
     override val detailsButton: String = "Details"
+    override val sentenceFuriganaToggle: String = "Furigana"
 }
 
 fun formattedSrsDuration(

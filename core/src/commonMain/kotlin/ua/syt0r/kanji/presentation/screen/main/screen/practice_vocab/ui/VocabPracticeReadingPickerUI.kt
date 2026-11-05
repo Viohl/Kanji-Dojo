@@ -81,7 +81,9 @@ fun VocabPracticeReadingPickerUI(
     onAnswerSelected: (String) -> Unit,
     onNextPartClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onFeedbackClick: (JapaneseWord) -> Unit,
+    showSentenceFurigana: Boolean = true,
+    onShowSentenceFuriganaChange: (Boolean) -> Unit = {}
 ) {
 
     Column(
@@ -154,6 +156,18 @@ fun VocabPracticeReadingPickerUI(
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget(),
                     modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
+        }
+
+        // Only after every part is answered, so the sentence never gives an answer away
+        if (isRevealed) {
+            reviewState.exampleSentence?.let {
+                VocabExampleSentenceUI(
+                    sentence = it,
+                    showFurigana = showSentenceFurigana,
+                    onShowFuriganaChange = onShowSentenceFuriganaChange,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
         }

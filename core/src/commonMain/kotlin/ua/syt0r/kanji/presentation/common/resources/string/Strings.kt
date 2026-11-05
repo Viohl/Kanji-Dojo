@@ -609,6 +609,8 @@ interface VocabPracticeStrings {
 
     val detailsButton: String
 
+    val sentenceFuriganaToggle: String
+
 }
 
 interface InfoScreenStrings {

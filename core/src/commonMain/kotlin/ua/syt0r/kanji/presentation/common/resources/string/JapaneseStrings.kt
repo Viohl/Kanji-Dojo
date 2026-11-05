@@ -615,6 +615,7 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val writingKanaReadingConfigurationMessage: String =
         "答えを入力する前でもかなの読み方を表示します"
     override val detailsButton: String = "詳細"
+    override val sentenceFuriganaToggle: String = "ふりがな"
 }
 
 object JapaneseInfoScreenStrings : InfoScreenStrings {

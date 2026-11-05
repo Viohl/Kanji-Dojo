@@ -17,8 +17,13 @@ interface VocabPracticeScreenContract {
         val state: StateFlow<ScreenState>
         val canUndo: StateFlow<Boolean>
 
+        /** Whether example sentences show furigana; remembered between sessions. */
+        val sentenceFurigana: StateFlow<Boolean>
+
         fun initialize(configuration: VocabPracticeScreenConfiguration)
         fun configure()
+
+        fun setSentenceFurigana(show: Boolean)
 
         fun revealFlashcard()
         fun submitReadingPickerAnswer(answer: String)

@@ -39,7 +39,9 @@ fun VocabPracticeFlashcardUI(
     answers: PracticeAnswers,
     onRevealAnswerClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onInfoClick: () -> Unit
+    onInfoClick: () -> Unit,
+    showSentenceFurigana: Boolean = true,
+    onShowSentenceFuriganaChange: (Boolean) -> Unit = {}
 ) {
 
     AutopaddedScrollableColumn(
@@ -86,29 +88,21 @@ fun VocabPracticeFlashcardUI(
             )
         }
 
-        val sentenceUI = @Composable { showTranslation: Boolean ->
+        val sentenceUI = @Composable { revealed: Boolean ->
             reviewState.exampleSentence?.let {
                 Spacer(Modifier.height(Dimens.SpacingBig))
-                SelectionContainer {
-                    if (showTranslation) {
-                        FuriganaText(
-                            it.furigana,
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
-                            modifier = Modifier.width(Dimens.ScreenWidth)
-                        )
-                    } else {
+                if (revealed) {
+                    VocabExampleSentenceUI(
+                        sentence = it,
+                        showFurigana = showSentenceFurigana,
+                        onShowFuriganaChange = onShowSentenceFuriganaChange
+                    )
+                } else {
+                    // The word's own furigana and the translation would give the answer away
+                    SelectionContainer {
                         Text(
                             text = it.text,
                             style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.ScreenWidth)
-                        )
-                    }
-                }
-                if (showTranslation) {
-                    SelectionContainer {
-                        Text(
-                            text = it.translation,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.width(Dimens.ScreenWidth)
                         )

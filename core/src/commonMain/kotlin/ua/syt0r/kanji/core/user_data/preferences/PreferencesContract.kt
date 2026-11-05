@@ -81,6 +81,8 @@ interface PreferencesContract {
         val vocabReadingPickerShowMeaning: SuspendedProperty<Boolean>
         val vocabReadingPickerTypedDeckIds: SuspendedProperty<Set<Long>>
         val vocabWritingShowKanaReading: SuspendedProperty<Boolean>
+        val vocabSentenceFurigana: SuspendedProperty<Boolean>
+        val vocabAutoPlayAudio: SuspendedProperty<Boolean>
 
     }
 

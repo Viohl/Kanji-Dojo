@@ -97,4 +97,16 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val vocabSentenceFurigana: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_sentence_furigana",
+        initialValue = { true }
+    )
+
+    override val vocabAutoPlayAudio: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "vocab_auto_play_audio",
+        initialValue = { false }
+    )
+
 }

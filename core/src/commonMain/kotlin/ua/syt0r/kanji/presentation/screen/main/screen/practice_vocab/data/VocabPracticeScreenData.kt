@@ -104,6 +104,9 @@ sealed interface VocabReviewState {
         val partAnswers: State<List<VocabReadingPartAnswer>>
         val isRevealed: State<Boolean>
 
+        /** Only for showing once [isRevealed]. */
+        val exampleSentence: VocabExampleSentence?
+
         /** The answer given for [currentPart], for marking its options after the last part. */
         val selectedAnswer: State<SelectedReadingAnswer?>
     }
@@ -158,7 +161,9 @@ data class SelectedReadingAnswer(
 data class VocabExampleSentence(
     val text: String,
     val furigana: FuriganaString,
-    val translation: String
+    val translation: String,
+    /** Where the word is in [text], when it can be told. */
+    val highlight: IntRange? = null
 )
 
 data class VocabPracticeReviewState(

@@ -24,6 +24,8 @@ fun VocabPracticeScreen(
     VocabPracticeScreenUI(
         state = viewModel.state.collectAsState(),
         canUndo = viewModel.canUndo.collectAsState(),
+        showSentenceFurigana = viewModel.sentenceFurigana.collectAsState().value,
+        onShowSentenceFuriganaChange = { viewModel.setSentenceFurigana(it) },
         onUndo = { viewModel.undo() },
         onConfigured = { viewModel.configure() },
         onFlashcardAnswerRevealClick = { viewModel.revealFlashcard() },

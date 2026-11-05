@@ -20,7 +20,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -36,19 +39,25 @@ fun FuriganaText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = LocalTextStyle.current.copyCentered(),
     annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered(),
-    annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null }
+    annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null },
+    /** Characters of the text (not counting furigana) to draw in [highlightColor]. */
+    highlightRange: IntRange? = null,
+    highlightColor: Color = MaterialTheme.colorScheme.primary
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
     val coloredAnnotationStyle = annotationTextStyle.copy(color)
+    val highlightedCompounds = furiganaString.highlightedCompounds(highlightRange)
 
     BasicText(
-        text = getFuriganaAnnotatedString(furiganaString),
+        text = getFuriganaAnnotatedString(furiganaString, highlightRange, highlightColor),
         inlineContent = getInlineContent(
             furiganaString = furiganaString,
             contentTextStyle = coloredTextStyle,
             annotationTextStyle = coloredAnnotationStyle,
-            annotatedCompoundColor = annotatedCompoundColor
+            annotatedCompoundColor = {
+                annotatedCompoundColor(it) ?: highlightColor.takeIf { _ -> it in highlightedCompounds }
+            }
         ),
         style = coloredTextStyle,
         modifier = modifier
@@ -93,11 +102,41 @@ fun ClickableFuriganaText(
 
 private const val ZeroWidthSpace = "\u200B"
 
-private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): AnnotatedString {
+/** Indices of the compounds with annotation that [range] touches; their colour is set whole. */
+private fun FuriganaString.highlightedCompounds(range: IntRange?): Set<Int> {
+    if (range == null) return emptySet()
+    var start = 0
+    return buildSet {
+        compounds.forEachIndexed { index, compound ->
+            val end = start + compound.text.length
+            if (compound.annotation != null && range.first < end && range.last >= start) add(index)
+            start = end
+        }
+    }
+}
+
+private fun getFuriganaAnnotatedString(
+    furiganaString: FuriganaString,
+    highlightRange: IntRange? = null,
+    highlightColor: Color = Color.Unspecified
+): AnnotatedString {
     return buildAnnotatedString {
+        var start = 0
         furiganaString.compounds.forEachIndexed { index, furigana ->
+            val compoundStart = start
+            start += furigana.text.length
             if (furigana.annotation == null) {
-                append(furigana.text)
+                val from = (highlightRange?.first ?: 0).coerceAtLeast(compoundStart) - compoundStart
+                val to = ((highlightRange?.last ?: -1) + 1).coerceAtMost(start) - compoundStart
+                if (highlightRange != null && from < to) {
+                    append(furigana.text.substring(0, from))
+                    withStyle(SpanStyle(color = highlightColor, fontWeight = FontWeight.Bold)) {
+                        append(furigana.text.substring(from, to))
+                    }
+                    append(furigana.text.substring(to))
+                } else {
+                    append(furigana.text)
+                }
             } else {
                 /*
                  * Adding invisible character to fix alignment issues when there's nothing except

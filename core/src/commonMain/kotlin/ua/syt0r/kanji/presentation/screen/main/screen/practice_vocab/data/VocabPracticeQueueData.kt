@@ -131,6 +131,7 @@ sealed interface VocabPracticeItemData {
         val meaning: String,
         val showMeaning: Boolean,
         val answerByTyping: Boolean,
+        val exampleSentence: VocabExampleSentence?,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
@@ -141,6 +142,7 @@ sealed interface VocabPracticeItemData {
             meaning = meaning,
             showMeaning = showMeaning,
             answerByTyping = answerByTyping,
+            exampleSentence = exampleSentence,
             vocabReference = vocabReference
         )
     }
@@ -213,6 +215,7 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val showMeaning: Boolean,
         override val answerByTyping: Boolean,
+        override val exampleSentence: VocabExampleSentence?,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
