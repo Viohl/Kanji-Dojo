@@ -230,7 +230,7 @@ fun ItemNotesInfoSection(
 
         // A text field can't hold links, so a written note is shown as text until it's being edited
         val currentText = text
-        if (isEditing || currentText.isNullOrEmpty()) {
+        if (isEditing || isFocused || currentText.isNullOrEmpty()) {
             OutlinedTextField(
                 value = text.orEmpty(),
                 onValueChange = { text = it },

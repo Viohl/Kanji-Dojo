@@ -125,6 +125,27 @@ class PracticeSessionExporterTest {
     }
 
     @Test
+    fun undoStillReopensTheSessionWhenTheFileCantBeDeleted() = runBlocking {
+        gradeAll("a", "b")
+        waitForFiles(1)
+        exporter.awaitIdle()
+        val stale = sessionFiles().single()
+
+        folder.failDeletes = true
+        fixture.queue.undo()
+        fixture.waitUntil { fixture.historyCount() == 1L }
+        exporter.awaitIdle()
+        assertEquals(listOf(stale), sessionFiles())
+
+        folder.failDeletes = false
+        fixture.scope.cancel() // Leaves practice
+        delay(50)
+        exporter.awaitIdle()
+        val file = sessionFiles().single()
+        assertEquals(listOf("a"), reviewKeys(file))
+    }
+
+    @Test
     fun leavingPracticeWritesOnceAndSummaryThenLeavingDoesNotWriteAgain() = runBlocking {
         gradeAll("a")
         waitForFiles(1)

@@ -73,6 +73,7 @@ class DefaultItemFlagManager(
     // Changes are made one at a time, in the order they were asked for
     private val changes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
+    private var exportedSinceStart = false
     private val fileMutex = Mutex()
     private val exportPending = MutableStateFlow(false)
     private val exportRequests = MutableSharedFlow<Unit>(
@@ -145,6 +146,11 @@ class DefaultItemFlagManager(
     }
 
     override fun onAppForeground() {
+        // The last run may have ended before a change reached the file
+        if (!exportedSinceStart) {
+            exportedSinceStart = true
+            requestExport()
+        }
         coroutineScope.launch { importDone() }
     }
 

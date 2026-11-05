@@ -12,6 +12,17 @@ sealed interface NoteSegment {
     data class WordLink(val text: String) : NoteSegment
 }
 
+/** `isKanji` covers the main block only; notes can also hold the rarer ones. */
+private fun isNoteKanji(char: Char): Boolean {
+    return char.isKanji() || char in '\u3400'..'\u4DBF' || char in '\uF900'..'\uFAFF'
+}
+
+/** The supplementary ideographic planes, U+20000 to U+3FFFF. */
+private fun isSupplementaryKanji(pair: String): Boolean {
+    val codePoint = 0x10000 + ((pair[0].code - 0xD800) shl 10) + (pair[1].code - 0xDC00)
+    return codePoint in 0x20000..0x3FFFF
+}
+
 private val wordLinkRegex = Regex("""\[\[([^\[\]\n]+)]]""")
 
 /** Splits a note into what's shown as it is and what can be tapped. Anything else stays literal. */
@@ -21,14 +32,19 @@ fun parseNoteSegments(text: String): List<NoteSegment> {
 
     fun addOutsideLinks(part: String) {
         val plain = StringBuilder()
-        part.forEach { char ->
-            if (char.isKanji()) {
+        var index = 0
+        while (index < part.length) {
+            val char = part[index]
+            val isPair = char.isHighSurrogate() && part.getOrNull(index + 1)?.isLowSurrogate() == true
+            val character = if (isPair) part.substring(index, index + 2) else char.toString()
+            if (isPair && isSupplementaryKanji(character) || !isPair && isNoteKanji(char)) {
                 if (plain.isNotEmpty()) segments += NoteSegment.Plain(plain.toString())
                 plain.clear()
-                segments += NoteSegment.Kanji(char.toString())
+                segments += NoteSegment.Kanji(character)
             } else {
-                plain.append(char)
+                plain.append(character)
             }
+            index += character.length
         }
         if (plain.isNotEmpty()) segments += NoteSegment.Plain(plain.toString())
     }

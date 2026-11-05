@@ -23,6 +23,7 @@ class InMemoryProperty<T>(var value: T, override val key: String = "test") : Sus
 class TestNotesFolder(private val root: File) : NotesFolderAccess {
 
     var failWrites = false
+    var failDeletes = false
     val temporaryNamesSeen = mutableListOf<String>()
 
     fun file(path: String) = root.resolve(path)
@@ -58,6 +59,7 @@ class TestNotesFolder(private val root: File) : NotesFolderAccess {
         root.resolve(subfolder).listFiles().orEmpty().filter { it.isFile }.map { it.name }
 
     override suspend fun deleteFile(folderUri: String, fileName: String, subfolder: String?) {
+        if (failDeletes) error("Folder unavailable")
         parent(subfolder).resolve(fileName).delete()
     }
 

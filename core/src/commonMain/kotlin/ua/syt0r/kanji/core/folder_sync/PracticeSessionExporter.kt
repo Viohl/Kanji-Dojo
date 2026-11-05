@@ -89,6 +89,7 @@ class DefaultPracticeSessionExporter(
 
     /** Files written during this run of the app, by session start, in case of an undo. */
     private val writtenFiles = mutableMapOf<Long, String>()
+    private val filesToWithdraw = mutableSetOf<String>()
 
     init {
         coroutineScope.launch {
@@ -137,10 +138,8 @@ class DefaultPracticeSessionExporter(
     override fun onSessionReopened(sessionStart: Instant) {
         val startedAt = sessionStart.toEpochMilliseconds()
         actions.trySend {
-            writtenFiles.remove(startedAt)?.let { fileName ->
-                val uri = folderUri.get() ?: return@let
-                folderAccess.deleteFile(uri, fileName, SessionsSubfolder)
-            }
+            writtenFiles.remove(startedAt)?.let { filesToWithdraw += it }
+            withdrawFiles()
             val sessions = getPending().filterNot { it.startedAt == startedAt }
             setPending(sessions + PendingSessionExport(startedAt))
         }
@@ -244,7 +243,18 @@ class DefaultPracticeSessionExporter(
             end = upperBound + 1.milliseconds
         )
 
+    /** A file that can't be deleted right now is tried again whenever the session files are next touched. */
+    private suspend fun withdrawFiles() {
+        val uri = folderUri.get() ?: return
+        filesToWithdraw.toList().forEach { fileName ->
+            runCatching { folderAccess.deleteFile(uri, fileName, SessionsSubfolder) }
+                .onSuccess { filesToWithdraw -= fileName }
+                .onFailure { Logger.e("Failed to withdraw $fileName: ${it.message}") }
+        }
+    }
+
     private suspend fun deleteOldFiles() {
+        withdrawFiles()
         val uri = folderUri.get() ?: return
         runCatching {
             sessionFilesToDelete(folderAccess.listFiles(uri, SessionsSubfolder), clock.now())

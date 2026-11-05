@@ -1,5 +1,10 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info
 
+import ua.syt0r.kanji.presentation.common.ui.rememberItemNotes
+import ua.syt0r.kanji.presentation.common.ui.ItemNotesInfoSection
+import ua.syt0r.kanji.core.notes.NoteTarget
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -228,7 +233,7 @@ private fun ScreenLayout(
                 }
 
                 is ScreenState.NoData -> {
-                    noData(screenState.data)
+                    NoDataWithNotes(screenState.data) { noData(screenState.data) }
                 }
 
                 is ScreenState.Loaded.Letter -> {
@@ -245,6 +250,33 @@ private fun ScreenLayout(
     }
 
 
+}
+
+/** A note can exist on an item with no data, such as one from Claude, and must still be readable. */
+@Composable
+private fun NoDataWithNotes(
+    data: InfoScreenData,
+    noData: @Composable () -> Unit
+) {
+    val target = remember(data) {
+        when (data) {
+            is InfoScreenData.Letter -> NoteTarget.letter(data.letter)
+            is InfoScreenData.Vocab -> data.toNoteTarget()
+        }
+    }
+    val notes = rememberItemNotes(target).value
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) { noData() }
+        if (notes?.mine != null || notes?.claude != null) {
+            ItemNotesInfoSection(
+                target = target,
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+        }
+    }
 }
 
 @Composable

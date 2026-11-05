@@ -38,6 +38,14 @@ class NoteLinksTest {
     }
 
     @Test
+    fun rarerKanjiAreLinksToo() {
+        assertEquals(
+            listOf(Kanji("\uD842\uDF9F"), Plain("る "), Kanji("㐂"), Plain(" \uD83D\uDE00")),
+            parseNoteSegments("\uD842\uDF9Fる 㐂 \uD83D\uDE00")
+        )
+    }
+
+    @Test
     fun brokenBracketsStayLiteral() {
         assertEquals(listOf(Plain("[[open")), parseNoteSegments("[[open"))
         assertEquals(listOf(Plain("closed]]")), parseNoteSegments("closed]]"))
