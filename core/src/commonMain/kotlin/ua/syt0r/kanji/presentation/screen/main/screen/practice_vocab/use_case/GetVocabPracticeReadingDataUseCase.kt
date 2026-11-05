@@ -17,6 +17,8 @@ import ua.syt0r.kanji.core.japanese.katakanaToHiraganaText
 import ua.syt0r.kanji.core.japanese.normalizeTypedReading
 import ua.syt0r.kanji.core.japanese.partReadingCandidates
 import ua.syt0r.kanji.core.japanese.splitToCharacters
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.UnavailableJapaneseTokenizer
 import ua.syt0r.kanji.core.toInfoScreenData
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
@@ -35,8 +37,9 @@ class DefaultGetVocabPracticeReadingDataUseCase(
     private val appDataRepository: AppDataRepository,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val lookalikeKanjiSource: LookalikeKanjiSource = NoLookalikeKanjiSource,
+    private val tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer(),
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
-        VocabExampleSentenceFinder(appDataRepository),
+        VocabExampleSentenceFinder(appDataRepository, tokenizer),
     private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository)
 ) : GetVocabPracticeReadingDataUseCase {
 

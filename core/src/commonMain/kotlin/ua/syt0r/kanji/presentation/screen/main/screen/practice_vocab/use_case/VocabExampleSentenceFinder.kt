@@ -4,7 +4,10 @@ import ua.syt0r.kanji.core.ResolvedVocabCard
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.withoutAnnotations
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.UnavailableJapaneseTokenizer
 import ua.syt0r.kanji.core.japanese.isKanji
+import ua.syt0r.kanji.core.tts.spokenSentence
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabExampleSentence
 
 /**
@@ -14,7 +17,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabE
  * same sentence doesn't come up every time.
  */
 class VocabExampleSentenceFinder(
-    private val appDataRepository: AppDataRepository
+    private val appDataRepository: AppDataRepository,
+    private val tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer()
 ) {
 
     suspend fun find(card: ResolvedVocabCard): VocabExampleSentence? {
@@ -24,6 +28,7 @@ class VocabExampleSentenceFinder(
             text = sentence.value,
             furigana = sentence.furigana,
             translation = sentence.translation,
+            speechText = spokenSentence(sentence.furigana, tokenizer),
             // Positions only mean the same in both forms if the furigana is the sentence itself
             highlight = if (sentenceText == sentence.value) {
                 findWordRange(sentence.value, listOfNotNull(card.kanjiReading, card.kanaReading))

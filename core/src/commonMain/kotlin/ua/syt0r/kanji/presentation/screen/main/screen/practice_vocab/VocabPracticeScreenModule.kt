@@ -18,7 +18,8 @@ val vocabPracticeScreenModule = module {
     factory<GetVocabPracticeFlashcardDataUseCase> {
         DefaultGetVocabPracticeFlashcardDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
+            tokenizer = get()
         )
     }
 
@@ -35,7 +36,8 @@ val vocabPracticeScreenModule = module {
             vocabCardResolver = get(),
             appDataRepository = get(),
             reviewHistoryRepository = get(),
-            lookalikeKanjiSource = get()
+            lookalikeKanjiSource = get(),
+            tokenizer = get()
         )
     }
 

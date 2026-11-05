@@ -5,6 +5,7 @@ import androidx.compose.runtime.State
 import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
+import ua.syt0r.kanji.core.tts.toSpokenText
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
@@ -191,7 +192,9 @@ data class VocabExampleSentence(
     val furigana: FuriganaString,
     val translation: String,
     /** Where the word is in [text], when it can be told. */
-    val highlight: IntRange? = null
+    val highlight: IntRange? = null,
+    /** What the speech engine gets: the readings shown as furigana, not the written text. */
+    val speechText: String = furigana.toSpokenText()
 )
 
 data class VocabPracticeReviewState(

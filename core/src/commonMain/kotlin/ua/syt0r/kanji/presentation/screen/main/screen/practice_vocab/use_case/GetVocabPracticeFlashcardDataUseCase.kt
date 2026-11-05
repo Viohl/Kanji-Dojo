@@ -5,6 +5,8 @@ import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.formattedVocabReading
 import ua.syt0r.kanji.core.app_data.data.toFurigana
 import ua.syt0r.kanji.core.app_data.data.withEmptyFurigana
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.UnavailableJapaneseTokenizer
 import ua.syt0r.kanji.core.toInfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
@@ -18,8 +20,9 @@ interface GetVocabPracticeFlashcardDataUseCase {
 class DefaultGetVocabPracticeFlashcardDataUseCase(
     private val vocabCardResolver: VocabCardResolver,
     private val appDataRepository: AppDataRepository,
+    private val tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer(),
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
-        VocabExampleSentenceFinder(appDataRepository),
+        VocabExampleSentenceFinder(appDataRepository, tokenizer),
     private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository)
 ) : GetVocabPracticeFlashcardDataUseCase {
 

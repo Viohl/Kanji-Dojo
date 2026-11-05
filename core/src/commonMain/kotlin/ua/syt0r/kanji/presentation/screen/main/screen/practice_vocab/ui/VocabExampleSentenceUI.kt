@@ -80,7 +80,7 @@ fun VocabExampleSentenceUI(
                 onClick = { onShowFuriganaChange(!showFurigana) },
                 label = { Text(resolveString { vocabPractice.sentenceFuriganaToggle }) }
             )
-            SpeakButton(sentence.text)
+            SpeakButton(sentence.speechText)
         }
     }
 }
