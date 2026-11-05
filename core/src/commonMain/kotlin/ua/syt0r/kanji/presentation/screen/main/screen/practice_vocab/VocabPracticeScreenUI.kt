@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -260,7 +261,9 @@ private fun ScreenReview(
         modifier = Modifier.fillMaxSize()
     ) {
         val reviewState = screenState.state.value
-        when (val currentState = reviewState.reviewState) {
+        // Each showing of a card is a new state object; nothing remembered by the last one may
+        // carry over into it (a card that comes back after Again starts clean)
+        key(reviewState.reviewState) { when (val currentState = reviewState.reviewState) {
             is VocabReviewState.Flashcard -> {
                 VocabPracticeFlashcardUI(
                     reviewState = currentState,
@@ -298,7 +301,7 @@ private fun ScreenReview(
                     onFeedbackClick = onFeedbackClick
                 )
             }
-        }
+        } }
 
     }
 

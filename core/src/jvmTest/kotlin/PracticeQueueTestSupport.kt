@@ -147,7 +147,7 @@ class PracticeQueueFixture(startTime: Instant) {
 
     val driver: SqlDriver = newDriver().also { UserDataDatabase.Schema.create(it) }
     val timeUtils = FakeTimeUtils(startTime)
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     private val manager = DefaultUserDataDatabaseManager(
         databasePlatformHandler = object : UserDataDatabaseContract.PlatformHandler {
@@ -165,12 +165,15 @@ class PracticeQueueFixture(startTime: Instant) {
     val srsCardRepository: SrsCardRepository =
         DefaultSrsCardRepository(SqlDelightFsrsCardRepository(manager))
 
+    val srsScheduler: SrsScheduler = DefaultSrsScheduler(DefaultFsrsScheduler(Fsrs5()))
+    val reviewHistoryRepository: ReviewHistoryRepository = SqlDelightReviewHistoryRepository(manager)
+
     val queue = TestQueue(
         scope = scope,
         timeUtils = timeUtils,
-        srsScheduler = DefaultSrsScheduler(DefaultFsrsScheduler(Fsrs5())),
+        srsScheduler = srsScheduler,
         srsCardRepository = srsCardRepository,
-        reviewHistoryRepository = SqlDelightReviewHistoryRepository(manager)
+        reviewHistoryRepository = reviewHistoryRepository
     )
 
     suspend fun currentReview(): TestQueueState.Review = withTimeout(5_000) {
