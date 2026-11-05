@@ -247,6 +247,25 @@ class SqlDelightAppDataRepository(
         }
     }
 
+    override suspend fun getExampleSentences(
+        text: String,
+        entryId: Long?,
+        limit: Int
+    ): List<Sentence> = vocabQuery {
+        val rows = when (entryId) {
+            null -> getExampleSentences(text, limit.toLong())
+                .executeAsList()
+                .map { Triple(it.sentence, it.translation, it.furigana) }
+
+            else -> getExampleSentencesOfEntry(text, entryId, limit.toLong())
+                .executeAsList()
+                .map { Triple(it.sentence, it.translation, it.furigana) }
+        }
+        rows.map { (value, translation, furigana) ->
+            Sentence(value = value, translation = translation, furigana = furigana.parseAsFurigana())
+        }
+    }
+
     override suspend fun getSentencesWithText(
         text: String,
         offset: Int,

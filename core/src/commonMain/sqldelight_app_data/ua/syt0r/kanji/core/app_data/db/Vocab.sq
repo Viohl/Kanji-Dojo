@@ -328,5 +328,24 @@ getSentencesWithText:
 SELECT sentence, translation, furigana
 FROM sentence
 WHERE sentence LIKE '%' || :text || '%'
-ORDER BY score
+ORDER BY score, tatoeba_id
 LIMIT :offset, :limit;
+
+getExampleSentences:
+SELECT sentence.sentence, sentence.translation, sentence.furigana
+FROM vocab_sense_example
+         JOIN sentence ON sentence.tatoeba_id = vocab_sense_example.tatoeba_id
+WHERE vocab_sense_example.reading = :text
+GROUP BY sentence.tatoeba_id
+ORDER BY sentence.score, sentence.tatoeba_id
+LIMIT :limit;
+
+getExampleSentencesOfEntry:
+SELECT sentence.sentence, sentence.translation, sentence.furigana
+FROM vocab_sense_example
+         JOIN vocab_sense ON vocab_sense.id = vocab_sense_example.sense_id
+         JOIN sentence ON sentence.tatoeba_id = vocab_sense_example.tatoeba_id
+WHERE vocab_sense_example.reading = :text AND vocab_sense.entry_id = :entryId
+GROUP BY sentence.tatoeba_id
+ORDER BY sentence.score, sentence.tatoeba_id
+LIMIT :limit;

@@ -65,6 +65,16 @@ interface AppDataRepository {
         limit: Int = Int.MAX_VALUE
     ): List<Sentence>
 
+    /**
+     * Sentences the dictionary links to this word, best score first. Unlike
+     * [getSentencesWithText] these really use the word, not just contain the same characters.
+     */
+    suspend fun getExampleSentences(
+        text: String,
+        entryId: Long?,
+        limit: Int
+    ): List<Sentence>
+
     suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup>
 
 }
