@@ -188,10 +188,9 @@ fun PracticeToolbar(
 
 @Composable
 fun PracticeProgressCounter(pending: Int, repeat: Int, completed: Int) {
+    // Takes only the space it needs: filling the width would push whatever sits before it in the
+    // toolbar's actions over to the back arrow
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentSize(align = Alignment.CenterEnd),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ToolbarCountItem(
