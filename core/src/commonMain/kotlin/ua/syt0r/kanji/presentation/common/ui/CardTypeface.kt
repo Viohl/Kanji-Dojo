@@ -1,10 +1,10 @@
 package ua.syt0r.kanji.presentation.common.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.Font
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.Res
@@ -29,7 +29,9 @@ fun pickCardTypeface(random: Random = Random): CardTypeface =
 @Composable
 fun rememberCardPromptFontFamily(cardKey: Any?): FontFamily? {
     val preferences = koinInject<PreferencesContract.PracticePreferences>()
-    val enabled by produceState(false) { value = preferences.varyCardTypeface.get() }
+    // Read before the first frame (a preference read is quick), not in an effect, so the card never
+    // shows in the normal font first. The setting can't change while a card is on screen.
+    val enabled = remember(cardKey) { runBlocking { preferences.varyCardTypeface.get() } }
     if (!enabled) return null
 
     val typefaceIndex = rememberSaveable(cardKey) { pickCardTypeface().ordinal }

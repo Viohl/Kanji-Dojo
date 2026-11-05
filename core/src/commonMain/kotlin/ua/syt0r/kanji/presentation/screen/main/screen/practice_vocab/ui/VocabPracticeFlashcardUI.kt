@@ -99,7 +99,9 @@ fun VocabPracticeFlashcardUI(
                         textStyle = MaterialTheme.typography.displayLarge.run {
                             if (promptFont != null) copy(fontFamily = promptFont) else this
                         },
-                        annotationTextStyle = MaterialTheme.typography.bodyLarge
+                        annotationTextStyle = MaterialTheme.typography.bodyLarge,
+                        // Only once answered: the word is the prompt until then
+                        onKanjiClick = onKanjiClick.takeIf { reviewState.showAnswer.value }
                     )
                 },
                 sideContent = {
@@ -167,11 +169,6 @@ fun VocabPracticeFlashcardUI(
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget(),
                     practiceType = VocabPracticeType.Flashcard.srsPracticeType.value
-                )
-                VocabWordKanjiUI(
-                    kanji = reviewState.kanji,
-                    onKanjiClick = onKanjiClick,
-                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
 

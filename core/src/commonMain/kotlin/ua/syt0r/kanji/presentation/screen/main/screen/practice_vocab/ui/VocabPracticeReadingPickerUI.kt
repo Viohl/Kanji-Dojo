@@ -134,6 +134,7 @@ fun VocabPracticeReadingPickerUI(
                         if (promptFont != null) copy(fontFamily = promptFont) else this
                     },
                     annotationTextStyle = MaterialTheme.typography.bodyLarge,
+                    onKanjiClick = onKanjiClick.takeIf { isRevealed },
                     annotatedCompoundColor = {
                         when (partMarks[it]) {
                             VocabReadingPartMark.Current -> currentColor
@@ -180,11 +181,6 @@ fun VocabPracticeReadingPickerUI(
                     target = reviewState.vocabReference.toNoteTarget(),
                     practiceType = VocabPracticeType.ReadingPicker.srsPracticeType.value,
                     modifier = Modifier.padding(horizontal = 20.dp)
-                )
-                VocabWordKanjiUI(
-                    kanji = reviewState.kanji,
-                    onKanjiClick = onKanjiClick,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
         }

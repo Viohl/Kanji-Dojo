@@ -24,6 +24,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.withLink
+import ua.syt0r.kanji.core.japanese.isKanji
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -42,7 +45,9 @@ fun FuriganaText(
     annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null },
     /** Characters of the text (not counting furigana) to draw in [highlightColor]. */
     highlightRange: IntRange? = null,
-    highlightColor: Color = MaterialTheme.colorScheme.primary
+    highlightColor: Color = MaterialTheme.colorScheme.primary,
+    /** When set, each kanji of the text is tappable and reports itself. */
+    onKanjiClick: ((String) -> Unit)? = null
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
@@ -50,14 +55,15 @@ fun FuriganaText(
     val highlightedCompounds = furiganaString.highlightedCompounds(highlightRange)
 
     BasicText(
-        text = getFuriganaAnnotatedString(furiganaString, highlightRange, highlightColor),
+        text = getFuriganaAnnotatedString(furiganaString, highlightRange, highlightColor, onKanjiClick),
         inlineContent = getInlineContent(
             furiganaString = furiganaString,
             contentTextStyle = coloredTextStyle,
             annotationTextStyle = coloredAnnotationStyle,
             annotatedCompoundColor = {
                 annotatedCompoundColor(it) ?: highlightColor.takeIf { _ -> it in highlightedCompounds }
-            }
+            },
+            onKanjiClick = onKanjiClick
         ),
         style = coloredTextStyle,
         modifier = modifier
@@ -118,7 +124,8 @@ private fun FuriganaString.highlightedCompounds(range: IntRange?): Set<Int> {
 private fun getFuriganaAnnotatedString(
     furiganaString: FuriganaString,
     highlightRange: IntRange? = null,
-    highlightColor: Color = Color.Unspecified
+    highlightColor: Color = Color.Unspecified,
+    onKanjiClick: ((String) -> Unit)? = null
 ): AnnotatedString {
     return buildAnnotatedString {
         var start = 0
@@ -129,13 +136,13 @@ private fun getFuriganaAnnotatedString(
                 val from = (highlightRange?.first ?: 0).coerceAtLeast(compoundStart) - compoundStart
                 val to = ((highlightRange?.last ?: -1) + 1).coerceAtMost(start) - compoundStart
                 if (highlightRange != null && from < to) {
-                    append(furigana.text.substring(0, from))
+                    appendClickable(furigana.text.substring(0, from), onKanjiClick)
                     withStyle(SpanStyle(color = highlightColor, fontWeight = FontWeight.Bold)) {
-                        append(furigana.text.substring(from, to))
+                        appendClickable(furigana.text.substring(from, to), onKanjiClick)
                     }
-                    append(furigana.text.substring(to))
+                    appendClickable(furigana.text.substring(to), onKanjiClick)
                 } else {
-                    append(furigana.text)
+                    appendClickable(furigana.text, onKanjiClick)
                 }
             } else {
                 /*
@@ -149,12 +156,28 @@ private fun getFuriganaAnnotatedString(
     }
 }
 
+/** Appends [text], with each kanji in it a link to [onKanjiClick] when that is set. */
+private fun AnnotatedString.Builder.appendClickable(text: String, onKanjiClick: ((String) -> Unit)?) {
+    text.forEach { character ->
+        if (onKanjiClick != null && character.isKanji()) {
+            val kanji = character.toString()
+            withLink(LinkAnnotation.Clickable(kanji) { onKanjiClick(kanji) }) { append(kanji) }
+        } else {
+            append(character)
+        }
+    }
+}
+
+private fun clickableAnnotatedString(text: String, onKanjiClick: ((String) -> Unit)?) =
+    buildAnnotatedString { appendClickable(text, onKanjiClick) }
+
 @Composable
 private fun getInlineContent(
     furiganaString: FuriganaString,
     contentTextStyle: TextStyle,
     annotationTextStyle: TextStyle,
     annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null },
+    onKanjiClick: ((String) -> Unit)? = null,
     inlineContent: (@Composable (text: String, annotation: String) -> Unit)? = null
 ): Map<String, InlineTextContent> {
 
@@ -195,7 +218,8 @@ private fun getInlineContent(
                             contentTextStyle = compoundColor
                                 ?.let { contentTextStyle.copy(it) } ?: contentTextStyle,
                             annotationTextStyle = compoundColor
-                                ?.let { annotationTextStyle.copy(it) } ?: annotationTextStyle
+                                ?.let { annotationTextStyle.copy(it) } ?: annotationTextStyle,
+                            onKanjiClick = onKanjiClick
                         )
                     }
                 }
@@ -211,7 +235,8 @@ private fun DefaultInlineFurigana(
     text: String,
     annotation: String,
     contentTextStyle: TextStyle,
-    annotationTextStyle: TextStyle
+    annotationTextStyle: TextStyle,
+    onKanjiClick: ((String) -> Unit)? = null
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -226,7 +251,7 @@ private fun DefaultInlineFurigana(
             textAlign = TextAlign.Center
         )
         Text(
-            text = text,
+            text = clickableAnnotatedString(text, onKanjiClick),
             style = contentTextStyle,
             maxLines = 1,
             modifier = Modifier.fillMaxWidth(),

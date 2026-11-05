@@ -100,19 +100,22 @@ class DeckEditViewModel(
     override fun notifyVocabCardResult(
         editResult: VocabCardEditResult
     ) {
-        wasDeckEdited.value = true
         when (editResult) {
             is VocabCardEditResult.Existing -> viewModelScope.launch {
                 val item = vocabDeckEditingState.list.value[editResult.index]
                 val current = item.resultCardData.value
                 val new = editResult.cardData
                 val savedCard = item.savedVocabCard
+                val original = item.cardData
                 val readingChanged = new.kanjiReading != current.kanjiReading ||
                         new.kanaReading != current.kanaReading
+                // Going back to the reading the card had when the screen opened undoes the change
+                val backToOriginal = new.kanjiReading == original.kanjiReading &&
+                        new.kanaReading == original.kanaReading
 
                 // The history and schedule belong to the card, so they stay when its reading
                 // changes. Still worth a word first, as the earlier reviews were of the old one.
-                if (savedCard != null && readingChanged && hasReviewHistory(savedCard.cardId)) {
+                if (savedCard != null && readingChanged && !backToOriginal && hasReviewHistory(savedCard.cardId)) {
                     vocabDeckEditingState.pendingReadingChange.value = PendingReadingChange(
                         item = item,
                         result = editResult,
@@ -121,6 +124,7 @@ class DeckEditViewModel(
                     )
                 } else {
                     item.editResult.value = editResult
+                    wasDeckEdited.value = true
                 }
             }
 
@@ -133,6 +137,7 @@ class DeckEditViewModel(
                     initialAction = DeckEditItemAction.Add
                 ).also { loadDeckEditVocabDataUseCase.handleMeaningLoading(it, viewModelScope) }
                 vocabDeckEditingState.list.value = list.plus(newItem)
+                wasDeckEdited.value = true
             }
         }
 
@@ -141,6 +146,7 @@ class DeckEditViewModel(
     override fun confirmReadingChange() {
         val pending = vocabDeckEditingState.pendingReadingChange.value ?: return
         pending.item.editResult.value = pending.result
+        wasDeckEdited.value = true
         vocabDeckEditingState.pendingReadingChange.value = null
     }
 
@@ -148,12 +154,17 @@ class DeckEditViewModel(
     override fun cancelReadingChange() {
         val pending = vocabDeckEditingState.pendingReadingChange.value ?: return
         val current = pending.item.resultCardData.value
-        pending.item.editResult.value = pending.result.copy(
+        val kept = pending.result.copy(
             cardData = pending.result.cardData.copy(
                 kanjiReading = current.kanjiReading,
                 kanaReading = current.kanaReading
             )
         )
+        // Cancelling only counts as an edit if something besides the reading was changed
+        if (kept.cardData != current) {
+            pending.item.editResult.value = kept
+            wasDeckEdited.value = true
+        }
         vocabDeckEditingState.pendingReadingChange.value = null
     }
 
