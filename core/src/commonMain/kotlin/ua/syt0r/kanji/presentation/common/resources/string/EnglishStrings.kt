@@ -974,4 +974,6 @@ object EnglishTextAnalysisStrings : TextAnalysisStrings {
     override val addWords: String = "Add new words to a deck…"
     override val addKanji: String = "Add kanji to a letter deck…"
     override val lookupNoJapanese: String = "No Japanese in the selected text"
+    override val paste: String = "Paste"
+    override val pasteEmpty: String = "There is no text on the clipboard"
 }

@@ -73,6 +73,17 @@ class TextAnalysisViewModel(
         analyse(text, save = true)
     }
 
+    /**
+     * Analyses text taken from the clipboard when I tap Paste; the clipboard is never read
+     * otherwise. Returns false if there was no text.
+     */
+    fun pasteAndAnalyse(clipboardText: String?): Boolean {
+        val text = clipboardText?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        input.value = text.take(TextAnalysisContract.INPUT_LIMIT)
+        submit()
+        return true
+    }
+
     fun openFromHistory(text: String) {
         input.value = text
         analyse(text, save = false)

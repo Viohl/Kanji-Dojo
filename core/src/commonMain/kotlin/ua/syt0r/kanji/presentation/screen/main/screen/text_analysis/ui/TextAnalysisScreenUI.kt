@@ -24,6 +24,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -81,8 +85,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysis
 fun TextAnalysisScreenUI(
     viewModel: TextAnalysisViewModel,
     navigateBack: () -> Unit,
-    openWord: (JapaneseWord) -> Unit,
-    extraActions: @Composable () -> Unit = {}
+    openWord: (JapaneseWord) -> Unit
 ) {
     val strings = resolveString { textAnalysis }
     var showHistory by rememberSaveable { mutableStateOf(false) }
@@ -105,7 +108,6 @@ fun TextAnalysisScreenUI(
                     }
                 },
                 actions = {
-                    extraActions()
                     IconButton(onClick = { showHistory = !showHistory }) {
                         if (showHistory) {
                             Icon(Icons.AutoMirrored.Outlined.ManageSearch, strings.showAnalysis)
@@ -255,6 +257,8 @@ private fun InputSection(
 ) {
     val input = viewModel.input.value
     val isValid = input.length <= TextAnalysisContract.INPUT_LIMIT
+    val clipboardManager = LocalClipboardManager.current
+    var clipboardWasEmpty by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .padding(horizontal = Dimens.ContentPaddingSmall, vertical = Dimens.SpacingMid)
@@ -263,7 +267,10 @@ private fun InputSection(
     ) {
         AppTextField(
             value = input,
-            onValueChange = { viewModel.input.value = it },
+            onValueChange = {
+                viewModel.input.value = it
+                clipboardWasEmpty = false
+            },
             readOnly = isAnalysing,
             maxLines = 6,
             placeholderText = strings.inputPlaceholder,
@@ -275,12 +282,27 @@ private fun InputSection(
             modifier = Modifier.fillMaxWidth().padding(Dimens.SpacingMid)
         ) {
             Text(
-                text = strings.characterCount(input.length, TextAnalysisContract.INPUT_LIMIT),
+                text = if (clipboardWasEmpty) strings.pasteEmpty
+                else strings.characterCount(input.length, TextAnalysisContract.INPUT_LIMIT),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isValid) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(start = Dimens.SpacingMid).weight(1f)
             )
+            // Reads the clipboard only on this tap, never in the background
+            TextButton(
+                onClick = {
+                    clipboardWasEmpty = !viewModel.pasteAndAnalyse(clipboardManager.getText()?.text)
+                },
+                enabled = !isAnalysing
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentPaste,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = Dimens.SpacingSmall).size(Dimens.IconSmall)
+                )
+                Text(strings.paste)
+            }
             Button(
                 onClick = { viewModel.submit() },
                 enabled = !isAnalysing && isValid && input.isNotBlank()

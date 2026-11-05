@@ -779,4 +779,6 @@ interface TextAnalysisStrings {
     val addWords: String
     val addKanji: String
     val lookupNoJapanese: String
+    val paste: String
+    val pasteEmpty: String
 }

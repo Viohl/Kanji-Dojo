@@ -915,4 +915,6 @@ object JapaneseTextAnalysisStrings : TextAnalysisStrings {
     override val addWords: String = "新しい単語をデッキに追加…"
     override val addKanji: String = "漢字を文字デッキに追加…"
     override val lookupNoJapanese: String = "選んだテキストに日本語がありません"
+    override val paste: String = "貼り付け"
+    override val pasteEmpty: String = "クリップボードにテキストがありません"
 }
