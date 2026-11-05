@@ -97,6 +97,7 @@ import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.core.user_data.preferences.DailyReviewTarget
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
@@ -604,6 +605,27 @@ private fun Header(state: ScreenState.Loaded) {
             title = stringResource(Res.string.general_dashboard_header_reviews),
             text = state.stats.reviewsToday.numberOrDash(),
             modifier = Modifier.weight(1f)
+        )
+    }
+    DailyTargetProgress(state.stats)
+}
+
+@Composable
+private fun DailyTargetProgress(stats: GeneralDashboardStats) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .padding(AppListItemDefaults.ExtraPaddings),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = resolveString { home.dailyTargetProgress(stats.reviewsToday, stats.dailyTarget) },
+            style = MaterialTheme.typography.labelMedium
+        )
+        LinearProgressIndicator(
+            progress = DailyReviewTarget.progress(stats.reviewsToday, stats.dailyTarget),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

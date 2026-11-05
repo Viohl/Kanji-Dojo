@@ -38,6 +38,7 @@ import ua.syt0r.kanji.core.time.toStudyDate
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.core.user_data.preferences.getDailyReviewTarget
 import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardStats
@@ -266,7 +267,8 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         return GeneralDashboardStats(
             currentStreak = currentStreak?.length ?: 0,
             longestStreak = longestStreak?.length ?: 0,
-            reviewsToday = reviewsToday
+            reviewsToday = reviewsToday,
+            dailyTarget = preferencesRepository.getDailyReviewTarget()
         )
     }
 

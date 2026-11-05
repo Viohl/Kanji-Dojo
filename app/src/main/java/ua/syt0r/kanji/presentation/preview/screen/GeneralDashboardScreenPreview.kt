@@ -36,7 +36,8 @@ private fun Preview() {
                         stats = GeneralDashboardStats(
                             currentStreak = 1,
                             longestStreak = 1,
-                            reviewsToday = 1
+                            reviewsToday = 1,
+                            dailyTarget = 100
                         )
                     )
                 ),

@@ -90,6 +90,7 @@ object JapaneseHomeStrings : HomeStrings {
     override val lettersDashboardTabLabel: String = "文字"
     override val vocabDashboardTabLabel: String = "単語"
     override val statsTabLabel: String = "統計"
+    override val dailyTargetProgress: (Int, Int) -> String = { done, target -> "$done / $target" }
     override val searchTabLabel: String = "検索"
     override val settingsTabLabel: String = "設定"
 }
@@ -267,6 +268,10 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val backupTitle: String = "バックアップと復元"
     override val aboutTitle: String = "このアプリについて"
     override val dayStartTitle: String = "1日の開始時刻"
+    override val dailyTargetTitle: String = "1日の復習目標"
+    override val dailyTargetMessage: String =
+        "ホーム画面とウィジェットに表示されるだけで、復習の回数を制限したり強制したりはしません。"
+    override val dailyTargetValue: (Int) -> String = { "${it}回" }
     override val pickerDialogCancel: String = "キャンセル"
     override val pickerDialogApply: String = "適用"
 }

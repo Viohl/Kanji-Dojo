@@ -7,6 +7,7 @@ import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.InstantSuspendedPropertyType
+import ua.syt0r.kanji.core.suspended_property.IntSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.LocalTimeSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.StringSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
@@ -218,6 +219,12 @@ class AppPreferences(
         key = "daily_reset_time",
         initialValue = { StudyDay.DefaultDayStart },
         affectSync = true
+    )
+
+    override val dailyReviewTarget: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "daily_review_target",
+        initialValue = { DailyReviewTarget.Default }
     )
 
     // Device-specific (folder permission is granted per install), so excluded from backups

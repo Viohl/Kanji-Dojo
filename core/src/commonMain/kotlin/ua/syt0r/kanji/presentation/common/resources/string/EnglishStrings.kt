@@ -93,6 +93,7 @@ object EnglishHomeStrings : HomeStrings {
     override val lettersDashboardTabLabel: String = "Letters"
     override val vocabDashboardTabLabel: String = "Vocab"
     override val statsTabLabel: String = "Stats"
+    override val dailyTargetProgress: (Int, Int) -> String = { done, target -> "$done of $target" }
     override val searchTabLabel: String = "Search"
     override val settingsTabLabel: String = "Settings"
 }
@@ -275,6 +276,10 @@ object EnglishSettingsStrings : SettingsStrings {
     override val backupTitle: String = "Backup & Restore"
     override val aboutTitle: String = "About"
     override val dayStartTitle: String = "Day starts at"
+    override val dailyTargetTitle: String = "Daily review target"
+    override val dailyTargetMessage: String =
+        "Only shown on the home screen and widget. It never limits or forces reviews."
+    override val dailyTargetValue: (Int) -> String = { "$it reviews" }
     override val pickerDialogCancel: String = "Cancel"
     override val pickerDialogApply: String = "Apply"
 }

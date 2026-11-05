@@ -233,6 +233,7 @@ interface HomeStrings {
     val lettersDashboardTabLabel: String
     val vocabDashboardTabLabel: String
     val statsTabLabel: String
+    val dailyTargetProgress: (done: Int, target: Int) -> String
     val searchTabLabel: String
     val settingsTabLabel: String
 }
@@ -343,6 +344,9 @@ interface SettingsStrings {
     val aboutTitle: String
 
     val dayStartTitle: String
+    val dailyTargetTitle: String
+    val dailyTargetMessage: String
+    val dailyTargetValue: (Int) -> String
     val pickerDialogCancel: String
     val pickerDialogApply: String
 }

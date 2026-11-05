@@ -84,7 +84,8 @@ data class StreakCalendarItem(
 data class GeneralDashboardStats(
     val currentStreak: Int,
     val longestStreak: Int,
-    val reviewsToday: Int
+    val reviewsToday: Int,
+    val dailyTarget: Int
 )
 
 enum class SocialButton(

@@ -67,6 +67,9 @@ interface PreferencesContract {
         val vocabDashboardSortByTime: SuspendedProperty<Boolean>
 
         val dailyResetTime: SuspendedProperty<LocalTime>
+
+        /** Informational only: reviews per study day to aim for, shown on the dashboard and widget */
+        val dailyReviewTarget: SuspendedProperty<Int>
     }
 
     interface PracticePreferences {
