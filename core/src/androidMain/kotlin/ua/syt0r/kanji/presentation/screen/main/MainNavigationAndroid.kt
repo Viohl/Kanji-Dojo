@@ -9,6 +9,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -60,6 +61,12 @@ private class AndroidMainNavigationState(
     val defaultDestination = MainDestination.Home
 
     override fun navigateBack() {
+        // A second tap while the previous screen is still animating in would pop that screen
+        // too (and skip e.g. the practice screen's finish dialog). Only the screen that is
+        // fully shown may be left.
+        val isSettled = navHostController.currentBackStackEntry
+            ?.lifecycle?.currentState == Lifecycle.State.RESUMED
+        if (!isSettled) return
         navHostController.navigateUp()
     }
 
