@@ -69,6 +69,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeCo
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationOption
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeEarlyFinishDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryContainer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.SessionDetails
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryEmptyList
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryInfoLabel
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryItem
@@ -360,6 +361,12 @@ private fun SummaryState(
         practiceDuration = screenState.duration,
         summaryItemsCount = screenState.items.size,
         onFinishClick = onFinishClick,
+        sessionDetails = {
+            SessionDetails(
+                sessionStart = screenState.sessionStart,
+                labels = screenState.items.associate { it.letter to it.letter }
+            )
+        },
         extraHeaderContent = {
             if (screenState.accuracy != null) {
                 PracticeSummaryInfoLabel(

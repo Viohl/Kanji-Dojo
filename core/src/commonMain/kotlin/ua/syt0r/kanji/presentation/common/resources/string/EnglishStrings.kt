@@ -239,6 +239,61 @@ object EnglishStatsStrings : StatsStrings {
     override val formattedDuration: (Duration) -> String = { formatDuration(it) }
     override val uniqueLettersReviewed: String = "Unique letters reviewed"
     override val uniqueWordsReviewed: String = "Unique words reviewed"
+    override val newCardsTitle: String = "New cards"
+    override val passRateTitle: String = "Pass rate"
+    override val passRateNote: String = "Hard counts as a pass; only Again is a fail"
+    override val chosenDayTitle: String = "A day"
+    override val pickDay: String = "Pick a day"
+    override val pickDayConfirm: String = "Show"
+    override val pickDayCancel: String = "Cancel"
+    override val noReviews: String = "No reviews"
+    override val passRatesSectionTitle: String = "Pass rate by practice type"
+    override val passRatesNote: String = "Pass rate (Hard counts as a pass)"
+    override val last7Days: String = "7 days"
+    override val last30Days: String = "30 days"
+    override val allTime: String = "All time"
+    override val learningStage: String = "Learning"
+    override val reviewStage: String = "In review"
+    override val noData: String = "–"
+    override val forecastSectionTitle: String = "Forecast"
+    override val overdueNow: (Int) -> String = { "Overdue now: $it" }
+    override val forecastToday: String = "Today"
+    override val forecastDayHint: String = "Cards due per day, next 14 days"
+    override val answerTimeSectionTitle: String = "Answer time"
+    override val answerTimeNote: String = "Last 30 days"
+    override val answerTimeSourceLog: String = "from the answer log"
+    override val answerTimeSourceDuration: String = "from whole-review time"
+    override val answerTimeSourceMixed: String = "from the answer log where logged, else review time"
+    override val median: String = "Median"
+    override val percentile90: String = "90th percentile"
+    override val leechesSectionTitle: String = "Leeches"
+    override val leechesDescription: String = "Cards with 3 or more lapses, or 4 or more Agains in 30 days"
+    override val leechesCount: (Int) -> String = { "$it cards" }
+    override val leechesList: String = "Show the list"
+    override val leechesEmpty: String = "No leeches"
+    override val leechLapses: (Int) -> String = { "$it lapses" }
+    override val leechAgains: (Int) -> String = { "$it Agains in 30 days" }
+    override val lettersSectionTitle: String = "Letters"
+    override val kanaReviewed: String = "Unique kana reviewed"
+    override val kanjiReviewed: String = "Unique kanji reviewed"
+    override val typeLabel: (SrsPracticeType) -> String = {
+        when (it) {
+            SrsPracticeType.LetterWriting -> "Letters: writing"
+            SrsPracticeType.LetterReading -> "Letters: reading"
+            SrsPracticeType.VocabFlashcard -> "Words: flashcard"
+            SrsPracticeType.VocabReadingPicker -> "Words: reading picker"
+            SrsPracticeType.VocabWriting -> "Words: writing"
+        }
+    }
+    override val sessionDetails: String = "Details"
+    override val sessionDetailsTitle: String = "This session"
+    override val sessionDetailsClose: String = "Close"
+    override val gradeLabel: (Int) -> String = {
+        when (it) { 1 -> "Again"; 2 -> "Hard"; 3 -> "Good"; else -> "Easy" }
+    }
+    override val wrongParts: (List<String>) -> String = { "Wrong: ${it.joinToString(", ")}" }
+    override val strokeMistakes: (Int) -> String = { "$it stroke mistakes" }
+    override val answerSeconds: (Long) -> String = { "${it / 1000}.${(it % 1000) / 100} s" }
 }
 
 object EnglishSearchStrings : SearchStrings {

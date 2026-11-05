@@ -141,6 +141,7 @@ class LetterPracticeViewModel(
                 correctStrokes.toFloat() * 100 / totalStrokeCount
             }
         return ScreenState.Summary(
+            sessionStart = sessionStart,
             duration = duration,
             accuracy = accuracy,
             items = items

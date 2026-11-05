@@ -111,6 +111,7 @@ class DefaultLetterPracticeQueue(
     override fun getSummaryState(): LetterPracticeQueueState {
         val instant = timeUtils.now()
         return LetterPracticeQueueState.Summary(
+            sessionStart = practiceStartInstant,
             duration = instant - practiceStartInstant,
             items = summaryItems.values.toList()
         )

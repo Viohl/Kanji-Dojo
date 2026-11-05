@@ -61,7 +61,7 @@ enum class HomeScreenTab(
         analyticsName = "stats",
         iconContent = { Icon(Icons.Default.QueryStats, null) },
         titleResolver = { home.statsTabLabel },
-        content = { StatsScreen() }
+        content = { StatsScreen(mainNavigationState = it) }
     ),
     Search(
         analyticsName = "search",

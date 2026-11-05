@@ -611,6 +611,7 @@ fun PracticeSummaryContainer(
     summaryItemsCount: Int,
     onFinishClick: () -> Unit,
     extraHeaderContent: @Composable RowScope.() -> Unit = {},
+    sessionDetails: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
 
@@ -654,6 +655,8 @@ fun PracticeSummaryContainer(
                     }
                 }
             )
+
+            sessionDetails?.invoke()
 
             HorizontalDivider()
 

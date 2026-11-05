@@ -60,6 +60,7 @@ interface LetterPracticeScreenContract {
         ) : ScreenState
 
         data class Summary(
+            val sessionStart: kotlinx.datetime.Instant,
             val duration: Duration,
             val accuracy: Float?,
             val items: List<LetterPracticeSummaryItem>,

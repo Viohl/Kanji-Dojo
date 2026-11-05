@@ -46,7 +46,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.Stats
 
 @Composable
 fun StatsScreenUI(
-    state: State<ScreenState>
+    state: State<ScreenState>,
+    onShowLeeches: () -> Unit = {}
 ) {
 
     AnimatedContent(
@@ -61,7 +62,7 @@ fun StatsScreenUI(
             }
 
             is ScreenState.Loaded -> {
-                LoadedState(it)
+                LoadedState(it, onShowLeeches)
             }
         }
 
@@ -71,7 +72,7 @@ fun StatsScreenUI(
 }
 
 @Composable
-private fun LoadedState(screenState: ScreenState.Loaded) {
+private fun LoadedState(screenState: ScreenState.Loaded, onShowLeeches: () -> Unit) {
     val statsData = screenState.stats
     val strings = resolveString { stats }
 
@@ -91,23 +92,14 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
             item(span = StaggeredGridItemSpan.FullLine) { Spacer(Modifier.height(20.dp)) }
         }
 
+        item(span = StaggeredGridItemSpan.FullLine) { StatsDaySection(statsData.report) }
+        item(span = StaggeredGridItemSpan.FullLine) { StatsPassRatesSection(statsData.report) }
+        item(span = StaggeredGridItemSpan.FullLine) { StatsForecastSection(statsData.report) }
+        item(span = StaggeredGridItemSpan.FullLine) { StatsAnswerTimeSection(statsData.report) }
         item(span = StaggeredGridItemSpan.FullLine) {
-            Header(text = strings.todayTitle)
+            StatsLeechesSection(statsData.report, onShowLeeches)
         }
-
-        item {
-            InfoCard(
-                title = strings.formattedDuration(statsData.todayStats.timeSpent),
-                subtitle = strings.timeSpentTitle
-            )
-        }
-
-        item {
-            InfoCard(
-                title = statsData.todayStats.reviews.toString(),
-                subtitle = strings.reviewsCountTitle
-            )
-        }
+        item(span = StaggeredGridItemSpan.FullLine) { StatsLettersSection(statsData.report) }
 
         val monthStats = screenState.stats.monthStats
         val selectedMonth = monthStats.selectedTimePeriodState.value
@@ -227,13 +219,6 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
             InfoCard(
                 title = statsData.totalStats.reviews.toString(),
                 subtitle = strings.reviewsCountTitle
-            )
-        }
-
-        item {
-            InfoCard(
-                title = statsData.totalStats.uniqueLettersStudied.toString(),
-                subtitle = strings.uniqueLettersReviewed
             )
         }
 

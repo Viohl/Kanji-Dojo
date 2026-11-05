@@ -27,6 +27,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.claude_suggestion.ClaudeSu
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_list_import.DeckListImportScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.new_from_claude.NewFromClaudeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.note_search.NoteSearchScreen
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.LeechListScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
@@ -267,6 +268,18 @@ interface MainDestination {
     }
 
     @Serializable
+    object LeechList : MainDestination {
+
+        override val analyticsName: String = "leech_list"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            LeechListScreen(mainNavigationState = state)
+        }
+
+    }
+
+    @Serializable
     object Backup : MainDestination {
 
         override val analyticsName: String = "backup"
@@ -446,6 +459,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.ClaudeSuggestion::class.configuration(),
     MainDestination.DeckListImport::class.configuration(),
     MainDestination.NoteSearch::class.configuration(),
+    MainDestination.LeechList.configuration(),
     MainDestination.DeckPicker::class.configuration(),
     MainDestination.DeckDetails::class.configuration(),
     MainDestination.DeckEdit::class.configuration(),

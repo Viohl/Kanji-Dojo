@@ -33,6 +33,7 @@ sealed interface VocabPracticeQueueState {
     ) : VocabPracticeQueueState
 
     data class Summary(
+        val sessionStart: kotlinx.datetime.Instant,
         val duration: Duration,
         val items: List<VocabSummaryItem>
     ) : VocabPracticeQueueState

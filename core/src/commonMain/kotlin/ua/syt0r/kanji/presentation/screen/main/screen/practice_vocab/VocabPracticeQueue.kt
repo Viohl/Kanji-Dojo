@@ -97,6 +97,7 @@ class DefaultVocabPracticeQueue(
 
     override fun getSummaryState(): VocabPracticeQueueState {
         return VocabPracticeQueueState.Summary(
+            sessionStart = practiceStartInstant,
             duration = timeUtils.now() - practiceStartInstant,
             items = summaryItems.values.toList()
         )

@@ -304,6 +304,51 @@ interface StatsStrings {
     val formattedDuration: (Duration) -> String
     val uniqueLettersReviewed: String
     val uniqueWordsReviewed: String
+    val newCardsTitle: String
+    val passRateTitle: String
+    val passRateNote: String
+    val chosenDayTitle: String
+    val pickDay: String
+    val pickDayConfirm: String
+    val pickDayCancel: String
+    val noReviews: String
+    val passRatesSectionTitle: String
+    val passRatesNote: String
+    val last7Days: String
+    val last30Days: String
+    val allTime: String
+    val learningStage: String
+    val reviewStage: String
+    val noData: String
+    val forecastSectionTitle: String
+    val overdueNow: (Int) -> String
+    val forecastToday: String
+    val forecastDayHint: String
+    val answerTimeSectionTitle: String
+    val answerTimeNote: String
+    val answerTimeSourceLog: String
+    val answerTimeSourceDuration: String
+    val answerTimeSourceMixed: String
+    val median: String
+    val percentile90: String
+    val leechesSectionTitle: String
+    val leechesDescription: String
+    val leechesCount: (Int) -> String
+    val leechesList: String
+    val leechesEmpty: String
+    val leechLapses: (Int) -> String
+    val leechAgains: (Int) -> String
+    val lettersSectionTitle: String
+    val kanaReviewed: String
+    val kanjiReviewed: String
+    val typeLabel: (SrsPracticeType) -> String
+    val sessionDetails: String
+    val sessionDetailsTitle: String
+    val sessionDetailsClose: String
+    val gradeLabel: (Int) -> String
+    val wrongParts: (List<String>) -> String
+    val strokeMistakes: (Int) -> String
+    val answerSeconds: (Long) -> String
 }
 
 interface SearchStrings {

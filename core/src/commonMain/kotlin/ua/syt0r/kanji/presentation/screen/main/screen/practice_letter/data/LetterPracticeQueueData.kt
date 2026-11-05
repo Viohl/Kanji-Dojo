@@ -26,6 +26,7 @@ sealed interface LetterPracticeQueueState {
     ) : LetterPracticeQueueState
 
     data class Summary(
+        val sessionStart: kotlinx.datetime.Instant,
         val duration: Duration,
         val items: List<LetterPracticeSummaryItem>
     ) : LetterPracticeQueueState

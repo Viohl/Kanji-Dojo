@@ -52,6 +52,7 @@ interface VocabPracticeScreenContract {
         ) : ScreenState
 
         data class Summary(
+            val sessionStart: kotlinx.datetime.Instant,
             val practiceDuration: Duration,
             val results: List<VocabSummaryItem>
         ) : ScreenState

@@ -18,6 +18,7 @@ import ua.syt0r.kanji.core.refreshableDataFlow
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.VocabPracticeType
+import ua.syt0r.kanji.core.stats.StatsReportProvider
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.time.getDayStart
 import ua.syt0r.kanji.core.time.studyDayStartInstant
@@ -42,7 +43,8 @@ class DefaultSubscribeOnStatsDataUseCase(
     private val letterSrsManager: LetterSrsManager,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val timeUtils: TimeUtils,
-    private val appPreferences: PreferencesContract.AppPreferences
+    private val appPreferences: PreferencesContract.AppPreferences,
+    private val statsReportProvider: StatsReportProvider
 ) : SubscribeOnStatsDataUseCase {
 
     override fun invoke(
@@ -73,7 +75,8 @@ class DefaultSubscribeOnStatsDataUseCase(
                 initialTimePeriod = today.year,
                 statsProvider = { getYearStats(it, resetTime) }
             ),
-            totalStats = getTotalStats()
+            totalStats = getTotalStats(),
+            report = statsReportProvider.report()
         )
     }
 

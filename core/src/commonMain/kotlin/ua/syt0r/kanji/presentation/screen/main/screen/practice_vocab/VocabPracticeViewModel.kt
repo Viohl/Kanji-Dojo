@@ -235,6 +235,7 @@ class VocabPracticeViewModel(
                 gradePending = false
                 hasAnsweredParts.value = false
                 _state.value = ScreenState.Summary(
+                    sessionStart = queueState.sessionStart,
                     practiceDuration = queueState.duration,
                     results = queueState.items
                 )

@@ -20,7 +20,18 @@ val statsScreenModule = module {
             letterSrsManager = get(),
             reviewHistoryRepository = get(),
             timeUtils = get(),
-            appPreferences = get()
+            appPreferences = get(),
+            statsReportProvider = get()
+        )
+    }
+
+    factory {
+        ua.syt0r.kanji.core.stats.StatsReportProvider(
+            reviewHistoryRepository = get(),
+            srsCardRepository = get(),
+            appDataRepository = get(),
+            appPreferences = get(),
+            timeUtils = get()
         )
     }
 

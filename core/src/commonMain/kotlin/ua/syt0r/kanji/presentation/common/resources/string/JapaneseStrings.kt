@@ -230,6 +230,61 @@ object JapaneseStatsStrings : StatsStrings {
     override val formattedDuration: (Duration) -> String = { formatDuration(it) }
     override val uniqueLettersReviewed: String = "練習した異なる文字の数"
     override val uniqueWordsReviewed: String = "練習した異なる単語の数"
+    override val newCardsTitle: String = "新規カード"
+    override val passRateTitle: String = "正答率"
+    override val passRateNote: String = "「難しい」は正解として数え、「もう一度」だけが不正解です"
+    override val chosenDayTitle: String = "選んだ日"
+    override val pickDay: String = "日を選ぶ"
+    override val pickDayConfirm: String = "表示"
+    override val pickDayCancel: String = "キャンセル"
+    override val noReviews: String = "復習なし"
+    override val passRatesSectionTitle: String = "練習の種類ごとの正答率"
+    override val passRatesNote: String = "正答率（「難しい」は正解として数えます）"
+    override val last7Days: String = "7日間"
+    override val last30Days: String = "30日間"
+    override val allTime: String = "全期間"
+    override val learningStage: String = "学習中"
+    override val reviewStage: String = "復習中"
+    override val noData: String = "–"
+    override val forecastSectionTitle: String = "予測"
+    override val overdueNow: (Int) -> String = { "期限切れ: $it" }
+    override val forecastToday: String = "今日"
+    override val forecastDayHint: String = "今後14日間の復習予定枚数"
+    override val answerTimeSectionTitle: String = "回答時間"
+    override val answerTimeNote: String = "過去30日間"
+    override val answerTimeSourceLog: String = "回答ログより"
+    override val answerTimeSourceDuration: String = "復習全体の時間より"
+    override val answerTimeSourceMixed: String = "回答ログがあるものはログ、ないものは復習時間より"
+    override val median: String = "中央値"
+    override val percentile90: String = "90パーセンタイル"
+    override val leechesSectionTitle: String = "苦手カード"
+    override val leechesDescription: String = "失敗が3回以上、または30日間で「もう一度」が4回以上のカード"
+    override val leechesCount: (Int) -> String = { "${it}枚" }
+    override val leechesList: String = "一覧を見る"
+    override val leechesEmpty: String = "苦手カードはありません"
+    override val leechLapses: (Int) -> String = { "失敗${it}回" }
+    override val leechAgains: (Int) -> String = { "30日間で「もう一度」${it}回" }
+    override val lettersSectionTitle: String = "文字"
+    override val kanaReviewed: String = "練習した異なる仮名の数"
+    override val kanjiReviewed: String = "練習した異なる漢字の数"
+    override val typeLabel: (SrsPracticeType) -> String = {
+        when (it) {
+            SrsPracticeType.LetterWriting -> "文字: 書き"
+            SrsPracticeType.LetterReading -> "文字: 読み"
+            SrsPracticeType.VocabFlashcard -> "単語: フラッシュカード"
+            SrsPracticeType.VocabReadingPicker -> "単語: 読み選択"
+            SrsPracticeType.VocabWriting -> "単語: 書き"
+        }
+    }
+    override val sessionDetails: String = "詳細"
+    override val sessionDetailsTitle: String = "今回の練習"
+    override val sessionDetailsClose: String = "閉じる"
+    override val gradeLabel: (Int) -> String = {
+        when (it) { 1 -> "もう一度"; 2 -> "難しい"; 3 -> "普通"; else -> "簡単" }
+    }
+    override val wrongParts: (List<String>) -> String = { "間違い: ${it.joinToString("、")}" }
+    override val strokeMistakes: (Int) -> String = { "画の間違い${it}回" }
+    override val answerSeconds: (Long) -> String = { "${it / 1000}.${(it % 1000) / 100}秒" }
 }
 
 

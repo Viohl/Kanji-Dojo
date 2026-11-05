@@ -31,6 +31,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeCo
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationTriStateOption
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeEarlyFinishDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryContainer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.SessionDetails
+import ua.syt0r.kanji.core.app_data.data.withoutAnnotations
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryEmptyList
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbar
@@ -321,7 +323,15 @@ private fun ScreenSummary(
     PracticeSummaryContainer(
         practiceDuration = screenState.practiceDuration,
         summaryItemsCount = screenState.results.size,
-        onFinishClick = onFinishClick
+        onFinishClick = onFinishClick,
+        sessionDetails = {
+            SessionDetails(
+                sessionStart = screenState.sessionStart,
+                labels = screenState.results.mapNotNull { item ->
+                    item.vocabReference.id?.let { it.toString() to item.reading.withoutAnnotations() }
+                }.toMap()
+            )
+        }
     ) {
 
         screenState.results.takeIf { it.isNotEmpty() }
