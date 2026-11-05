@@ -2,7 +2,9 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -135,7 +137,8 @@ fun VocabPracticeReadingPickerUI(
             },
             sideContent = {
                 // Speaking the reading would give the answer away
-                if (isRevealed) SpeakButton(reviewState.speechText)
+                // Space is kept before the reveal so the word doesn't move when the button comes
+                Box(Modifier.size(48.dp)) { if (isRevealed) SpeakButton(reviewState.speechText) }
             }
         )
 

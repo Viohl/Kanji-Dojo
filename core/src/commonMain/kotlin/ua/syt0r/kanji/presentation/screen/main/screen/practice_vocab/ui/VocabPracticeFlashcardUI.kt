@@ -2,7 +2,9 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,7 +95,9 @@ fun VocabPracticeFlashcardUI(
                     )
                 },
                 sideContent = {
-                    if (reviewState.showAnswer.value) SpeakButton(reviewState.speechText)
+                    Box(Modifier.size(48.dp)) {
+                        if (reviewState.showAnswer.value) SpeakButton(reviewState.speechText)
+                    }
                 }
             )
         }

@@ -4,6 +4,7 @@ import ua.syt0r.kanji.core.ResolvedVocabCard
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.withoutAnnotations
+import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabExampleSentence
 
 /**
@@ -59,7 +60,8 @@ class VocabExampleSentenceFinder(
  * something wrong: a single character left over would match unrelated text.
  */
 fun findWordRange(sentence: String, forms: List<String>): IntRange? {
-    forms.filter { it.isNotEmpty() }.forEach { form ->
+    // One or two kana would match the first unrelated kana, unless it's the only form there is
+    forms.filter { it.length > 1 || forms.size == 1 || it[0].isKanji() }.forEach { form ->
         sentence.indexOf(form).takeIf { it >= 0 }?.let { return it until it + form.length }
     }
     forms.filter { it.length > 2 }.forEach { form ->

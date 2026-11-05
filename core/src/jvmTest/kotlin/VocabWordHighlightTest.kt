@@ -32,3 +32,10 @@ class VocabWordHighlightTest {
     }
 
 }
+
+class VocabWordHighlightShortKanaTest {
+    @Test
+    fun aShortKanaFormIsNotMatchedAgainstUnrelatedText() {
+        assertNull(findWordRange("犬がいる。", listOf("意", "い")))
+    }
+}
