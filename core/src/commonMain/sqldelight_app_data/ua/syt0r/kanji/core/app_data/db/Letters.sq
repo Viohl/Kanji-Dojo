@@ -123,6 +123,21 @@ WHERE own.kanji = :kanji
 GROUP BY other.kanji
 HAVING COUNT(DISTINCT other.radical) >= 2;
 
+-- Kanji with an on reading, or a kun reading (or its stem before the dot), exactly like :kana
+searchKanjiByReading:
+SELECT reading.kanji
+FROM kanji_reading AS reading
+LEFT JOIN kanji_data ON kanji_data.kanji = reading.kanji
+WHERE :kana != ''
+  AND ((reading.reading_type = 'on' AND reading.reading = :katakana)
+    OR (reading.reading_type = 'kun'
+        AND (reading.reading IN (:kana, :hyphenKana)
+             OR reading.reading LIKE :kanaStem ESCAPE '\'
+             OR reading.reading LIKE :hyphenKanaStem ESCAPE '\')))
+GROUP BY reading.kanji
+ORDER BY kanji_data.frequency IS NULL, kanji_data.frequency
+LIMIT :limit;
+
 getStrokeCount:
 SELECT COUNT(*) FROM character_stroke WHERE character = :character;
 

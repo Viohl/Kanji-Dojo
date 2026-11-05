@@ -240,7 +240,7 @@ object EnglishStatsStrings : StatsStrings {
 }
 
 object EnglishSearchStrings : SearchStrings {
-    override val inputHint: String = "Search for letters or words"
+    override val inputHint: String = "Kanji, kana, romaji or English"
     override val charactersTitle: (count: Int) -> String = { "Letters ($it)" }
     override val wordsTitle: (count: Int) -> String = { "Words ($it)" }
     override val radicalsSheetTitle: String = "Search by radicals"

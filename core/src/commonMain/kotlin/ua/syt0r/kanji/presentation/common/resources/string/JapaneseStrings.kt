@@ -232,7 +232,7 @@ object JapaneseStatsStrings : StatsStrings {
 
 
 object JapaneseSearchStrings : SearchStrings {
-    override val inputHint: String = "文字または単語を入力"
+    override val inputHint: String = "漢字・かな・ローマ字・英語で検索"
     override val charactersTitle: (count: Int) -> String = { "文字 ($it)" }
     override val wordsTitle: (count: Int) -> String = { "単語 ($it)" }
     override val radicalsSheetTitle: String = "部首で検索"

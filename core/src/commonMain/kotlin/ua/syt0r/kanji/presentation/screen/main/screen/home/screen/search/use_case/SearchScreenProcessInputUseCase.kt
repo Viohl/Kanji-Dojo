@@ -3,12 +3,17 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.use_ca
 import androidx.compose.runtime.mutableStateOf
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.japanese.isKana
+import ua.syt0r.kanji.core.japanese.parseWordSearchQuery
 import ua.syt0r.kanji.presentation.common.PaginatableJapaneseWordList
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract
 
 class SearchScreenProcessInputUseCase(
     private val appDataRepository: AppDataRepository
 ) : SearchScreenContract.ProcessInputUseCase {
+
+    private companion object {
+        const val KANJI_BY_READING_LIMIT = 30
+    }
 
     override suspend fun process(
         input: String
@@ -27,20 +32,22 @@ class SearchScreenProcessInputUseCase(
         }
 
 
-        val (wordsCount, words) = input.takeIf { it.isNotEmpty() }
-            ?.let {
-                val wordsCount = appDataRepository.getWordsWithTextCount(input)
-                val words = appDataRepository.getWordsWithText(
-                    text = it,
-                    limit = SearchScreenContract.InitialWordsCount
-                )
-                wordsCount to words
-            }
-            ?: (0 to emptyList())
+        // Kanji, kana, romaji and English in one field; see parseWordSearchQuery
+        val query = parseWordSearchQuery(input)
+        val wordsCount = appDataRepository.getSearchWordsCount(query)
+        val words = appDataRepository.searchWords(
+            query = query,
+            offset = 0,
+            limit = SearchScreenContract.InitialWordsCount
+        )
+
+        // Then the kanji read this way, the most common first: どう finds 同, 動, 道
+        val kanjiByReading = if (query.kana.isEmpty()) emptyList() else
+            appDataRepository.searchKanjiByReading(query.kana, KANJI_BY_READING_LIMIT)
 
         return SearchScreenContract.ScreenState(
             isLoading = false,
-            characters = knownCharacters,
+            characters = (knownCharacters + kanjiByReading).distinct(),
             words = mutableStateOf(PaginatableJapaneseWordList(wordsCount, words)),
             query = input
         )

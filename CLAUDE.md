@@ -96,6 +96,19 @@ Which of Claude's notes have been on screen is kept in `claude_note_seen` as a h
 text goes through `NoteText` (`presentation/common/ui/NoteText.kt`), which makes kanji and `[[word]]`
 tappable through `LocalNoteLinkHandler`.
 
+## Lookalikes, typefaces, search
+
+- Lookalike kanji (`core/japanese/Lookalikes.kt`): shared components, kanji confused in
+  `review_answer`, and the pairs in `composeResources/files/lookalike-kanji.txt` (one `a/b/c` group per
+  line, edit it freely). It is the reading picker's `LookalikeKanjiSource` and is shown on kanji info screens.
+- "Vary the typeface on cards" (`vary_card_typeface`) uses the subset fonts in `composeResources/font`
+  (OFL texts in `composeResources/files`, listed on the credits screen). `rememberCardPromptFontFamily`
+  is for prompts only. To regenerate a subset: instantiate Noto Serif JP at wght=400 with
+  `fonttools varLib.instancer`, then `pyftsubset` to kana, ASCII, Japanese punctuation and every kanji
+  in `kanji_data`/`character_stroke`.
+- Home search is one field: `parseWordSearchQuery` (romaji goes through `romajiToHiragana`), the
+  `searchVocabEntries` query (written, reading, prefix/inside, meaning) and `searchKanjiByReading`.
+
 ## Which day a review belongs to
 
 `core/time/StudyDay.kt` is the only rule: a study day runs from "Day starts at" (Settings, hours

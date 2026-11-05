@@ -11,6 +11,7 @@ import ua.syt0r.kanji.core.app_data.data.KanjiData
 import ua.syt0r.kanji.core.app_data.data.RadicalData
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
+import ua.syt0r.kanji.core.japanese.WordSearchQuery
 
 const val AppDataDatabaseVersion: Long = BuildConfig.appDataDatabaseVersion.toLong()
 const val AppDataDatabaseResourceName: String = BuildConfig.appDataAssetName
@@ -41,6 +42,9 @@ interface AppDataRepository {
     suspend fun getLookalikeCandidates(kanji: String): List<LookalikeCandidate>
     suspend fun getStrokeCount(character: String): Int
 
+    /** Kanji read exactly [kana] (hiragana), on or kun, most common first. */
+    suspend fun searchKanjiByReading(kana: String, limit: Int): List<String>
+
     suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String>
 
     suspend fun getWordsWithTextCount(text: String): Int
@@ -49,6 +53,10 @@ interface AppDataRepository {
         offset: Int = 0,
         limit: Int = Int.MAX_VALUE
     ): List<JapaneseWord>
+
+    /** Words for the search field's text, best match first; see [WordSearchQuery]. */
+    suspend fun searchWords(query: WordSearchQuery, offset: Int, limit: Int): List<JapaneseWord>
+    suspend fun getSearchWordsCount(query: WordSearchQuery): Int
 
     suspend fun getWordExamples(letter: String): List<JapaneseWord>
 

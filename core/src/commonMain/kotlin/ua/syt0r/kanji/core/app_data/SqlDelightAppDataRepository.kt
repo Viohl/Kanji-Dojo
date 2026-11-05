@@ -3,6 +3,8 @@ package ua.syt0r.kanji.core.app_data
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import ua.syt0r.kanji.core.app_data.data.CharacterRadical
+import ua.syt0r.kanji.core.japanese.WordSearchQuery
+import ua.syt0r.kanji.core.japanese.hiraganaToKatakanaText
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabSense
@@ -133,6 +135,17 @@ class SqlDelightAppDataRepository(
         }
     }
 
+    override suspend fun searchKanjiByReading(kana: String, limit: Int): List<String> = lettersQuery {
+        searchKanjiByReading(
+            kana = kana,
+            katakana = kana.hiraganaToKatakanaText(),
+            hyphenKana = "-$kana",
+            kanaStem = kana.escapedForLike() + ".%",
+            hyphenKanaStem = "-" + kana.escapedForLike() + ".%",
+            limit = limit.toLong()
+        ).executeAsList()
+    }
+
     override suspend fun getStrokeCount(character: String): Int = lettersQuery {
         getStrokeCount(character).executeAsOne().toInt()
     }
@@ -164,6 +177,40 @@ class SqlDelightAppDataRepository(
                     kanjiReading = element.reading.takeIf { element.isKana == 0L }
                 )!!
             }
+    }
+
+    override suspend fun searchWords(
+        query: WordSearchQuery,
+        offset: Int,
+        limit: Int
+    ): List<JapaneseWord> = vocabQuery {
+        if (query.isEmpty) return@vocabQuery emptyList()
+        val p = query.toSqlParameters()
+        searchVocabEntries(
+            written = p.written, kana = p.kana, katakana = p.katakana,
+            kanaPrefix = p.kanaPrefix, katakanaPrefix = p.katakanaPrefix,
+            writtenPrefix = p.writtenPrefix, writtenContained = p.writtenContained,
+            meaning = p.meaning, meaningPrefix = p.meaningPrefix, meaningWord = p.meaningWord,
+            offset = offset.toLong(), limit = limit.toLong()
+        ).executeAsList().mapNotNull { hit ->
+            when (hit.isKana) {
+                // The first reading of the first sense, which is the usual way to write the word
+                2L -> getWord(hit.entry_id, null, null)
+                1L -> getWord(hit.entry_id, hit.reading, null)
+                else -> getWord(hit.entry_id, null, hit.reading)
+            }
+        }
+    }
+
+    override suspend fun getSearchWordsCount(query: WordSearchQuery): Int = vocabQuery {
+        if (query.isEmpty) return@vocabQuery 0
+        val p = query.toSqlParameters()
+        countSearchVocabEntries(
+            written = p.written, kana = p.kana, katakana = p.katakana,
+            kanaPrefix = p.kanaPrefix, katakanaPrefix = p.katakanaPrefix,
+            writtenPrefix = p.writtenPrefix, writtenContained = p.writtenContained,
+            meaning = p.meaning, meaningPrefix = p.meaningPrefix, meaningWord = p.meaningWord
+        ).executeAsOne().toInt()
     }
 
     override suspend fun getWordExamples(letter: String): List<JapaneseWord> {
@@ -549,4 +596,38 @@ class SqlDelightAppDataRepository(
 
     }
 
+}
+
+
+private class SearchSqlParameters(
+    val written: String,
+    val kana: String,
+    val katakana: String,
+    val kanaPrefix: String,
+    val katakanaPrefix: String,
+    val writtenPrefix: String,
+    val writtenContained: String,
+    val meaning: String,
+    val meaningPrefix: String,
+    val meaningWord: String
+)
+
+/** Escapes what LIKE treats as wildcards, for use with ESCAPE '\'. */
+private fun String.escapedForLike(): String =
+    replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+private fun WordSearchQuery.toSqlParameters(): SearchSqlParameters {
+    val katakana = kana.hiraganaToKatakanaText()
+    return SearchSqlParameters(
+        written = written,
+        kana = kana,
+        katakana = if (kana.isEmpty()) "" else katakana,
+        kanaPrefix = kana.escapedForLike() + "%",
+        katakanaPrefix = katakana.escapedForLike() + "%",
+        writtenPrefix = written.escapedForLike() + "%",
+        writtenContained = if (containedInWritten) "%" + written.escapedForLike() + "%" else "",
+        meaning = meaning,
+        meaningPrefix = meaning.escapedForLike() + "%",
+        meaningWord = "% " + meaning.escapedForLike() + "%"
+    )
 }
