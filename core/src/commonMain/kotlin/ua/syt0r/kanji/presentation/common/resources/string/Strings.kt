@@ -85,6 +85,7 @@ interface Strings {
     val info: InfoScreenStrings
     val notes: NotesStrings
     val deckLists: DeckListStrings
+    val widget: WidgetStrings
     val claudeSets: ClaudeSetsStrings
     val flags: FlagStrings
     val speech: SpeechStrings
@@ -813,4 +814,15 @@ interface InfoExtrasStrings {
 interface TypefaceStrings {
     val varyTitle: String
     val varyMessage: String
+}
+
+
+/** The home-screen widget, app shortcuts and pinned deck shortcuts. */
+interface WidgetStrings {
+    val reviewDueShortcut: String
+    val nothingDue: String
+    val streakDays: (Int) -> String
+    val pinShortcut: String
+    val pinUnsupported: String
+    val pinnedShortcutLabel: (deckTitle: String) -> String
 }

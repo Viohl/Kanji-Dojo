@@ -91,6 +91,7 @@ fun DeckDetailsScreenUI(
     importList: () -> Unit,
     /** The deck as a list, one word or character per line. */
     loadListText: suspend () -> String,
+    pinShortcut: (() -> Boolean)? = null,
 ) {
 
     var shouldShowVisibilityDialog by remember { mutableStateOf(false) }
@@ -116,6 +117,7 @@ fun DeckDetailsScreenUI(
     val practiceSharer = rememberPracticeSharer(snackbarHostState)
     val textFileLauncher = rememberTextFileLauncher()
     val listStrings = resolveString { deckLists }
+    val widgetStrings = resolveString { widget }
     val listMenu = DeckListMenu(
         onImport = importList,
         onShare = {
@@ -132,6 +134,13 @@ fun DeckDetailsScreenUI(
                     val title = (state.value as? ScreenState.Loaded)?.title ?: "deck"
                     if (text.isBlank()) snackbarHostState.showSnackbar(listStrings.exportEmpty)
                     else textFileLauncher.save(listStrings.exportFileName(title), text)
+                }
+            }
+        },
+        onPinShortcut = pinShortcut?.let { pin ->
+            {
+                if (!pin()) coroutineScope.launch {
+                    snackbarHostState.showSnackbar(widgetStrings.pinUnsupported)
                 }
             }
         }

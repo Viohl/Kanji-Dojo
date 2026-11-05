@@ -26,6 +26,10 @@ import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.notes.AndroidNotesFolderAccess
 import ua.syt0r.kanji.core.notes.NotesFolderAccess
 import ua.syt0r.kanji.core.notification.ReminderNotificationContract
+import ua.syt0r.kanji.core.widget.AppShortcuts
+import ua.syt0r.kanji.core.widget.DeckShortcutPinner
+import ua.syt0r.kanji.core.widget.DueWidgetScheduler
+import ua.syt0r.kanji.core.widget.WidgetRefresher
 import ua.syt0r.kanji.core.notification.ReminderNotificationHandleScheduledActionUseCase
 import ua.syt0r.kanji.core.notification.ReminderNotificationManager
 import ua.syt0r.kanji.core.notification.ReminderNotificationScheduler
@@ -110,6 +114,11 @@ actual val platformComponentsModule: Module = module {
     }
 
     factory<WorkManager> { WorkManager.getInstance(androidContext()) }
+
+    single { DueWidgetScheduler(context = androidContext(), workManager = get()) }
+    single<WidgetRefresher> { get<DueWidgetScheduler>() }
+    single { AppShortcuts(context = androidContext(), provider = get()) }
+    single<DeckShortcutPinner> { get<AppShortcuts>() }
     factory<NotificationManagerCompat> { NotificationManagerCompat.from(androidContext()) }
     factory<ActivityManager> { androidContext().getSystemService<ActivityManager>()!! }
 

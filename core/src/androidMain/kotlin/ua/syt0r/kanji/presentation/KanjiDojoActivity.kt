@@ -18,6 +18,7 @@ import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
+import ua.syt0r.kanji.core.widget.WidgetRefresher
 import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
@@ -34,6 +35,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
     private val letterSrsManager by inject<LetterSrsManager>()
     private val vocabSrsManager by inject<VocabSrsManager>()
     private val japaneseSpeech by inject<JapaneseSpeech>()
+    private val widgetRefresher by inject<WidgetRefresher>()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,6 +75,8 @@ open class KanjiDojoActivity : AppCompatActivity() {
         super.onStop()
         notesManager.onAppBackground()
         itemFlagManager.onAppBackground()
+        // Leaving the app is when reviews or settings may have changed what the widget shows
+        widgetRefresher.requestRefresh()
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -71,6 +71,8 @@ kotlin {
                 api(libs.lifecycle.livedata.ktx)
 
                 implementation(libs.work.runtime.ktx)
+                implementation(libs.glance.appwidget)
+                implementation(libs.glance.material3)
 
                 api(libs.koin.android)
                 api(libs.koin.androidx.compose)

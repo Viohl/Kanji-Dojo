@@ -2,4 +2,6 @@
 
     <string name="app_name">Kanji Dojo</string>
 
+    <string name="due_widget_description">Cards due, today\'s reviews and your streak</string>
+
 </resources>

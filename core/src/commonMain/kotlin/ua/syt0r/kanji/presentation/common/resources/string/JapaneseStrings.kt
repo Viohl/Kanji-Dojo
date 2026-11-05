@@ -68,6 +68,7 @@ object JapaneseStrings : Strings {
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
     override val deckLists: DeckListStrings = JapaneseDeckListStrings
+    override val widget: WidgetStrings = JapaneseWidgetStrings
     override val claudeSets: ClaudeSetsStrings = JapaneseClaudeSetsStrings
     override val flags: FlagStrings = JapaneseFlagStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
@@ -976,4 +977,14 @@ object JapaneseTypefaceStrings : TypefaceStrings {
     override val varyTitle: String = "カードの書体を変える"
     override val varyMessage: String =
         "出題される単語や漢字を、毎回、システム書体・明朝体・教科書体のいずれかで表示します"
+}
+
+
+object JapaneseWidgetStrings : WidgetStrings {
+    override val reviewDueShortcut: String = "期限の復習"
+    override val nothingDue: String = "期限のカードはありません"
+    override val streakDays: (Int) -> String = { "${it}日連続" }
+    override val pinShortcut: String = "ホーム画面に追加"
+    override val pinUnsupported: String = "このランチャーはショートカットを追加できません"
+    override val pinnedShortcutLabel: (String) -> String = { it }
 }

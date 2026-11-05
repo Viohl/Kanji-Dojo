@@ -10,6 +10,9 @@ import ua.syt0r.kanji.core.folder_sync.DefaultDailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.DefaultPracticeSessionExporter
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionExporter
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
+import ua.syt0r.kanji.core.widget.DueSummaryProvider
+import ua.syt0r.kanji.core.widget.WidgetAwareSessionRecorder
+import ua.syt0r.kanji.core.widget.WidgetRefresher
 import ua.syt0r.kanji.core.time.getDayStart
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 
@@ -64,7 +67,22 @@ fun Module.addNotesDefinitions() {
         )
     }
 
-    single<PracticeSessionRecorder> { get<PracticeSessionExporter>() }
+    single<PracticeSessionRecorder> {
+        WidgetAwareSessionRecorder(
+            delegate = get<PracticeSessionExporter>(),
+            widgetRefresher = getOrNull<WidgetRefresher>()
+        )
+    }
+
+    single {
+        DueSummaryProvider(
+            letterSrsManager = get(),
+            vocabSrsManager = get(),
+            appPreferences = get(),
+            reviewHistoryRepository = get(),
+            timeUtils = get()
+        )
+    }
 
     single<DailyFolderBackup> {
         val preferences = get<PreferencesContract.AppPreferences>()

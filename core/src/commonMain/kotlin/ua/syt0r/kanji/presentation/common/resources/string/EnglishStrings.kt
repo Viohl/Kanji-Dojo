@@ -71,6 +71,7 @@ object EnglishStrings : Strings {
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
     override val deckLists: DeckListStrings = EnglishDeckListStrings
+    override val widget: WidgetStrings = EnglishWidgetStrings
     override val claudeSets: ClaudeSetsStrings = EnglishClaudeSetsStrings
     override val flags: FlagStrings = EnglishFlagStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
@@ -1035,4 +1036,14 @@ object EnglishTypefaceStrings : TypefaceStrings {
     override val varyTitle: String = "Vary the typeface on cards"
     override val varyMessage: String =
         "Shows the word or kanji being asked about in a different typeface each time: the system one, Mincho or a textbook style"
+}
+
+
+object EnglishWidgetStrings : WidgetStrings {
+    override val reviewDueShortcut: String = "Review due"
+    override val nothingDue: String = "Nothing due"
+    override val streakDays: (Int) -> String = { if (it == 1) "1 day streak" else "$it day streak" }
+    override val pinShortcut: String = "Add to home screen"
+    override val pinUnsupported: String = "This launcher can't add shortcuts"
+    override val pinnedShortcutLabel: (String) -> String = { it }
 }

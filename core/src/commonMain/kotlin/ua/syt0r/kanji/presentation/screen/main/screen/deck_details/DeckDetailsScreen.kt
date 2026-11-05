@@ -2,6 +2,9 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_details
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import org.koin.mp.KoinPlatform.getKoin
+import ua.syt0r.kanji.core.widget.DeckShortcutPinner
 import androidx.compose.runtime.collectAsState
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.deck_lists.DeckListFormat
@@ -23,6 +26,8 @@ fun DeckDetailsScreen(
     vocabRepository: VocabPracticeRepository = koinInject(),
     letterRepository: LetterPracticeRepository = koinInject(),
 ) {
+
+    val shortcutPinner = remember { getKoin().getOrNull<DeckShortcutPinner>() }
 
     LaunchedEffect(Unit) {
         viewModel.loadData(configuration)
@@ -67,6 +72,19 @@ fun DeckDetailsScreen(
             mainNavigationState.navigate(reviewConfiguration)
         },
         importList = { mainNavigationState.navigate(MainDestination.DeckListImport(configuration)) },
+        pinShortcut = shortcutPinner?.takeIf { it.isSupported() }?.let { pinner ->
+            {
+                val loaded = viewModel.state.value as? ScreenState.Loaded
+                loaded != null && pinner.pin(
+                    isLetterDeck = configuration is DeckDetailsScreenConfiguration.LetterDeck,
+                    deckId = when (configuration) {
+                        is DeckDetailsScreenConfiguration.LetterDeck -> configuration.deckId
+                        is DeckDetailsScreenConfiguration.VocabDeck -> configuration.deckId
+                    },
+                    title = loaded.title
+                )
+            }
+        },
         loadListText = {
             when (configuration) {
                 is DeckDetailsScreenConfiguration.VocabDeck -> DeckListFormat.formatWordList(

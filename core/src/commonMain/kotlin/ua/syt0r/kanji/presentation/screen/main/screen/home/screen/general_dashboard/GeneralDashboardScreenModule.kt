@@ -2,10 +2,13 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashb
 
 import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.features.PracticeLinkResolver
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.use_case.DefaultSubscribeOnGeneralDashboardScreenDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.use_case.SubscribeOnGeneralDashboardScreenDataUseCase
 
 val generalDashboardScreenModule = module {
+
+    factory { PracticeLinkResolver(provider = get(), appPreferences = get()) }
 
     factory<SubscribeOnGeneralDashboardScreenDataUseCase> {
         DefaultSubscribeOnGeneralDashboardScreenDataUseCase(

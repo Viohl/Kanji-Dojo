@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.features
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import org.koin.compose.koinInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,8 +27,16 @@ class DeepLinkHandler(
 
     @Composable
     fun HandleDeepLinksLaunchedEffect(navigationState: MainNavigationState) {
+        val practiceLinkResolver = koinInject<PracticeLinkResolver>()
         LaunchedEffect(Unit) {
             deepLinksFlow.collectLatest {
+                if (it.startsWith(PracticeLinks.Prefix)) {
+                    // Over the screen the app is on, so back leads where it was
+                    val destination = practiceLinkResolver.resolve(it)
+                    Logger.d("Navigating from practice link[$it] to destination[$destination]")
+                    destination?.let { navigationState.navigate(it) }
+                    return@collectLatest
+                }
                 val destination = when {
                     it.startsWith(AccountScreenContract.DEEP_LINK_AUTH_REDIRECT_URL) -> {
                         val data = AccountScreenContract.parseDeepLink(it)

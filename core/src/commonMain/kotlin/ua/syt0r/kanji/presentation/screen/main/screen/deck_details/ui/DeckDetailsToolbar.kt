@@ -143,7 +143,9 @@ class DeckListMenu(
     val onImport: () -> Unit,
     val onShare: () -> Unit,
     /** Null where there are no file dialogs. */
-    val onSave: (() -> Unit)?
+    val onSave: (() -> Unit)?,
+    /** Null where the launcher can't pin shortcuts. */
+    val onPinShortcut: (() -> Unit)? = null
 )
 
 @Composable
@@ -164,6 +166,11 @@ private fun ListMenu(menu: DeckListMenu) {
             menu.onSave?.let { onSave ->
                 AppDropdownMenuItem(onClick = { expanded = false; onSave() }) {
                     Text(strings.saveMenuItem)
+                }
+            }
+            menu.onPinShortcut?.let { onPin ->
+                AppDropdownMenuItem(onClick = { expanded = false; onPin() }) {
+                    Text(resolveString { widget.pinShortcut })
                 }
             }
         }

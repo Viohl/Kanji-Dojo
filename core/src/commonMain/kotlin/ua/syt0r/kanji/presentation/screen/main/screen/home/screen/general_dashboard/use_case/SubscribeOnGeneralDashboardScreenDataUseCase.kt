@@ -38,6 +38,7 @@ import ua.syt0r.kanji.core.time.toStudyDate
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.core.widget.DueSummaryLogic
 import ua.syt0r.kanji.core.user_data.preferences.getDailyReviewTarget
 import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
@@ -250,12 +251,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             date = date.plus(1, DateTimeUnit.DAY)
         } while (date <= currentDate)
 
-        val currentStreakSearchDates = setOf(
-            currentDate, currentDate.minus(1, DateTimeUnit.DAY)
-        )
-        val currentStreak = streaks.find { streak ->
-            currentStreakSearchDates.any { streak.includesDate(it) }
-        }
+        val currentStreak = DueSummaryLogic.currentStreakLength(streaks, currentDate)
 
         val reviewsToday = reviewHistoryRepository
             .getReviews(
@@ -265,7 +261,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             .size
 
         return GeneralDashboardStats(
-            currentStreak = currentStreak?.length ?: 0,
+            currentStreak = currentStreak,
             longestStreak = longestStreak?.length ?: 0,
             reviewsToday = reviewsToday,
             dailyTarget = preferencesRepository.getDailyReviewTarget()

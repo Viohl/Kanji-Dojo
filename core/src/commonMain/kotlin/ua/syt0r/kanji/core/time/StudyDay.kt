@@ -8,6 +8,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -52,4 +53,14 @@ fun LocalDate.studyDayStartInstant(
     timeZone: TimeZone = TimeZone.currentSystemDefault()
 ): Instant {
     return atTime(dayStart).toInstant(timeZone)
+}
+
+/** When the next study day begins after [now]: the moment a day-dependent display goes stale. */
+fun nextStudyDayStart(
+    now: Instant,
+    dayStart: LocalTime,
+    timeZone: TimeZone = TimeZone.currentSystemDefault()
+): Instant {
+    val today = now.toStudyDate(dayStart, timeZone)
+    return today.plus(1, DateTimeUnit.DAY).studyDayStartInstant(dayStart, timeZone)
 }
