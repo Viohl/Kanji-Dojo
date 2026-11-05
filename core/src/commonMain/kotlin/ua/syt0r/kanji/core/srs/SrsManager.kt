@@ -188,12 +188,12 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             }
 
             is DeckLimit.Separate -> {
-                val newTodayTmp = itemsData
+                val newTodayItems = itemsData
                     .filter { it.value.firstReview?.toSrsDate() == today }
-                newToday = newTodayTmp.size
+                newToday = newTodayItems.size
                 dueToday = itemsData
                     .filter { it.value.lastReview?.toSrsDate() == today }
-                    .minus(newToday)
+                    .minus(newTodayItems.keys)
                     .size
             }
         }
@@ -217,56 +217,84 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         dueCardsReviewedToday: Map<SrsCardKey, SrsCardData>,
         decks: List<Deck>,
         deckLimit: DeckLimit,
-    ): SrsDailyProgress<PracticeType> {
-        val leftoversByPracticeTypeMap = practiceTypes.associateWith { practiceType ->
-            val limit = deckLimit.getLimit(practiceType)
-            val newReviewedByPracticeType = newCardsReviewedToday
-                .filter { it.key.practiceType == practiceType.srsPracticeType.value }
-            val dueReviewedByPracticeType = dueCardsReviewedToday
-                .filter { it.key.practiceType == practiceType.srsPracticeType.value }
-            val newLeft = (limit.new - newReviewedByPracticeType.size).coerceAtLeast(0)
-            val dueLeft = (limit.due - dueReviewedByPracticeType.size).coerceAtLeast(0)
-            DailyLeftover(
-                new = decks
-                    .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyNew }
-                    .distinct()
-                    .size
-                    .coerceAtMost(newLeft),
-                due = decks
-                    .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyDue }
-                    .distinct()
-                    .size
-                    .coerceAtMost(dueLeft)
-            )
+    ): SrsDailyProgress<PracticeType> = calculateDailyProgress(
+        practiceTypes = practiceTypes,
+        newCardsReviewedToday = newCardsReviewedToday,
+        dueCardsReviewedToday = dueCardsReviewedToday,
+        decks = decks,
+        deckLimit = deckLimit
+    )
+
+}
+
+/**
+ * With a combined limit every practice type draws from the same allowance, so what is left for
+ * each type (and in total) is the combined limit minus everything done today, not minus what
+ * was done in that type alone. With separate limits each type has its own allowance.
+ */
+internal fun <P : PracticeType> calculateDailyProgress(
+    practiceTypes: List<P>,
+    newCardsReviewedToday: Map<SrsCardKey, SrsCardData>,
+    dueCardsReviewedToday: Map<SrsCardKey, SrsCardData>,
+    decks: List<SrsDeckData<P, *>>,
+    deckLimit: DeckLimit,
+): SrsDailyProgress<P> {
+    val leftoversByPracticeTypeMap = practiceTypes.associateWith { practiceType ->
+        val limit = deckLimit.getLimit(practiceType)
+        val newDone: Int
+        val dueDone: Int
+        if (deckLimit is DeckLimit.Combined) {
+            newDone = newCardsReviewedToday.size
+            dueDone = dueCardsReviewedToday.size
+        } else {
+            newDone = newCardsReviewedToday
+                .count { it.key.practiceType == practiceType.srsPracticeType.value }
+            dueDone = dueCardsReviewedToday
+                .count { it.key.practiceType == practiceType.srsPracticeType.value }
         }
-
-        val leftoversList = leftoversByPracticeTypeMap.toList()
-
-        val totalLeftover = when (deckLimit) {
-            is DeckLimit.Combined -> DailyLeftover(
-                new = leftoversList.sumOf { it.second.new }.coerceAtMost(deckLimit.limit.new),
-                due = leftoversList.sumOf { it.second.due }.coerceAtMost(deckLimit.limit.due)
-            )
-
-            DeckLimit.Disabled,
-            is DeckLimit.Separate -> DailyLeftover(
-                new = leftoversList.sumOf { (practiceType, leftover) ->
-                    val limit = deckLimit.getLimit(practiceType).new
-                    leftover.new.coerceAtMost(limit)
-                },
-                due = leftoversList.sumOf { (practiceType, leftover) ->
-                    val limit = deckLimit.getLimit(practiceType).due
-                    leftover.due.coerceAtMost(limit)
-                }
-            )
-        }
-
-        return SrsDailyProgress(
-            newReviewed = newCardsReviewedToday.size,
-            dueReviewed = dueCardsReviewedToday.size,
-            leftoversByPracticeTypeMap = leftoversByPracticeTypeMap,
-            totalLeftover = totalLeftover
+        val newLeft = (limit.new - newDone).coerceAtLeast(0)
+        val dueLeft = (limit.due - dueDone).coerceAtLeast(0)
+        DailyLeftover(
+            new = decks
+                .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyNew }
+                .distinct()
+                .size
+                .coerceAtMost(newLeft),
+            due = decks
+                .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyDue }
+                .distinct()
+                .size
+                .coerceAtMost(dueLeft)
         )
     }
 
+    val leftoversList = leftoversByPracticeTypeMap.toList()
+
+    val totalLeftover = when (deckLimit) {
+        is DeckLimit.Combined -> DailyLeftover(
+            new = leftoversList.sumOf { it.second.new }
+                .coerceAtMost((deckLimit.limit.new - newCardsReviewedToday.size).coerceAtLeast(0)),
+            due = leftoversList.sumOf { it.second.due }
+                .coerceAtMost((deckLimit.limit.due - dueCardsReviewedToday.size).coerceAtLeast(0))
+        )
+
+        DeckLimit.Disabled,
+        is DeckLimit.Separate -> DailyLeftover(
+            new = leftoversList.sumOf { (practiceType, leftover) ->
+                val limit = deckLimit.getLimit(practiceType).new
+                leftover.new.coerceAtMost(limit)
+            },
+            due = leftoversList.sumOf { (practiceType, leftover) ->
+                val limit = deckLimit.getLimit(practiceType).due
+                leftover.due.coerceAtMost(limit)
+            }
+        )
+    }
+
+    return SrsDailyProgress(
+        newReviewed = newCardsReviewedToday.size,
+        dueReviewed = dueCardsReviewedToday.size,
+        leftoversByPracticeTypeMap = leftoversByPracticeTypeMap,
+        totalLeftover = totalLeftover
+    )
 }
