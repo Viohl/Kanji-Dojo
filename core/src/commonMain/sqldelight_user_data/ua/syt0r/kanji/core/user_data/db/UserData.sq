@@ -293,6 +293,10 @@ WHERE key = :key
   AND chosen_answer != correct_answer
 ORDER BY timestamp DESC;
 
+getReviewAnswers:
+SELECT * FROM review_answer
+WHERE timestamp >= :start AND timestamp < :end;
+
 deleteReviewAnswer:
 DELETE FROM review_answer
 WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;

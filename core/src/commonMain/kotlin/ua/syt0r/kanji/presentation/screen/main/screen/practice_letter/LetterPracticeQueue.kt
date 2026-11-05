@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
@@ -32,14 +33,16 @@ class DefaultLetterPracticeQueue(
     reviewHistoryRepository: ReviewHistoryRepository,
     srsScheduler: SrsScheduler,
     private val getQueueItemDataUseCase: GetLetterPracticeQueueItemDataUseCase,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    sessionRecorder: PracticeSessionRecorder
 ) : BaseLetterPracticeQueue(
     practiceScope = coroutineScope,
     timeUtils = timeUtils,
     srsScheduler = srsScheduler,
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
-    analyticsManager = analyticsManager
+    analyticsManager = analyticsManager,
+    sessionRecorder = sessionRecorder
 ), LetterPracticeQueue {
 
     override suspend fun LetterPracticeQueueItemDescriptor.toQueueItem(): LetterPracticeQueueItem {

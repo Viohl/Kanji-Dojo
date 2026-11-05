@@ -68,6 +68,7 @@ interface FsrsCardRepository : ObservableRepository {
 interface ReviewHistoryRepository {
     suspend fun addReview(item: ReviewHistoryItem, answers: List<ReviewAnswerItem> = emptyList())
     suspend fun getReviews(start: Instant, end: Instant): List<ReviewHistoryItem>
+    suspend fun getAnswers(start: Instant, end: Instant): List<ReviewAnswerRow>
 
     /** Newest first, for every part of the item. */
     suspend fun getWrongAnswers(key: String, practiceType: Long): List<WrongReviewAnswer>

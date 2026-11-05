@@ -57,7 +57,8 @@ val letterPracticeScreenModule = module {
             srsScheduler = get(),
             getQueueItemDataUseCase = get(),
             reviewHistoryRepository = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            sessionRecorder = get()
         )
     }
 

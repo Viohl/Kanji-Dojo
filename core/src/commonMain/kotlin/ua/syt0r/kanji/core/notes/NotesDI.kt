@@ -1,6 +1,10 @@
 package ua.syt0r.kanji.core.notes
 
 import org.koin.core.module.Module
+import ua.syt0r.kanji.core.folder_sync.DefaultPracticeSessionExporter
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionExporter
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 
 /** [NotesFolderAccess] is provided by each platform module. */
 fun Module.addNotesDefinitions() {
@@ -15,5 +19,19 @@ fun Module.addNotesDefinitions() {
             databaseManager = get()
         )
     }
+
+    single<PracticeSessionExporter> {
+        val preferences = get<PreferencesContract.AppPreferences>()
+        DefaultPracticeSessionExporter(
+            folderUri = preferences.notesFolderUri,
+            pending = preferences.pendingSessionExports,
+            folderAccess = get(),
+            reviewHistoryRepository = get(),
+            fsrsCardRepository = get(),
+            vocabPracticeRepository = get()
+        )
+    }
+
+    single<PracticeSessionRecorder> { get<PracticeSessionExporter>() }
 
 }

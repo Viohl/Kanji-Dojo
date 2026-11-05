@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
@@ -66,6 +67,27 @@ class SqlDelightReviewHistoryRepository(
         getReviewHistory(start.toEpochMilliseconds(), end.toEpochMilliseconds())
             .executeAsList()
             .map { it.converted() }
+    }
+
+    override suspend fun getAnswers(
+        start: Instant,
+        end: Instant
+    ): List<ReviewAnswerRow> = userDataDatabaseManager.readTransaction {
+        getReviewAnswers(start.toEpochMilliseconds(), end.toEpochMilliseconds())
+            .executeAsList()
+            .map {
+                ReviewAnswerRow(
+                    timestamp = it.timestamp,
+                    key = it.key,
+                    practiceType = it.practice_type,
+                    testedPart = it.tested_part,
+                    chosenAnswer = it.chosen_answer,
+                    correctAnswer = it.correct_answer,
+                    answerMs = it.answer_ms,
+                    partIndex = it.part_index,
+                    answerMode = it.answer_mode
+                )
+            }
     }
 
     override suspend fun getFirstReviewTime(

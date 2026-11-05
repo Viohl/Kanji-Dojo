@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_common
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.debounceFirst
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import ua.syt0r.kanji.core.srs.SrsAnswers
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -92,7 +94,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected val srsScheduler: SrsScheduler,
     protected val srsCardRepository: SrsCardRepository,
     private val reviewHistoryRepository: ReviewHistoryRepository,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    private val sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp
 ) : PracticeQueue<State, Descriptor>
         where QueueItem : PracticeQueueItem<QueueItem>,
               SummaryItem : PracticeSummaryItem {
@@ -108,6 +111,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private sealed interface QueueAction {
         data class Answer(val answer: PracticeAnswer) : QueueAction
         data object Undo : QueueAction
+        data object SessionEnded : QueueAction
     }
 
     /** What's needed to reverse one grade. */
@@ -121,6 +125,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     // One channel so that answers and undos are handled strictly in order, one at a time
     private val actionsChannel = Channel<QueueAction>()
     private val gradedReviews = mutableListOf<GradedReview>()
+    private var sessionEndReported = false
 
     private val _canUndo = MutableStateFlow(false)
     override val canUndo: StateFlow<Boolean> = _canUndo
@@ -137,9 +142,17 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
                 when (it) {
                     is QueueAction.Answer -> handleAnswer(it.answer)
                     QueueAction.Undo -> handleUndo()
+                    QueueAction.SessionEnded -> handleSessionEnded()
                 }
             }
             .launchIn(practiceScope)
+
+        // Leaving practice clears the screen's scope; a process death is picked up at next start
+        practiceScope.coroutineContext[Job]?.invokeOnCompletion {
+            if (::practiceStartInstant.isInitialized) {
+                sessionRecorder.onSessionEnded(practiceStartInstant, timeUtils.now())
+            }
+        }
     }
 
     protected abstract suspend fun Descriptor.toQueueItem(): QueueItem
@@ -187,6 +200,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     }
 
     override fun immediateFinish() {
+        // Through the channel, so that a grade still being saved is part of the session
+        practiceScope.launch { actionsChannel.send(QueueAction.SessionEnded) }
+
         val isLoading = summaryItems.any { it.value.totalReviews.isCompleted.not() }
         if (isLoading) {
             _state.value = getLoadingState()
@@ -229,6 +245,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val instant = timeUtils.now()
         val reviewDuration = instant - currentReviewStartInstant
 
+        // Before the save, so that leaving right after grading still exports what got saved
+        sessionRecorder.onReviewStarted(practiceStartInstant)
+
         if (answer.srsAnswer.card.interval < 1.days) {
             placeItemBackToQueue(updatedItem)
         }
@@ -247,6 +266,11 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val review = gradedReviews.removeLastOrNull() ?: return
         _canUndo.value = gradedReviews.isNotEmpty()
 
+        if (sessionEndReported) {
+            sessionEndReported = false
+            sessionRecorder.onSessionReopened(practiceStartInstant)
+        }
+
         srsCardRepository.undoReview(
             key = review.item.srsCardKey,
             previousCard = review.item.srsCard,
@@ -261,6 +285,11 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
         // Not updateState(): the undone item must come back even if another one is now due
         showFirstItem()
+    }
+
+    private fun handleSessionEnded() {
+        sessionEndReported = true
+        sessionRecorder.onSessionEnded(practiceStartInstant, timeUtils.now())
     }
 
     private suspend fun updateState() {

@@ -2,6 +2,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
+import ua.syt0r.kanji.core.folder_sync.PendingSessionExports
 import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
@@ -257,5 +258,13 @@ class AppPreferences(
         enableBackup = false,
         initialValue = { null }
     )
+
+    override val pendingSessionExports: SuspendedProperty<PendingSessionExports?> =
+        createNullableProperty(
+            type = jsonPojoSuspendedPropertyType(),
+            key = "pending_session_exports",
+            enableBackup = false,
+            initialValue = { null }
+        )
 
 }

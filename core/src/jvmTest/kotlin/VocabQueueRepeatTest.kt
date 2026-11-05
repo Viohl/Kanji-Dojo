@@ -1,3 +1,4 @@
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -76,6 +77,7 @@ class VocabQueueRepeatTest {
             },
             getSummaryItemUseCase = DefaultGetVocabPracticeSummaryItemUseCase(),
             reviewHistoryRepository = fixture.reviewHistoryRepository,
+            sessionRecorder = PracticeSessionRecorder.NoOp,
             analyticsManager = object : ua.syt0r.kanji.core.analytics.AnalyticsManager {
                 override fun setAnalyticsEnabled(enabled: Boolean) = Unit
                 override fun setScreen(screenName: String) = Unit

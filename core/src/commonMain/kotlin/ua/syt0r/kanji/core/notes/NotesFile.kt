@@ -22,7 +22,6 @@ data class NotesFile(
         const val CURRENT_VERSION = 1
         const val CLAUDE_NOTES_FILE_NAME = "claude-notes.json"
         const val MY_NOTES_FILE_NAME = "my-notes.json"
-        const val MIME_TYPE = "application/json"
     }
 }
 

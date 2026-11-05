@@ -13,6 +13,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.file.PlatformFile
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import ua.syt0r.kanji.core.srs.DefaultSrsCardRepository
 import ua.syt0r.kanji.core.srs.DefaultSrsScheduler
 import ua.syt0r.kanji.core.srs.SrsCard
@@ -24,10 +25,13 @@ import ua.syt0r.kanji.core.srs.fsrs.Fsrs5
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.DatabaseConnection
 import ua.syt0r.kanji.core.user_data.database.DefaultUserDataDatabaseManager
+import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightFsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightReviewHistoryRepository
+import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightVocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.use_case.UpdateLocalDataTimestampUseCase
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
@@ -84,13 +88,15 @@ class TestQueue(
     srsScheduler: SrsScheduler,
     srsCardRepository: SrsCardRepository,
     reviewHistoryRepository: ReviewHistoryRepository,
+    sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp,
 ) : BasePracticeQueue<TestQueueState, String, TestQueueItem, TestSummaryItem>(
     practiceScope = scope,
     timeUtils = timeUtils,
     srsScheduler = srsScheduler,
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
-    analyticsManager = NoOpAnalytics
+    analyticsManager = NoOpAnalytics,
+    sessionRecorder = sessionRecorder
 ) {
 
     override suspend fun String.toQueueItem(): TestQueueItem {
@@ -137,6 +143,15 @@ private object NoOpAnalytics : AnalyticsManager {
     ) = Unit
 }
 
+class DelegatingSessionRecorder : PracticeSessionRecorder {
+    var delegate: PracticeSessionRecorder = PracticeSessionRecorder.NoOp
+    override fun onReviewStarted(sessionStart: Instant) = delegate.onReviewStarted(sessionStart)
+    override fun onSessionEnded(sessionStart: Instant, endedAt: Instant) =
+        delegate.onSessionEnded(sessionStart, endedAt)
+
+    override fun onSessionReopened(sessionStart: Instant) = delegate.onSessionReopened(sessionStart)
+}
+
 /** A queue on an in-memory database, using the app's real repositories and scheduler. */
 class PracticeQueueFixture(startTime: Instant) {
 
@@ -162,14 +177,19 @@ class PracticeQueueFixture(startTime: Instant) {
         }
     )
 
-    val srsCardRepository: SrsCardRepository =
-        DefaultSrsCardRepository(SqlDelightFsrsCardRepository(manager))
+    private val fsrsRepository = SqlDelightFsrsCardRepository(manager)
+    val srsCardRepository: SrsCardRepository = DefaultSrsCardRepository(fsrsRepository)
 
     val srsScheduler: SrsScheduler = DefaultSrsScheduler(DefaultFsrsScheduler(Fsrs5()))
     val reviewHistoryRepository: ReviewHistoryRepository = SqlDelightReviewHistoryRepository(manager)
 
+    val fsrsCardRepository: FsrsCardRepository = fsrsRepository
+    val vocabPracticeRepository: VocabPracticeRepository = SqlDelightVocabPracticeRepository(manager)
+    val queueSessionRecorder = DelegatingSessionRecorder()
+
     val queue = TestQueue(
         scope = scope,
+        sessionRecorder = queueSessionRecorder,
         timeUtils = timeUtils,
         srsScheduler = srsScheduler,
         srsCardRepository = srsCardRepository,

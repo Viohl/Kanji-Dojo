@@ -57,7 +57,8 @@ val vocabPracticeScreenModule = module {
             getWritingReviewStateUseCase = get(),
             getSummaryItemUseCase = get(),
             reviewHistoryRepository = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            sessionRecorder = get()
         )
     }
 

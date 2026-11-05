@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
+import ua.syt0r.kanji.core.folder_sync.PendingSessionExports
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 
 
@@ -50,6 +51,7 @@ interface PreferencesContract {
         val notesFolderUri: SuspendedProperty<String?>
         val notesLastImportFingerprint: SuspendedProperty<String?>
         val notesLastImportTime: SuspendedProperty<Instant?>
+        val pendingSessionExports: SuspendedProperty<PendingSessionExports?>
 
         val speechEngine: SuspendedProperty<String?>
         val speechVoice: SuspendedProperty<String?>

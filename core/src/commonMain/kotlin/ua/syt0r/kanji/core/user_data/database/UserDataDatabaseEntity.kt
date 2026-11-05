@@ -94,6 +94,19 @@ data class ReviewAnswerItem(
     val mode: ReviewAnswerMode,
 )
 
+/** A whole `review_answer` row. */
+data class ReviewAnswerRow(
+    val timestamp: Long,
+    val key: String,
+    val practiceType: Long,
+    val testedPart: String?,
+    val chosenAnswer: String?,
+    val correctAnswer: String?,
+    val answerMs: Long?,
+    val partIndex: Long,
+    val answerMode: String
+)
+
 /** An answer logged as different from the correct one; a typed one may still be right. */
 data class WrongReviewAnswer(
     val testedPart: String?,

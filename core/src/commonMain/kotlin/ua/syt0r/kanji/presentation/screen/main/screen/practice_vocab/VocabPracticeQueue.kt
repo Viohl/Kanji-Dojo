@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
@@ -38,14 +39,16 @@ class DefaultVocabPracticeQueue(
     private val getWritingReviewStateUseCase: GetVocabPracticeWritingDataUseCase,
     private val getSummaryItemUseCase: GetVocabPracticeSummaryItemUseCase,
     reviewHistoryRepository: ReviewHistoryRepository,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    sessionRecorder: PracticeSessionRecorder
 ) : BaseVocabPracticeQueue(
     practiceScope = coroutineScope,
     timeUtils = timeUtils,
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
     srsScheduler = srsScheduler,
-    analyticsManager = analyticsManager
+    analyticsManager = analyticsManager,
+    sessionRecorder = sessionRecorder
 ), VocabPracticeQueue {
 
     override suspend fun VocabPracticeQueueItemDescriptor.toQueueItem(): VocabPracticeQueueItem {
