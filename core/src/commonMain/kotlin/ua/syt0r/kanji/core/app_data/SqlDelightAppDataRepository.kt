@@ -260,6 +260,12 @@ class SqlDelightAppDataRepository(
             else -> getExampleSentencesOfEntry(text, entryId, limit.toLong())
                 .executeAsList()
                 .map { Triple(it.sentence, it.translation, it.furigana) }
+                .ifEmpty {
+                    // The example may be linked under another written form of the same word
+                    getExampleSentencesOfEntryAnyReading(entryId, limit.toLong())
+                        .executeAsList()
+                        .map { Triple(it.sentence, it.translation, it.furigana) }
+                }
         }
         rows.map { (value, translation, furigana) ->
             Sentence(value = value, translation = translation, furigana = furigana.parseAsFurigana())

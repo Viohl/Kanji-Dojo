@@ -193,7 +193,7 @@ SELECT COUNT(*) FROM (
 );
 
 getVocabDeckCards:
-SELECT DISTINCT vocab_deck_card.jmdict_seq,
+SELECT vocab_deck_card.jmdict_seq,
        CAST(CASE
            WHEN vocab_deck_card.kanji IS NOT NULL AND EXISTS(
                SELECT 1
@@ -206,9 +206,10 @@ SELECT DISTINCT vocab_deck_card.jmdict_seq,
            ELSE vocab_deck_card.kanji
        END AS TEXT) AS kanji,
        vocab_deck_card.kana,
-       vocab_deck_card.definition
+       MIN(vocab_deck_card.definition) AS definition
 FROM vocab_deck_card
-WHERE vocab_deck_card.deck = ?;
+WHERE vocab_deck_card.deck = ?
+GROUP BY vocab_deck_card.jmdict_seq, 2, vocab_deck_card.kana;
 
 getVocabKanaReadingsOfLength:
 SELECT DISTINCT reading
@@ -365,6 +366,16 @@ SELECT sentence.sentence, sentence.translation, sentence.furigana
 FROM vocab_sense_example
          JOIN sentence ON sentence.tatoeba_id = vocab_sense_example.tatoeba_id
 WHERE vocab_sense_example.reading = :text
+GROUP BY sentence.tatoeba_id
+ORDER BY sentence.score, sentence.tatoeba_id
+LIMIT :limit;
+
+getExampleSentencesOfEntryAnyReading:
+SELECT sentence.sentence, sentence.translation, sentence.furigana
+FROM vocab_sense
+         JOIN vocab_sense_example ON vocab_sense_example.sense_id = vocab_sense.id
+         JOIN sentence ON sentence.tatoeba_id = vocab_sense_example.tatoeba_id
+WHERE vocab_sense.entry_id = :entryId
 GROUP BY sentence.tatoeba_id
 ORDER BY sentence.score, sentence.tatoeba_id
 LIMIT :limit;
