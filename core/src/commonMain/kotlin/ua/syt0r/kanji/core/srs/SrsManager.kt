@@ -173,7 +173,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     protected fun PracticeTypeDeckData<ItemType>.toProgress(
         deckLimit: DeckLimit,
         practiceType: PracticeType,
-        today: LocalDate
+        today: LocalDate,
+        waitingOnKanji: Map<ItemType, List<String>> = emptyMap()
     ): SrsDeckProgress<ItemType> {
 
         val done = mutableListOf<ItemType>()
@@ -223,8 +224,9 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             done = done,
             due = due,
             new = new,
-            dailyNew = new.take(newLeft),
-            dailyDue = due.take(dueLeft)
+            dailyNew = new.filter { it !in waitingOnKanji }.take(newLeft),
+            dailyDue = due.take(dueLeft),
+            waitingOnKanji = new.mapNotNull { item -> waitingOnKanji[item]?.let { item to it } }.toMap()
         )
     }
 

@@ -201,6 +201,7 @@ class DeckDetailsViewModel(
 
                         _state.value = ScreenState.Loaded.Vocab(
                             settings = settings,
+                            waitingWords = value.waitingWords,
                             title = value.deckTitle,
                             items = value.items,
                             configuration = configuration,

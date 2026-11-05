@@ -54,6 +54,7 @@ fun Module.applySrsDefinitions() {
             appPreferences = get(),
             reviewHistoryRepository = get(),
             deckSettingsManager = get(),
+            letterPracticeRepository = get(),
             coroutineScope = CoroutineScope(Dispatchers.IO)
         )
     }

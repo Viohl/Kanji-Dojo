@@ -62,6 +62,7 @@ fun DeckDetailsVocabUI(
                 configuration = screenState.configuration.value,
                 settings = screenState.settings.value,
                 onSettingsChange = { screenState.settings.value = it },
+                waitingWords = screenState.waitingWords,
                 onConfigurationUpdate = onConfigurationUpdate
             )
 
@@ -90,6 +91,7 @@ fun DeckDetailsVocabUI(
                 configuration = screenState.configuration.value,
                 settings = screenState.settings.value,
                 onSettingsChange = { screenState.settings.value = it },
+                waitingWords = screenState.waitingWords,
                 onConfigurationUpdate = onConfigurationUpdate
             )
         }

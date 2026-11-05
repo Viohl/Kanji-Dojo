@@ -15,7 +15,11 @@ data class VocabDeckSettings(
     /** Whether the meaning quiz shows the word with furigana. */
     val meaningQuizFurigana: Boolean = false,
     /** Whether the deck is practised with the reverse quiz. Off until switched on. */
-    val reverseQuizEnabled: Boolean = false
+    val reverseQuizEnabled: Boolean = false,
+    /** New words only enter a session once the kanji in them are known. */
+    val unlockByKanji: Boolean = false,
+    /** With [unlockByKanji]: kanji that are in none of my letter decks hold words back too. */
+    val unlockIncludeUnlistedKanji: Boolean = false
 ) {
 
     /** The three original modes are always on; the quizzes are a choice. */

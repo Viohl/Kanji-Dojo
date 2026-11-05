@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.VocabWaitingWord
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -147,8 +151,68 @@ fun DeckDetailsVocabSettingsDialog(
             checked = current.reverseQuizEnabled,
             onChange = { current = current.copy(reverseQuizEnabled = it) }
         )
+
+        Text(
+            text = resolveString { vocabQuiz.settingsNewWordsTitle },
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp)
+        )
+        SettingSwitchRow(
+            title = resolveString { vocabQuiz.unlockTitle },
+            subtitle = resolveString { vocabQuiz.unlockHint },
+            checked = current.unlockByKanji,
+            onChange = { current = current.copy(unlockByKanji = it) }
+        )
+        if (current.unlockByKanji) {
+            SettingSwitchRow(
+                title = resolveString { vocabQuiz.unlockIncludeUnlistedTitle },
+                subtitle = resolveString { vocabQuiz.unlockIncludeUnlistedHint },
+                checked = current.unlockIncludeUnlistedKanji,
+                onChange = { current = current.copy(unlockIncludeUnlistedKanji = it) },
+                indented = true
+            )
+        }
     }
 
+}
+
+@Composable
+fun DeckDetailsWaitingWordsDialog(
+    words: List<VocabWaitingWord>,
+    onDismissRequest: () -> Unit
+) {
+    MultiplatformDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(resolveString { vocabQuiz.waitingDialogTitle(words.size) }) },
+        content = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())
+            ) {
+                words.forEach { word ->
+                    Column(Modifier.padding(horizontal = 14.dp)) {
+                        Text(text = word.reading)
+                        Text(
+                            text = word.meaning,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = resolveString { vocabQuiz.waitingFor(word.kanji.joinToString(" ")) },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        },
+        buttons = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = resolveString { vocabQuiz.close })
+            }
+        }
+    )
 }
 
 @Composable

@@ -36,7 +36,9 @@ data class SrsDeckProgress<ItemType>(
     val due: List<ItemType>,
     val new: List<ItemType>,
     val dailyNew: List<ItemType>,
-    val dailyDue: List<ItemType>
+    val dailyDue: List<ItemType>,
+    /** New items held back from [dailyNew] until the kanji they wait for are known. */
+    val waitingOnKanji: Map<ItemType, List<String>> = emptyMap()
 )
 
 class PracticeTypeDeckData<ItemType>(
@@ -49,7 +51,9 @@ data class SrsDeckDescriptor<ItemType, P : PracticeType>(
     val position: Int,
     val lastReview: Instant?,
     val items: List<ItemType>,
-    val itemsData: Map<P, PracticeTypeDeckData<ItemType>>
+    val itemsData: Map<P, PracticeTypeDeckData<ItemType>>,
+    /** Items that are not to be introduced yet, with the kanji they wait for. */
+    val waitingOnKanji: Map<ItemType, List<String>> = emptyMap()
 )
 
 class DeckSortConfiguration(

@@ -39,10 +39,19 @@ sealed interface DeckDetailsData {
     data class VocabDeckData(
         override val deckTitle: String,
         override val items: List<DeckDetailsItemData.VocabData>,
-        val settings: VocabDeckSettings
+        val settings: VocabDeckSettings,
+        val waitingWords: List<VocabWaitingWord>
     ) : DeckDetailsData
 
 }
+
+/** A new word held back by "Introduce new words only when I know their kanji". */
+data class VocabWaitingWord(
+    val reading: String,
+    val meaning: String,
+    /** The kanji it waits for. */
+    val kanji: List<String>
+)
 
 sealed interface DeckDetailsVisibleData {
 

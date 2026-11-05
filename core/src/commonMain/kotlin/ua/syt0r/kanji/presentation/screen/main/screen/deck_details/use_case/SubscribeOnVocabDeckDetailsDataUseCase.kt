@@ -14,6 +14,8 @@ import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.core.logger.runWithTimeLog
 import ua.syt0r.kanji.core.refreshableDataFlow
 import ua.syt0r.kanji.core.srs.VocabDeckSettingsManager
+import ua.syt0r.kanji.core.srs.VocabPracticeType
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.VocabWaitingWord
 import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.LifecycleState
@@ -71,10 +73,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
         val extraMeanings = appDataRepository.getWordSenses(wordsWithNoMeanings)
             .associateBy { it.wordId }
 
-        DeckDetailsData.VocabDeckData(
-            deckTitle = deckInfo.title,
-            settings = deckSettingsManager.get(configuration.deckId),
-            items = deckCards.mapIndexed { index, card ->
+        val items = deckCards.mapIndexed { index, card ->
                 val reading = card.data.run {
                     formattedVocabStringReading(kanaReading, kanjiReading)
                 }
@@ -102,6 +101,18 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
                     }.toMap()
                 )
             }
+
+        // The same words wait in every mode; the flashcard is always one of them
+        val waiting = deckInfo.progressMap.getValue(VocabPracticeType.Flashcard).waitingOnKanji
+        DeckDetailsData.VocabDeckData(
+            deckTitle = deckInfo.title,
+            settings = deckSettingsManager.get(configuration.deckId),
+            waitingWords = items.mapNotNull { item ->
+                waiting[item.card.cardId]?.let { kanji ->
+                    VocabWaitingWord(reading = item.reading, meaning = item.meaning, kanji = kanji)
+                }
+            },
+            items = items
         )
     }
 

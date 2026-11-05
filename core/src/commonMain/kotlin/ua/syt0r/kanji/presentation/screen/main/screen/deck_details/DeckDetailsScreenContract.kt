@@ -10,6 +10,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDeta
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsVisibleData
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.VocabWaitingWord
 
 interface DeckDetailsScreenContract {
 
@@ -52,7 +53,9 @@ interface DeckDetailsScreenContract {
                 override val isSelectionModeEnabled: MutableState<Boolean>,
                 override val visibleDataState: State<DeckDetailsVisibleData>,
                 /** How the deck is practised; changes are saved as they are made. */
-                val settings: MutableState<VocabDeckSettings>
+                val settings: MutableState<VocabDeckSettings>,
+                /** New words held back until their kanji are known. */
+                val waitingWords: List<VocabWaitingWord>
             ) : Loaded
 
         }

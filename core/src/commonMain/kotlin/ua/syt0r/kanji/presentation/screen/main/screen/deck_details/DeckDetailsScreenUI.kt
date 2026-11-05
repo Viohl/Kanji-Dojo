@@ -25,6 +25,8 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
 import ua.syt0r.kanji.core.srs.VocabDeckSettings
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.VocabWaitingWord
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsWaitingWordsDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsVocabSettingsDialog
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.FilterAlt
@@ -539,8 +541,17 @@ fun DeckDetailsConfigurationRow(
     configuration: DeckDetailsConfiguration.VocabDeckConfiguration,
     settings: VocabDeckSettings,
     onSettingsChange: (VocabDeckSettings) -> Unit,
+    waitingWords: List<VocabWaitingWord>,
     onConfigurationUpdate: (DeckDetailsConfiguration.VocabDeckConfiguration) -> Unit,
 ) {
+
+    var showWaitingDialog by remember { mutableStateOf(false) }
+    if (showWaitingDialog) {
+        DeckDetailsWaitingWordsDialog(
+            words = waitingWords,
+            onDismissRequest = { showWaitingDialog = false }
+        )
+    }
 
     var showSettingsDialog by remember { mutableStateOf(false) }
     if (showSettingsDialog) {
@@ -591,6 +602,14 @@ fun DeckDetailsConfigurationRow(
             filterConfiguration = configuration.filterConfiguration,
             onClick = { showFilterOptionDialog = true }
         )
+
+        if (settings.unlockByKanji && waitingWords.isNotEmpty()) {
+            FilterChip(
+                selected = false,
+                onClick = { showWaitingDialog = true },
+                label = { Text(resolveString { vocabQuiz.waitingChip(waitingWords.size) }) }
+            )
+        }
 
         FilterChip(
             selected = false,

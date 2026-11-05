@@ -4,7 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.coroutines.flow.merge
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.LetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -38,6 +41,7 @@ class DefaultVocabSrsManager(
     private val appPreferences: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val deckSettingsManager: VocabDeckSettingsManager,
+    private val letterPracticeRepository: LetterPracticeRepository,
     coroutineScope: CoroutineScope
 ) : SrsManager<Long, VocabPracticeType, VocabSrsDeck>(
     deckChangesFlow = practiceRepository.changesFlow,
@@ -46,7 +50,7 @@ class DefaultVocabSrsManager(
     timeUtils = timeUtils,
     appPreferences = appPreferences,
     coroutineScope = coroutineScope,
-    extraChangesFlow = deckSettingsManager.changesFlow
+    extraChangesFlow = merge(deckSettingsManager.changesFlow, letterPracticeRepository.changesFlow)
 ), VocabSrsManager {
 
     override val practiceTypes: List<VocabPracticeType> = VocabPracticeType.entries
@@ -63,7 +67,9 @@ class DefaultVocabSrsManager(
 
     override suspend fun getDeckDescriptors(): List<VocabSrsDeckDescriptor> {
         val deckSettings = deckSettingsManager.getAll()
-        return practiceRepository.getDecks().map {
+        val decks = practiceRepository.getDecks()
+        val unlock = if (decks.any { deckSettings[it.id]?.unlockByKanji == true }) loadUnlockData() else null
+        return decks.map {
             val settings = deckSettings[it.id] ?: VocabDeckSettings()
             val items = practiceRepository.getCardIdList(it.id)
             val historyStats = reviewHistoryRepository
@@ -104,9 +110,47 @@ class DefaultVocabSrsManager(
                     .flatMap { it.value.practiceTypeToDataMap.values }
                     .maxOfOrNull { it.lastReview },
                 items = items,
-                itemsData = itemsDataMap
+                itemsData = itemsDataMap,
+                waitingOnKanji = if (settings.unlockByKanji && unlock != null) {
+                    findWordsWaitingOnKanji(
+                        words = items.associateWith { id -> unlock.writtenForms[id] },
+                        startedWords = unlock.startedWords,
+                        knownKanji = unlock.knownKanji,
+                        kanjiInLetterDecks = unlock.kanjiInLetterDecks,
+                        includeKanjiNotInDecks = settings.unlockIncludeUnlistedKanji
+                    )
+                } else emptyMap()
             )
         }
+    }
+
+    private class UnlockData(
+        val writtenForms: Map<Long, String?>,
+        val startedWords: Set<Long>,
+        val knownKanji: Set<String>,
+        val kanjiInLetterDecks: Set<String>
+    )
+
+    private suspend fun loadUnlockData(): UnlockData {
+        val cards = srsCardRepository.getAll()
+        val vocabTypes = VocabPracticeType.srsPracticeTypeValues.toSet()
+        return UnlockData(
+            writtenForms = practiceRepository.getAllCards().associate { it.cardId to it.data.kanjiReading },
+            startedWords = cards.keys
+                .filter { it.practiceType in vocabTypes }
+                .mapNotNull { it.itemKey.toLongOrNull() }
+                .toSet(),
+            // A kanji is known once its reading card has graduated from learning
+            knownKanji = cards
+                .filter { (key, card) ->
+                    key.practiceType == SrsPracticeType.LetterReading.value &&
+                            card.fsrsCard.status == FsrsCardStatus.Review
+                }
+                .keys.map { it.itemKey }.toSet(),
+            kanjiInLetterDecks = letterPracticeRepository.getDecks()
+                .flatMap { letterPracticeRepository.getDeckCharacters(it.id) }
+                .toSet()
+        )
     }
 
     override suspend fun getDeckSortConfiguration(): DeckSortConfiguration {
@@ -145,7 +189,7 @@ class DefaultVocabSrsManager(
             lastReview = deckDescriptor.lastReview,
             items = deckDescriptor.items,
             progressMap = deckDescriptor.itemsData.mapValues { (practiceType, deckData) ->
-                deckData.toProgress(deckLimit, practiceType, currentSrsDate)
+                deckData.toProgress(deckLimit, practiceType, currentSrsDate, deckDescriptor.waitingOnKanji)
             }
         )
     }
