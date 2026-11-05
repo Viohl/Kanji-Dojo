@@ -52,6 +52,16 @@ private val fakeData = StatsScreenContract.ScreenState.Loaded(
             timeSpent = 1.hours,
             uniqueLettersStudied = Random.nextInt(0, 200),
             uniqueWordsStudied = Random.nextInt(0, 200)
+        ),
+        report = ua.syt0r.kanji.core.stats.StatsReport(
+            today = kotlinx.datetime.LocalDate(2023, 1, 1),
+            dayStart = kotlinx.datetime.LocalTime(4, 0),
+            reviews = emptyList(),
+            passRates = emptyList(),
+            forecast = emptyList(),
+            answerTimes = emptyList(),
+            leechCount = 0,
+            letterCounts = ua.syt0r.kanji.core.stats.StatsCalculator.LetterCounts(0, 0)
         )
     )
 )
