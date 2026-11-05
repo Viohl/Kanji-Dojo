@@ -228,6 +228,22 @@ class AppPreferences(
         initialValue = { null }
     )
 
+    // Installed speech engines differ between phones, so these stay out of backups
+
+    override val speechEngine: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "speech_engine",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val speechVoice: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "speech_voice",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
     override val notesLastImportFingerprint: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "notes_last_import_fingerprint",

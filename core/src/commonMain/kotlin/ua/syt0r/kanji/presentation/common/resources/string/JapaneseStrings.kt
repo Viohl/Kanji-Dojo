@@ -795,6 +795,13 @@ object JapaneseSpeechStrings : SpeechStrings {
     override val noVoiceMessage: String =
         "日本語の音声が入っていません。Androidの設定の「テキスト読み上げ」で追加してから、" +
                 "もう一度お試しください"
+    override val engineTitle: String = "音声合成エンジン"
+    override val engineAutomatic: String = "自動"
+    override fun engineAutomaticUsing(engine: String): String = "自動（$engine）"
+    override val engineCannotSpeak: String =
+        "このエンジンは日本語を読み上げられません。日本語の音声を追加するか、別のエンジンを選んでください"
+    override val voiceTitle: String = "音声"
+    override val voiceDefault: String = "エンジンの既定"
 }
 
 object JapaneseWordReadingStrings : WordReadingStrings {

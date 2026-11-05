@@ -51,6 +51,9 @@ interface PreferencesContract {
         val notesLastImportFingerprint: SuspendedProperty<String?>
         val notesLastImportTime: SuspendedProperty<Instant?>
 
+        val speechEngine: SuspendedProperty<String?>
+        val speechVoice: SuspendedProperty<String?>
+
         val letterDashboardPracticeType: SuspendedProperty<PreferencesLetterPracticeType>
         val letterDashboardSortByTime: SuspendedProperty<Boolean>
 

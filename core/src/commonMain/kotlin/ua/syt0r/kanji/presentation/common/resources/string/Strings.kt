@@ -667,6 +667,12 @@ interface SpeechStrings {
     val autoPlayTitle: String
     val autoPlayMessage: String
     val noVoiceMessage: String
+    val engineTitle: String
+    val engineAutomatic: String
+    fun engineAutomaticUsing(engine: String): String
+    val engineCannotSpeak: String
+    val voiceTitle: String
+    val voiceDefault: String
 }
 
 interface WordReadingStrings {

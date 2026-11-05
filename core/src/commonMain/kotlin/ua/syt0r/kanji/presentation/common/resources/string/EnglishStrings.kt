@@ -849,6 +849,13 @@ object EnglishSpeechStrings : SpeechStrings {
     override val noVoiceMessage: String =
         "No Japanese voice is installed. Add one in Android settings under " +
                 "Text-to-speech output, then come back to play word audio"
+    override val engineTitle: String = "Speech engine"
+    override val engineAutomatic: String = "Automatic"
+    override fun engineAutomaticUsing(engine: String): String = "Automatic ($engine)"
+    override val engineCannotSpeak: String = "This engine can't speak Japanese. Install a " +
+            "Japanese voice for it, or choose another engine"
+    override val voiceTitle: String = "Voice"
+    override val voiceDefault: String = "Engine default"
 }
 
 object EnglishWordReadingStrings : WordReadingStrings {

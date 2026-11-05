@@ -31,6 +31,7 @@ import ua.syt0r.kanji.core.sync.AndroidSyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.core.tts.AndroidJapaneseSpeech
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidSpeechEngineSettingListItem
 import ua.syt0r.kanji.core.tts.AndroidKanaTtsManager
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.tts.KanaTtsManager
@@ -65,7 +66,8 @@ actual val platformComponentsModule: Module = module {
         )
     }
 
-    single<JapaneseSpeech> { AndroidJapaneseSpeech(androidContext()) }
+    single { AndroidJapaneseSpeech(androidContext(), appPreferences = get()) }
+    single<JapaneseSpeech> { get<AndroidJapaneseSpeech>() }
 
     single<AppDataDatabaseProvider> {
         AndroidAppDataDatabaseProvider(
@@ -153,6 +155,7 @@ actual val platformComponentsModule: Module = module {
         listOf(
             get<AndroidReminderSettingListItem>(),
             WordAudioSettingItem(practicePreferences = get(), speech = get()),
+            AndroidSpeechEngineSettingListItem(speech = get()),
             get<AndroidNotesFolderSettingListItem>()
         )
     }
