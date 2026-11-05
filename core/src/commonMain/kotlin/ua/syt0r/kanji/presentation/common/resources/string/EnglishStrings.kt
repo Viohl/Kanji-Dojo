@@ -69,6 +69,7 @@ object EnglishStrings : Strings {
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
+    override val wordReading: WordReadingStrings = EnglishWordReadingStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -843,4 +844,17 @@ object EnglishSpeechStrings : SpeechStrings {
     override val noVoiceMessage: String =
         "No Japanese voice is installed. Add one in Android settings under " +
                 "Text-to-speech output, then come back to play word audio"
+}
+
+object EnglishWordReadingStrings : WordReadingStrings {
+    override val chooserTitle: String = "Reading"
+    override val chooserMessage: String =
+        "This word has more than one reading. Choose the one the card tests"
+    override val changeConfirmTitle: String = "Change the reading?"
+    override val changeConfirmMessage: (String, String) -> String = { word, newReading ->
+        "You have already practised $word. Its review history and schedule stay as they are, " +
+                "but from now on the card tests $newReading"
+    }
+    override val changeConfirmAccept: String = "Change reading"
+    override val changeConfirmCancel: String = "Keep the current reading"
 }

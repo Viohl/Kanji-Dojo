@@ -66,6 +66,7 @@ object JapaneseStrings : Strings {
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
+    override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -789,4 +790,16 @@ object JapaneseSpeechStrings : SpeechStrings {
     override val noVoiceMessage: String =
         "日本語の音声が入っていません。Androidの設定の「テキスト読み上げ」で追加してから、" +
                 "もう一度お試しください"
+}
+
+object JapaneseWordReadingStrings : WordReadingStrings {
+    override val chooserTitle: String = "読み"
+    override val chooserMessage: String = "この単語には複数の読みがあります。カードで確認する読みを選んでください"
+    override val changeConfirmTitle: String = "読みを変更しますか？"
+    override val changeConfirmMessage: (String, String) -> String = { word, newReading ->
+        "$word はすでに学習済みです。復習履歴とスケジュールはそのままで、" +
+                "今後は $newReading を確認するカードになります"
+    }
+    override val changeConfirmAccept: String = "変更する"
+    override val changeConfirmCancel: String = "今の読みのままにする"
 }

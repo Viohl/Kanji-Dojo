@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.Res
+import ua.syt0r.kanji.core.WordReadingOption
+import ua.syt0r.kanji.core.WordReadingOptionsLoader
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardScreenContract.ScreenState
@@ -141,6 +143,12 @@ class VocabCardViewModel(
                 kanaOptions = kanaOptions,
                 meaningData = meaningData,
                 jmDictId = suggestedVocabCardData.jmDictId,
+                readingOptions = WordReadingOptionsLoader(appDataRepository).load(
+                    wordId = suggestedVocabCardData.jmDictId,
+                    current = suggestedVocabCardData.kanaReading?.let {
+                        WordReadingOption(suggestedVocabCardData.kanjiReading, it)
+                    }
+                ),
                 cardState = cardState,
             )
         }

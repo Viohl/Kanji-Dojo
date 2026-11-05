@@ -40,8 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
+import ua.syt0r.kanji.core.WordReadingOption
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.presentation.common.AppCheckBox
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
@@ -51,6 +53,7 @@ import ua.syt0r.kanji.presentation.common.AppTextField
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.WordReadingChooser
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -124,6 +127,20 @@ private fun ScreenUI(
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
+
+            WordReadingChooser(
+                options = screenState.readingOptions,
+                selected = WordReadingOption(
+                    kanjiReading = screenState.kanji.value.takeIf { screenState.kanjiEnabled.value },
+                    kanaReading = screenState.kana.value
+                ),
+                onSelected = {
+                    screenState.kanjiEnabled.value = it.kanjiReading != null
+                    if (it.kanjiReading != null) screenState.kanji.value = it.kanjiReading
+                    screenState.kana.value = it.kanaReading
+                },
+                modifier = Modifier.padding(horizontal = Dimens.ContentPadding, vertical = 8.dp)
+            )
 
             CompactCheckBoxRow(
                 text = stringResource(Res.string.vocab_card_kanji),

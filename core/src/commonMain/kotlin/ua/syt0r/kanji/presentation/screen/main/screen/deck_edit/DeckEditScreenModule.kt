@@ -58,7 +58,8 @@ val deckEditScreenModule = module {
             searchValidCharactersUseCase = get(),
             saveDeckUseCase = get(),
             deleteDeckUseCase = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            reviewHistoryRepository = get()
         )
     }
 

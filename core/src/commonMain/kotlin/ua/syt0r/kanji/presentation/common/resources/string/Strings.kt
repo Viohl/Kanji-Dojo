@@ -83,6 +83,7 @@ interface Strings {
     val info: InfoScreenStrings
     val notes: NotesStrings
     val speech: SpeechStrings
+    val wordReading: WordReadingStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -663,4 +664,13 @@ interface SpeechStrings {
     val autoPlayTitle: String
     val autoPlayMessage: String
     val noVoiceMessage: String
+}
+
+interface WordReadingStrings {
+    val chooserTitle: String
+    val chooserMessage: String
+    val changeConfirmTitle: String
+    val changeConfirmMessage: (word: String, newReading: String) -> String
+    val changeConfirmAccept: String
+    val changeConfirmCancel: String
 }

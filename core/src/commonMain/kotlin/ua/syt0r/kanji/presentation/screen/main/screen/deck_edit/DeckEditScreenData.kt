@@ -106,5 +106,13 @@ data class MutableLetterDeckEditingState(
 data class MutableVocabDeckEditingState(
     override val title: MutableState<String>,
     override val confirmExit: MutableState<Boolean>,
-    override val list: MutableState<List<VocabDeckEditListItem>>
+    override val list: MutableState<List<VocabDeckEditListItem>>,
+    override val pendingReadingChange: MutableState<PendingReadingChange?> = mutableStateOf(null)
 ) : ScreenState.VocabDeckEditing
+
+data class PendingReadingChange(
+    val item: VocabDeckEditListItem,
+    val result: VocabCardEditResult.Existing,
+    val word: String,
+    val newReading: String
+)

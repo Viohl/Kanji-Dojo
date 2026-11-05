@@ -12,6 +12,8 @@ interface DeckEditScreenContract {
         val state: StateFlow<ScreenState>
         fun initialize(configuration: DeckEditScreenConfiguration)
         fun notifyVocabCardResult(editResult: VocabCardEditResult)
+        fun confirmReadingChange()
+        fun cancelReadingChange()
         fun searchCharacters(input: String)
         fun dismissSearchResult()
         fun toggleRemoval(item: DeckEditListItem)
@@ -40,6 +42,9 @@ interface DeckEditScreenContract {
 
         interface VocabDeckEditing : Loaded {
             val list: State<List<VocabDeckEditListItem>>
+
+            /** A reading change of a word with review history, waiting to be confirmed. */
+            val pendingReadingChange: State<PendingReadingChange?>
             override fun getCurrentList(): List<VocabDeckEditListItem> = list.value
         }
 

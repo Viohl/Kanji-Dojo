@@ -58,6 +58,8 @@ fun DeckEditScreen(
             )
             mainNavigationState.navigate(destination)
         },
+        confirmReadingChange = { viewModel.confirmReadingChange() },
+        cancelReadingChange = { viewModel.cancelReadingChange() },
         saveChanges = { viewModel.saveDeck() },
         deleteDeck = { viewModel.deleteDeck() },
         addNewVocabCardClick = {

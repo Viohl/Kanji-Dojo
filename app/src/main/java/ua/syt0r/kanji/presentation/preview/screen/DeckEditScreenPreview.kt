@@ -33,7 +33,9 @@ private fun BasePreview(
             saveChanges = {},
             deleteDeck = {},
             onCompleted = {},
-            addNewVocabCardClick = {}
+            addNewVocabCardClick = {},
+            confirmReadingChange = {},
+            cancelReadingChange = {}
         )
     }
 }

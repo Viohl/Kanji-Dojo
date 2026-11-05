@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.core.runUnit
+import ua.syt0r.kanji.core.srs.VocabPracticeType
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.use_case.DeleteDeckUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.use_case.LoadDeckEditLetterDataUseCase
@@ -23,7 +26,8 @@ class DeckEditViewModel(
     private val searchValidCharactersUseCase: SearchValidCharactersUseCase,
     private val saveDeckUseCase: SaveDeckUseCase,
     private val deleteDeckUseCase: DeleteDeckUseCase,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    private val reviewHistoryRepository: ReviewHistoryRepository
 ) : DeckEditScreenContract.ViewModel {
 
     private lateinit var configuration: DeckEditScreenConfiguration
@@ -98,8 +102,26 @@ class DeckEditViewModel(
     ) {
         wasDeckEdited.value = true
         when (editResult) {
-            is VocabCardEditResult.Existing -> {
-                vocabDeckEditingState.list.value[editResult.index].editResult.value = editResult
+            is VocabCardEditResult.Existing -> viewModelScope.launch {
+                val item = vocabDeckEditingState.list.value[editResult.index]
+                val current = item.resultCardData.value
+                val new = editResult.cardData
+                val savedCard = item.savedVocabCard
+                val readingChanged = new.kanjiReading != current.kanjiReading ||
+                        new.kanaReading != current.kanaReading
+
+                // The history and schedule belong to the card, so they stay when its reading
+                // changes. Still worth a word first, as the earlier reviews were of the old one.
+                if (savedCard != null && readingChanged && hasReviewHistory(savedCard.cardId)) {
+                    vocabDeckEditingState.pendingReadingChange.value = PendingReadingChange(
+                        item = item,
+                        result = editResult,
+                        word = formattedVocabStringReading(current.kanaReading, current.kanjiReading),
+                        newReading = formattedVocabStringReading(new.kanaReading, new.kanjiReading)
+                    )
+                } else {
+                    item.editResult.value = editResult
+                }
             }
 
             is VocabCardEditResult.New -> viewModelScope.launch {
@@ -114,6 +136,32 @@ class DeckEditViewModel(
             }
         }
 
+    }
+
+    override fun confirmReadingChange() {
+        val pending = vocabDeckEditingState.pendingReadingChange.value ?: return
+        pending.item.editResult.value = pending.result
+        vocabDeckEditingState.pendingReadingChange.value = null
+    }
+
+    /** The rest of the edit, such as a new meaning, is kept; only the reading stays as it was. */
+    override fun cancelReadingChange() {
+        val pending = vocabDeckEditingState.pendingReadingChange.value ?: return
+        val current = pending.item.resultCardData.value
+        pending.item.editResult.value = pending.result.copy(
+            cardData = pending.result.cardData.copy(
+                kanjiReading = current.kanjiReading,
+                kanaReading = current.kanaReading
+            )
+        )
+        vocabDeckEditingState.pendingReadingChange.value = null
+    }
+
+    private suspend fun hasReviewHistory(cardId: Long): Boolean {
+        return VocabPracticeType.entries.any {
+            val key = it.toSrsKey(cardId)
+            reviewHistoryRepository.getTotalReviewCount(key.itemKey, key.practiceType) > 0
+        }
     }
 
     override fun searchCharacters(input: String) = letterEditingState.runUnit {

@@ -35,14 +35,19 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.Res
+import ua.syt0r.kanji.core.WordReadingOption
+import ua.syt0r.kanji.core.WordReadingOptionsLoader
+import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
+import ua.syt0r.kanji.core.user_data.database.VocabDeck
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.FilledTextField
+import ua.syt0r.kanji.presentation.common.ui.WordReadingChooser
 import ua.syt0r.kanji.save_word_dialog_button_add
 import ua.syt0r.kanji.save_word_dialog_button_cancel
 import ua.syt0r.kanji.save_word_dialog_completed_state_message
@@ -67,7 +72,9 @@ fun SaveWordDialog(
 ) {
     SaveWordDialog(
         cardData = word.toCardData(),
-        onDismissRequest = onDismissRequest
+        onDismissRequest = onDismissRequest,
+        // The meaning is the dictionary's, so another reading takes the dictionary's for it
+        meaningFollowsReading = true
     )
 }
 
@@ -75,33 +82,47 @@ fun SaveWordDialog(
 fun SaveWordDialog(
     cardData: VocabCardData,
     onDismissRequest: () -> Unit,
-    onSaved: () -> Unit = {}
+    onSaved: () -> Unit = {},
+    meaningFollowsReading: Boolean = false
 ) {
 
-    val dialogState = rememberDialogState(cardData)
+    val dialogState = rememberDialogState(cardData, meaningFollowsReading)
 
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,
         title = {
-            val label = cardData.run { formattedVocabStringReading(kanaReading, kanjiReading) }
+            val label = dialogState.selectedReading.value.run {
+                formattedVocabStringReading(kanaReading, kanjiReading)
+            }
             Text(
                 text = stringResource(Res.string.save_word_dialog_title, label)
             )
         },
         paddedContent = false,
         content = {
-            AnimatedContent(
-                targetState = dialogState.state.value,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                DialogContent(
-                    state = it,
-                    onSaved = {
-                        onDismissRequest()
-                        onSaved()
-                    },
-                    createNewDeck = { dialogState.createNewDeck() }
-                )
+            Column {
+                // Not while saving, when it would only look like it could still change
+                if (dialogState.state.value.let { it is AddingState.SelectingDeck || it is AddingState.CreateNewDeck }) {
+                    WordReadingChooser(
+                        options = dialogState.readings.value,
+                        selected = dialogState.selectedReading.value,
+                        onSelected = { dialogState.selectReading(it) },
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                    )
+                }
+                AnimatedContent(
+                    targetState = dialogState.state.value,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    DialogContent(
+                        state = it,
+                        onSaved = {
+                            onDismissRequest()
+                            onSaved()
+                        },
+                        createNewDeck = { dialogState.createNewDeck() }
+                    )
+                }
             }
         },
         buttons = {
@@ -246,13 +267,19 @@ private data class AddingDeckInfo(
 )
 
 @Composable
-private fun rememberDialogState(vocabCardData: VocabCardData): SaveWordDialogState {
+private fun rememberDialogState(
+    vocabCardData: VocabCardData,
+    meaningFollowsReading: Boolean
+): SaveWordDialogState {
     val repository = koinInject<VocabPracticeRepository>()
+    val appDataRepository = koinInject<AppDataRepository>()
     val coroutineScope = rememberCoroutineScope()
     return remember {
         SaveWordDialogState(
             vocabCardData = vocabCardData,
+            meaningFollowsReading = meaningFollowsReading,
             repository = repository,
+            appDataRepository = appDataRepository,
             coroutineScope = coroutineScope
         )
     }
@@ -260,29 +287,78 @@ private fun rememberDialogState(vocabCardData: VocabCardData): SaveWordDialogSta
 
 private class SaveWordDialogState(
     private val vocabCardData: VocabCardData,
+    private val meaningFollowsReading: Boolean,
     private val repository: VocabPracticeRepository,
+    private val appDataRepository: AppDataRepository,
     private val coroutineScope: CoroutineScope,
 ) {
 
     private val _state = mutableStateOf<AddingState>(AddingState.Loading)
     val state: State<AddingState> = _state
 
+    private val initialReading = WordReadingOption(
+        kanjiReading = vocabCardData.kanjiReading,
+        kanaReading = vocabCardData.kanaReading
+    )
+
+    /** The readings the dictionary has for the word; none to choose from if it has one. */
+    val readings = mutableStateOf<List<WordReadingOption>>(emptyList())
+    val selectedReading = mutableStateOf(initialReading)
+
+    private var allDecks: List<VocabDeck> = emptyList()
+
     init {
         coroutineScope.launch {
-            val decksWithWord = repository
-                .getDecksContainingWord(vocabCardData.kanjiReading, vocabCardData.kanaReading)
-                .toSet()
+            readings.value = WordReadingOptionsLoader(appDataRepository)
+                .load(vocabCardData.dictionaryId, initialReading)
+            allDecks = repository.getDecks()
             _state.value = AddingState.SelectingDeck(
-                decks = repository.getDecks().map {
-                    AddingDeckInfo(
-                        id = it.id,
-                        title = it.title,
-                        alreadyContains = decksWithWord.contains(it.id)
-                    )
-                },
+                decks = decksFor(initialReading),
                 selectedDeck = mutableStateOf(null)
             )
         }
+    }
+
+    private suspend fun decksFor(reading: WordReadingOption): List<AddingDeckInfo> {
+        val decksWithWord = repository
+            .getDecksContainingWord(reading.kanjiReading, reading.kanaReading)
+            .toSet()
+        return allDecks.map {
+            AddingDeckInfo(
+                id = it.id,
+                title = it.title,
+                alreadyContains = decksWithWord.contains(it.id)
+            )
+        }
+    }
+
+    fun selectReading(reading: WordReadingOption) {
+        selectedReading.value = reading
+        coroutineScope.launch {
+            val current = _state.value as? AddingState.SelectingDeck ?: return@launch
+            val decks = decksFor(reading)
+            // Another choice may have been made while this was loading
+            if (selectedReading.value == reading && _state.value === current) {
+                _state.value = current.copy(decks = decks)
+            }
+        }
+    }
+
+    private suspend fun cardDataForSelectedReading(): VocabCardData {
+        val reading = selectedReading.value
+        if (reading == initialReading) return vocabCardData
+
+        val meaning = if (meaningFollowsReading && vocabCardData.dictionaryId != null) {
+            appDataRepository
+                .getWord(vocabCardData.dictionaryId, reading.kanjiReading, reading.kanaReading)
+                ?.combinedGlossary()
+        } else null
+
+        return vocabCardData.copy(
+            kanjiReading = reading.kanjiReading,
+            kanaReading = reading.kanaReading,
+            meaning = meaning ?: vocabCardData.meaning
+        )
     }
 
     fun createNewDeck() {
@@ -299,14 +375,14 @@ private class SaveWordDialogState(
                     _state.value = AddingState.Saving
                     repository.createDeck(
                         title = currentState.title.value,
-                        words = listOf(vocabCardData)
+                        words = listOf(cardDataForSelectedReading())
                     )
                 }
 
                 is AddingState.SelectingDeck -> {
                     val deckId = currentState.selectedDeck.value ?: return@launch
                     _state.value = AddingState.Saving
-                    repository.addCard(deckId, vocabCardData)
+                    repository.addCard(deckId, cardDataForSelectedReading())
                 }
 
                 else -> return@launch

@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.PendingReadingChange
 
 
 @Composable
@@ -122,6 +123,25 @@ fun DeckEditLeaveConfirmationDialog(
         }
     )
 
+}
+
+@Composable
+fun DeckEditReadingChangeDialog(
+    change: PendingReadingChange,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val strings = resolveString { wordReading }
+
+    MultiplatformDialog(
+        onDismissRequest = onCancel,
+        title = { Text(strings.changeConfirmTitle) },
+        content = { Text(strings.changeConfirmMessage(change.word, change.newReading)) },
+        buttons = {
+            TextButton(onCancel) { Text(strings.changeConfirmCancel) }
+            TextButton(onConfirm) { Text(strings.changeConfirmAccept) }
+        }
+    )
 }
 
 // Test with 丌

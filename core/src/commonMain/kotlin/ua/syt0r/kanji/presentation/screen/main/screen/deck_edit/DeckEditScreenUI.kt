@@ -71,6 +71,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.DeckEditLeave
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.DeckEditUnknownCharactersDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.DeleteDeckDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.LetterDeckEditingUI
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.DeckEditReadingChangeDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.SaveDeckDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.VocabDeckEditingUI
 
@@ -87,8 +88,18 @@ fun DeckEditScreenUI(
     saveChanges: () -> Unit,
     deleteDeck: () -> Unit,
     addNewVocabCardClick: () -> Unit,
-    onCompleted: (ScreenState.Completed) -> Unit
+    onCompleted: (ScreenState.Completed) -> Unit,
+    confirmReadingChange: () -> Unit,
+    cancelReadingChange: () -> Unit
 ) {
+
+    (state.value as? ScreenState.VocabDeckEditing)?.pendingReadingChange?.value?.let {
+        DeckEditReadingChangeDialog(
+            change = it,
+            onConfirm = confirmReadingChange,
+            onCancel = cancelReadingChange
+        )
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val extraListSpacerState = rememberExtraListSpacerState()
