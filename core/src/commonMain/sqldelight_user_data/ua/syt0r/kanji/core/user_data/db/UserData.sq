@@ -1,4 +1,4 @@
-PRAGMA user_version = 14;
+PRAGMA user_version = 15;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -272,15 +272,17 @@ CREATE TABLE IF NOT EXISTS review_answer (
     key TEXT NOT NULL,
     practice_type INTEGER NOT NULL,
     tested_part TEXT,               -- the kanji or kanji group asked about, if any
-    chosen_answer TEXT,             -- what was picked (or later, typed)
+    chosen_answer TEXT,             -- what was picked or typed
     correct_answer TEXT,
-    answer_ms INTEGER,              -- from the card appearing to the first answer, before grading
-    PRIMARY KEY (timestamp, key, practice_type)
+    answer_ms INTEGER,              -- part 0: from the card appearing; later: from the previous part's answer
+    part_index INTEGER NOT NULL DEFAULT 0,
+    answer_mode TEXT NOT NULL DEFAULT 'pick',   -- 'pick' or 'typed'
+    PRIMARY KEY (timestamp, key, practice_type, part_index)
 );
 
 upsertReviewAnswer:
-INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteReviewAnswer:
 DELETE FROM review_answer

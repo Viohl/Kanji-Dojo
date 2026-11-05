@@ -13,6 +13,7 @@ import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -180,10 +181,25 @@ class UserDataMigrationTest {
 
                 val before = RealDataSnapshot.takeFrom(driver)
 
+                // A database older than v14 has no answer log yet, so give the rebuild some rows,
+                // from its own reviews, on the copy
+                var seededAnswers = emptyList<String>()
+                val seedAnswers = AfterVersion(13) {
+                    it.execAll(
+                        """
+                        INSERT INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms)
+                        SELECT timestamp, key, practice_type, 'part', 'chosen', 'correct', duration
+                        FROM review_history ORDER BY timestamp DESC LIMIT 200;
+                        """
+                    )
+                    seededAnswers = RealDataSnapshot.takeFrom(it).reviewAnswers
+                }
+
                 UserDataDatabase.Schema.migrate(
                     driver,
                     startVersion,
                     currentVersion,
+                    seedAnswers,
                     *realMigrationHooks()
                 )
 
@@ -193,7 +209,8 @@ class UserDataMigrationTest {
                 val after = RealDataSnapshot.takeFrom(driver)
                 assertEquals(before.reviewHistory, after.reviewHistory)
                 assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
-                assertEquals(before.reviewAnswers, after.reviewAnswers)
+                assertEquals(before.reviewAnswers + seededAnswers, after.reviewAnswers)
+                driver.assertAnswersArePickedFirstParts()
                 driver.assertNoMoreLapsesThanAgains()
                 // Only straight after the recount: later lapses come from the card's stored status,
                 // which a replay can't always reproduce for cards with incomplete early history
@@ -201,6 +218,7 @@ class UserDataMigrationTest {
                 println(
                     "[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: " +
                             "${after.reviewHistory.size} reviews, ${after.cardsWithoutLapses.size} cards, " +
+                            "${after.reviewAnswers.size} logged answers (${seededAnswers.size} seeded), " +
                             "lapses ${before.totalLapses} -> ${after.totalLapses}"
                 )
             }
@@ -257,6 +275,49 @@ class UserDataMigrationTest {
         assertEquals(before.reviewHistory, after.reviewHistory)
         driver.assertNoMoreLapsesThanAgains()
         driver.assertLapsesMatchReplay()
+    }
+
+    @Test
+    fun answerLogRebuildKeepsRowsAndAllowsSeveralParts() {
+        val driver = createV1Database()
+        UserDataDatabase.Schema.migrate(driver, 1, 14, *seedCallbacks, *realMigrationHooks(detailedWords))
+        assertEquals(14, driver.userVersion())
+        driver.execAll(
+            """
+            INSERT INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms)
+            VALUES (1000, '12', 11, '問', 'もう', 'もん', 1500), (2000, '12', 11, NULL, NULL, NULL, NULL);
+            """
+        )
+
+        UserDataDatabase.Schema.migrate(driver, 14, currentVersion)
+
+        assertEquals(
+            listOf("1000|12|11|問|もう|もん|1500|0|pick", "2000|12|11|||||0|pick"),
+            driver.queryList("SELECT * FROM review_answer ORDER BY timestamp;") { cursor ->
+                (0..8).joinToString("|") { cursor.getString(it).orEmpty() }
+            }
+        )
+
+        // Several parts of one review now fit, and the primary key still catches a repeat
+        driver.execAll(
+            """
+            INSERT INTO review_answer(timestamp, key, practice_type, part_index, answer_mode)
+            VALUES (1000, '12', 11, 1, 'typed');
+            """
+        )
+        assertEquals(3, driver.queryLong("SELECT COUNT(*) FROM review_answer;"))
+        assertFailsWith<Exception> {
+            driver.execAll(
+                "INSERT INTO review_answer(timestamp, key, practice_type, part_index) VALUES (1000, '12', 11, 1);"
+            )
+        }
+    }
+
+    private fun SqlDriver.assertAnswersArePickedFirstParts() {
+        assertEquals(
+            0,
+            queryLong("SELECT COUNT(*) FROM review_answer WHERE part_index != 0 OR answer_mode != 'pick';")
+        )
     }
 
     private fun SqlDriver.insertCard(key: String, practiceType: Long, lapses: Long) = execAll(

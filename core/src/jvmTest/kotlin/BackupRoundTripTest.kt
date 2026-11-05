@@ -104,14 +104,14 @@ class BackupRoundTripTest {
     @Test
     fun reviewAnswerSurvivesBackupAndRestore(): Unit = runBlocking {
         val zip = PlatformFile(File(directory, "backup.zip"))
-        manager.writeTransaction { upsertReviewAnswer(1000, "12", 11, "食", "た", "しょく", 1500) }
+        manager.writeTransaction { upsertReviewAnswer(1000, "12", 11, "食", "た", "しょく", 1500, 0, "pick") }
 
         backupManager.backupTo(zip)
         assertEquals(UserDataDatabase.Schema.version, backupManager.readInfoFrom(zip).databaseVersion)
 
         // Changes after the backup must be gone once it's restored
         manager.writeTransaction {
-            upsertReviewAnswer(2000, "13", 11, "飯", "めし", "はん", 900)
+            upsertReviewAnswer(2000, "13", 11, "飯", "めし", "はん", 900, 0, "pick")
         }
 
         backupManager.restoreFrom(zip)
@@ -149,7 +149,7 @@ class BackupRoundTripTest {
 
         assertEquals(0, manager.readTransaction { getFsrsCards().executeAsOne().lapses })
         assertEquals(emptyList(), answerRows())
-        manager.writeTransaction { upsertReviewAnswer(1000, "日", 0, "日", "ひ", "にち", 700) }
+        manager.writeTransaction { upsertReviewAnswer(1000, "日", 0, "日", "ひ", "にち", 700, 0, "pick") }
         assertEquals(1, answerRows().size)
         assertEquals(UserDataDatabase.Schema.version, openDriver(databaseFile).use { it.userVersion() })
     }

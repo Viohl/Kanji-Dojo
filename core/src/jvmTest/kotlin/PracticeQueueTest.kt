@@ -2,7 +2,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.SrsCardKey
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeFirstAnswer
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,9 +44,9 @@ class PracticeQueueTest {
             currentReview()
 
             timeUtils.instant += 1_500.milliseconds
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "た", "しょく"))
+            queue.recordPartAnswer(PracticePartAnswer("食", "た", "しょく"))
             timeUtils.instant += 4_000.milliseconds
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "しょく", "しょく")) // A re-pick
+            queue.recordPartAnswer(PracticePartAnswer("食", "しょく", "しょく")) // A re-pick
             grade { good }
 
             assertEquals(listOf("a|食|た|しょく|1500|1"), answerRows())
@@ -57,12 +58,104 @@ class PracticeQueueTest {
         }
     }
 
+    private fun partRows(): List<String> = fixture.driver.queryList(
+        """
+        SELECT part_index, tested_part, chosen_answer, correct_answer, answer_ms, answer_mode
+        FROM review_answer ORDER BY timestamp, part_index;
+        """.trimIndent()
+    ) { cursor -> (0..5).joinToString("|") { cursor.getString(it).orEmpty() } }
+
+    @Test
+    fun everyPartGetsARowTimedFromThePreviousAnswer(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a"))
+            currentReview()
+
+            timeUtils.instant += 1_500.milliseconds
+            queue.recordPartAnswer(PracticePartAnswer("質", "しち", "しつ", partIndex = 0))
+            timeUtils.instant += 700.milliseconds
+            queue.recordPartAnswer(PracticePartAnswer("問", "もん", "もん", partIndex = 1))
+            timeUtils.instant += 300.milliseconds
+            queue.recordPartAnswer(PracticePartAnswer("問", "もう", "もん", partIndex = 1)) // A re-pick
+            grade { good }
+
+            assertEquals(
+                listOf("0|質|しち|しつ|1500|pick", "1|問|もん|もん|700|pick"),
+                partRows()
+            )
+            assertEquals(1, historyCount())
+            assertEquals(
+                1,
+                driver.queryLong(
+                    """
+                    SELECT COUNT(*) FROM review_answer a JOIN review_history h
+                    ON h.key = a.key AND h.practice_type = a.practice_type AND h.timestamp = a.timestamp
+                    WHERE a.part_index = 1;
+                    """.trimIndent()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun typedAnswersAreLoggedAsTyped(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a"))
+            currentReview()
+            queue.recordPartAnswer(
+                PracticePartAnswer("質", " シツ", "しつ", mode = ReviewAnswerMode.Typed)
+            )
+            grade { good }
+            assertEquals(listOf("0|質| シツ|しつ|0|typed"), partRows())
+        }
+    }
+
+    @Test
+    fun undoRemovesEveryPartOfTheReview(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            currentReview()
+            queue.recordPartAnswer(PracticePartAnswer("質", "しつ", "しつ", partIndex = 0))
+            queue.recordPartAnswer(PracticePartAnswer("問", "もん", "もん", partIndex = 1))
+            grade { easy }
+
+            queue.recordPartAnswer(PracticePartAnswer("学", "がっ", "がっ", partIndex = 0))
+            grade { easy }
+            assertEquals(3, driver.queryLong("SELECT COUNT(*) FROM review_answer;"))
+
+            queue.undo()
+            waitUntil { historyCount() == 1L }
+            assertEquals(listOf("0|質|しつ|しつ|0|pick", "1|問|もん|もん|0|pick"), partRows())
+
+            queue.undo()
+            waitUntil { historyCount() == 0L }
+            assertEquals(emptyList(), partRows())
+        }
+    }
+
+    @Test
+    fun partsAnsweredBeforeAnUndoAreForgotten(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            currentReview()
+            grade { easy }
+
+            // Halfway through the next card, undo goes back to the first one
+            queue.recordPartAnswer(PracticePartAnswer("質", "しち", "しつ", partIndex = 0))
+            queue.undo()
+            waitUntil { historyCount() == 0L }
+
+            grade { easy }
+            assertEquals(emptyList(), partRows())
+        }
+    }
+
     @Test
     fun cardsWithoutAnAnswerAddNoRow(): Unit = runBlocking {
         fixture.apply {
             queue.initialize(listOf("a", "b"))
             currentReview()
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "た", "しょく"))
+            queue.recordPartAnswer(PracticePartAnswer("食", "た", "しょく"))
             grade { easy }
 
             // "b" is graded without picking anything, as on other practice types
@@ -78,12 +171,12 @@ class PracticeQueueTest {
         fixture.apply {
             queue.initialize(listOf("a"))
             currentReview()
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "た", "しょく"))
+            queue.recordPartAnswer(PracticePartAnswer("食", "た", "しょく"))
             grade { again }
 
             timeUtils.instant += 1.days
             currentReview()
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "しょく", "しょく"))
+            queue.recordPartAnswer(PracticePartAnswer("食", "しょく", "しょく"))
             grade { easy }
 
             assertEquals(2, answerRows().size)
@@ -150,7 +243,7 @@ class PracticeQueueTest {
         fixture.apply {
             queue.initialize(listOf("a", "b"))
             val before = currentReview()
-            queue.recordFirstAnswer(PracticeFirstAnswer("食", "た", "しょく"))
+            queue.recordPartAnswer(PracticePartAnswer("食", "た", "しょく"))
             grade { easy }
             assertEquals(1, answerRows().size)
             assertNotNull(cardRow("a"))

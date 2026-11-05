@@ -79,11 +79,18 @@ data class ReviewHistoryItem(
 )
 
 /** What happened before grading; saved together with the [ReviewHistoryItem] it belongs to. */
+enum class ReviewAnswerMode(val dbValue: String) {
+    Pick("pick"),
+    Typed("typed")
+}
+
 data class ReviewAnswerItem(
+    val partIndex: Int,
     val testedPart: String?,
     val chosenAnswer: String,
     val correctAnswer: String,
     val answerDuration: Duration,
+    val mode: ReviewAnswerMode,
 )
 
 data class ReviewHistoryStatItem(

@@ -20,6 +20,7 @@ import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import kotlin.time.Duration
@@ -42,10 +43,10 @@ interface PracticeQueue<State, Descriptor> {
     fun immediateFinish()
 
     /**
-     * Notes the answer given before grading the current card, for the answer log. Only the first
-     * call for each showing of a card counts; a re-pick after seeing the result is ignored.
+     * Notes an answer given before grading the current card, for the answer log. Only the first
+     * call for each part of each showing of a card counts; a re-pick is ignored.
      */
-    fun recordFirstAnswer(answer: PracticeFirstAnswer)
+    fun recordPartAnswer(answer: PracticePartAnswer)
 
 }
 
@@ -62,10 +63,12 @@ interface PracticeQueueItem<T : PracticeQueueItem<T>> {
 
 }
 
-data class PracticeFirstAnswer(
+data class PracticePartAnswer(
     val testedPart: String?,
     val chosenAnswer: String,
-    val correctAnswer: String
+    val correctAnswer: String,
+    val partIndex: Int = 0,
+    val mode: ReviewAnswerMode = ReviewAnswerMode.Pick
 )
 
 data class PracticeQueueProgress(
@@ -95,7 +98,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
     protected lateinit var practiceStartInstant: Instant
     private lateinit var currentReviewStartInstant: Instant
-    private var currentFirstAnswer: ReviewAnswerItem? = null
+    private lateinit var answerTimerStartInstant: Instant
+    private val currentPartAnswers = mutableListOf<ReviewAnswerItem>()
 
     private sealed interface QueueAction {
         data class Answer(val answer: PracticeAnswer) : QueueAction
@@ -158,14 +162,18 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         actionsChannel.send(QueueAction.Undo)
     }
 
-    override fun recordFirstAnswer(answer: PracticeFirstAnswer) {
-        if (currentFirstAnswer != null) return
-        currentFirstAnswer = ReviewAnswerItem(
+    override fun recordPartAnswer(answer: PracticePartAnswer) {
+        if (currentPartAnswers.any { it.partIndex == answer.partIndex }) return
+        val now = timeUtils.now()
+        currentPartAnswers += ReviewAnswerItem(
+            partIndex = answer.partIndex,
             testedPart = answer.testedPart,
             chosenAnswer = answer.chosenAnswer,
             correctAnswer = answer.correctAnswer,
-            answerDuration = timeUtils.now() - currentReviewStartInstant
+            answerDuration = now - answerTimerStartInstant,
+            mode = answer.mode
         )
+        answerTimerStartInstant = now
     }
 
     override fun immediateFinish() {
@@ -203,8 +211,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val item = queue.removeFirstOrNull() ?: return
         val updatedItem = item.copyForRepeat(answer)
 
-        val firstAnswer = currentFirstAnswer
-        currentFirstAnswer = null
+        val partAnswers = currentPartAnswers.toList()
+        currentPartAnswers.clear()
 
         saveSummaryData(updatedItem)
 
@@ -218,7 +226,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         updateState()
 
         srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
-        saveReviewHistory(item, answer, firstAnswer, instant, reviewDuration)
+        saveReviewHistory(item, answer, partAnswers, instant, reviewDuration)
         reviewReporter.reportReview(updatedItem, answer, reviewDuration)
 
         gradedReviews.add(GradedReview(queueBeforeGrade, summaryBeforeGrade, item, instant))
@@ -239,7 +247,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         queue.addAll(review.queueBeforeGrade)
         summaryItems.clear()
         summaryItems.putAll(review.summaryBeforeGrade)
-        currentFirstAnswer = null
+        currentPartAnswers.clear()
 
         // Not updateState(): the undone item must come back even if another one is now due
         showFirstItem()
@@ -263,6 +271,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
             item.data.await()
             currentReviewStartInstant = timeUtils.now()
+            answerTimerStartInstant = currentReviewStartInstant
 
             _state.value = getReviewState(item, getAnswers(srsAnswers))
 
@@ -317,7 +326,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private suspend fun saveReviewHistory(
         queueItem: QueueItem,
         answer: PracticeAnswer,
-        firstAnswer: ReviewAnswerItem?,
+        partAnswers: List<ReviewAnswerItem>,
         reviewStart: Instant,
         reviewDuration: Duration
     ) {
@@ -330,7 +339,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             mistakes = answer.mistakes,
             deckId = queueItem.deckId
         )
-        reviewHistoryRepository.addReview(item, firstAnswer)
+        reviewHistoryRepository.addReview(item, partAnswers)
     }
 
 

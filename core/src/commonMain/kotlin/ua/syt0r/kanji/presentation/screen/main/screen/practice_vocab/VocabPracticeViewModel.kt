@@ -13,7 +13,7 @@ import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeFirstAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
@@ -111,11 +111,12 @@ class VocabPracticeViewModel(
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
         val partAnswer = currentState.answerCurrentPart(answer) ?: return
-        practiceQueue.recordFirstAnswer(
-            PracticeFirstAnswer(
+        practiceQueue.recordPartAnswer(
+            PracticePartAnswer(
                 testedPart = partAnswer.part.text,
                 chosenAnswer = partAnswer.answer,
-                correctAnswer = partAnswer.part.correctAnswer
+                correctAnswer = partAnswer.part.correctAnswer,
+                partIndex = currentState.partAnswers.value.lastIndex
             )
         )
     }

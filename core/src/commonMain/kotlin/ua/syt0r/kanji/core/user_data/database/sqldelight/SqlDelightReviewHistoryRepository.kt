@@ -21,7 +21,7 @@ class SqlDelightReviewHistoryRepository(
 
     override suspend fun addReview(
         item: ReviewHistoryItem,
-        answer: ReviewAnswerItem?
+        answers: List<ReviewAnswerItem>
     ): Unit = userDataDatabaseManager.writeTransaction {
         item.run {
             upsertReview(
@@ -33,7 +33,7 @@ class SqlDelightReviewHistoryRepository(
                 mistakes = mistakes.toLong(),
                 deck_id = deckId
             )
-            if (answer != null) {
+            answers.forEach { answer ->
                 upsertReviewAnswer(
                     timestamp = timestamp.toEpochMilliseconds(),
                     key = key,
@@ -41,7 +41,9 @@ class SqlDelightReviewHistoryRepository(
                     tested_part = answer.testedPart,
                     chosen_answer = answer.chosenAnswer,
                     correct_answer = answer.correctAnswer,
-                    answer_ms = answer.answerDuration.inWholeMilliseconds
+                    answer_ms = answer.answerDuration.inWholeMilliseconds,
+                    part_index = answer.partIndex.toLong(),
+                    answer_mode = answer.mode.dbValue
                 )
             }
         }
