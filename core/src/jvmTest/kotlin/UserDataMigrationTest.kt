@@ -188,6 +188,7 @@ class UserDataMigrationTest {
                 assertEquals(before.reviewHistory, after.reviewHistory)
                 assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
                 driver.assertLapsesMatchHistory()
+                assertEquals(0, driver.queryLong("SELECT COUNT(*) FROM review_answer;"))
                 println(
                     "[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: " +
                             "${after.reviewHistory.size} reviews, ${after.cardsWithoutLapses.size} cards, " +

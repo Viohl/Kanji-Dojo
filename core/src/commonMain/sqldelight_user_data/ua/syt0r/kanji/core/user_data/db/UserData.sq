@@ -244,6 +244,23 @@ SELECT ReviewKeys.key, ReviewData
 FROM ReviewKeys
 LEFT JOIN FormattedReviews ON ReviewKeys.key = FormattedReviews.key;
 
+------- REVIEW ANSWERS -------
+
+CREATE TABLE IF NOT EXISTS review_answer (
+    timestamp INTEGER NOT NULL,     -- same value as the matching review_history row
+    key TEXT NOT NULL,
+    practice_type INTEGER NOT NULL,
+    tested_part TEXT,               -- the kanji or kanji group asked about, if any
+    chosen_answer TEXT,             -- what was picked (or later, typed)
+    correct_answer TEXT,
+    answer_ms INTEGER,              -- from the card appearing to the first answer, before grading
+    PRIMARY KEY (timestamp, key, practice_type)
+);
+
+upsertReviewAnswer:
+INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
 
 ------- TEXT ANALYSIS -------
 

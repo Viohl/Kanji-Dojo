@@ -4,6 +4,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
@@ -19,8 +20,9 @@ class SqlDelightReviewHistoryRepository(
 ) : ReviewHistoryRepository {
 
     override suspend fun addReview(
-        item: ReviewHistoryItem
-    ) = userDataDatabaseManager.writeTransaction {
+        item: ReviewHistoryItem,
+        answer: ReviewAnswerItem?
+    ): Unit = userDataDatabaseManager.writeTransaction {
         item.run {
             upsertReview(
                 key = key,
@@ -31,6 +33,17 @@ class SqlDelightReviewHistoryRepository(
                 mistakes = mistakes.toLong(),
                 deck_id = deckId
             )
+            if (answer != null) {
+                upsertReviewAnswer(
+                    timestamp = timestamp.toEpochMilliseconds(),
+                    key = key,
+                    practice_type = practiceType,
+                    tested_part = answer.testedPart,
+                    chosen_answer = answer.chosenAnswer,
+                    correct_answer = answer.correctAnswer,
+                    answer_ms = answer.answerDuration.inWholeMilliseconds
+                )
+            }
         }
     }
 

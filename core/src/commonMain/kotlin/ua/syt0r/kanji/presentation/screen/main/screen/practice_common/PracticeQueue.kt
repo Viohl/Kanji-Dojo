@@ -19,6 +19,7 @@ import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import kotlin.time.Duration
@@ -32,6 +33,12 @@ interface PracticeQueue<State, Descriptor> {
     suspend fun initialize(items: List<Descriptor>)
     suspend fun submitAnswer(answer: PracticeAnswer)
     fun immediateFinish()
+
+    /**
+     * Notes the answer given before grading the current card, for the answer log. Only the first
+     * call for each showing of a card counts; a re-pick after seeing the result is ignored.
+     */
+    fun recordFirstAnswer(answer: PracticeFirstAnswer)
 
 }
 
@@ -47,6 +54,12 @@ interface PracticeQueueItem<T : PracticeQueueItem<T>> {
     fun copyForRepeat(answer: PracticeAnswer): T
 
 }
+
+data class PracticeFirstAnswer(
+    val testedPart: String?,
+    val chosenAnswer: String,
+    val correctAnswer: String
+)
 
 data class PracticeQueueProgress(
     val pending: Int,
@@ -75,6 +88,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
     protected lateinit var practiceStartInstant: Instant
     private lateinit var currentReviewStartInstant: Instant
+    private var currentFirstAnswer: ReviewAnswerItem? = null
 
     private val submittedAnswersChannel = Channel<PracticeAnswer>()
 
@@ -110,6 +124,16 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         submittedAnswersChannel.send(answer)
     }
 
+    override fun recordFirstAnswer(answer: PracticeFirstAnswer) {
+        if (currentFirstAnswer != null) return
+        currentFirstAnswer = ReviewAnswerItem(
+            testedPart = answer.testedPart,
+            chosenAnswer = answer.chosenAnswer,
+            correctAnswer = answer.correctAnswer,
+            answerDuration = timeUtils.now() - currentReviewStartInstant
+        )
+    }
+
     override fun immediateFinish() {
         val isLoading = summaryItems.any { it.value.totalReviews.isCompleted.not() }
         if (isLoading) {
@@ -142,6 +166,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val item = queue.removeFirstOrNull() ?: return
         val updatedItem = item.copyForRepeat(answer)
 
+        val firstAnswer = currentFirstAnswer
+        currentFirstAnswer = null
+
         saveSummaryData(updatedItem)
 
         val instant = timeUtils.now()
@@ -154,7 +181,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         updateState()
 
         srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
-        saveReviewHistory(item, answer, instant, reviewDuration)
+        saveReviewHistory(item, answer, firstAnswer, instant, reviewDuration)
         reviewReporter.reportReview(updatedItem, answer, reviewDuration)
     }
 
@@ -226,6 +253,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private suspend fun saveReviewHistory(
         queueItem: QueueItem,
         answer: PracticeAnswer,
+        firstAnswer: ReviewAnswerItem?,
         reviewStart: Instant,
         reviewDuration: Duration
     ) {
@@ -238,7 +266,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             mistakes = answer.mistakes,
             deckId = queueItem.deckId
         )
-        reviewHistoryRepository.addReview(item)
+        reviewHistoryRepository.addReview(item, firstAnswer)
     }
 
 

@@ -123,6 +123,7 @@ sealed interface VocabPracticeItemData {
 
     data class Reading(
         val question: String,
+        val testedPart: String?,
         val revealedReading: FuriganaString,
         val hiddenReading: FuriganaString,
         val meaning: String,
@@ -135,6 +136,7 @@ sealed interface VocabPracticeItemData {
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Reading(
             questionCharacter = question,
+            testedPart = testedPart,
             revealedReading = revealedReading,
             hiddenReading = hiddenReading,
             meaning = meaning,
@@ -209,6 +211,7 @@ sealed interface MutableVocabReviewState {
 
     class Reading(
         override val questionCharacter: String,
+        val testedPart: String?,
         val revealedReading: FuriganaString,
         hiddenReading: FuriganaString,
         override val meaning: String,

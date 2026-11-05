@@ -13,6 +13,7 @@ import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeFirstAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.SelectedReadingAnswer
@@ -106,6 +107,15 @@ class VocabPracticeViewModel(
 
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as MutableVocabReviewState.Reading
+        if (currentState.selectedAnswer.value == null) {
+            practiceQueue.recordFirstAnswer(
+                PracticeFirstAnswer(
+                    testedPart = currentState.testedPart,
+                    chosenAnswer = answer,
+                    correctAnswer = currentState.correctAnswer
+                )
+            )
+        }
         currentState.apply {
             displayReading.value = currentState.revealedReading
             selectedAnswer.value = SelectedReadingAnswer(answer, currentState.correctAnswer)

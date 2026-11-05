@@ -31,6 +31,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
         val hiddenReading: FuriganaString
 
         val question: String
+        val testedPart: String?
         val correctAnswer: String
 
         var forceShowMeaning = false
@@ -42,6 +43,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                     .filter { it.annotation != null }
                     .random()
                 question = testCompound.text
+                testedPart = testCompound.text
                 correctAnswer = testCompound.annotation!!
                 hiddenReading = revealedReading.withEncodedText(correctAnswer)
             }
@@ -50,12 +52,14 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 revealedReading = formattedVocabReading(card.kanaReading, card.kanjiReading)
                 hiddenReading = buildFuriganaString { append(card.kanjiReading) }
                 question = card.kanaReading
+                testedPart = card.kanjiReading
                 correctAnswer = card.kanaReading
             }
 
             else -> {
                 val letter = card.kanaReading.random().toString()
                 question = letter
+                testedPart = null
                 correctAnswer = letter
                 revealedReading = card.kanaReading.toFurigana()
                 hiddenReading = revealedReading.withEncodedText(letter)
@@ -71,6 +75,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
 
         return VocabPracticeItemData.Reading(
             question = question,
+            testedPart = testedPart,
             revealedReading = revealedReading,
             hiddenReading = hiddenReading,
             meaning = card.meaning,

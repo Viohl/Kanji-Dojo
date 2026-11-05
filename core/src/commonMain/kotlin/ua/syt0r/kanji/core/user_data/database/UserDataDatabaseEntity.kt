@@ -78,6 +78,14 @@ data class ReviewHistoryItem(
     val deckId: Long,
 )
 
+/** What happened before grading; saved together with the [ReviewHistoryItem] it belongs to. */
+data class ReviewAnswerItem(
+    val testedPart: String?,
+    val chosenAnswer: String,
+    val correctAnswer: String,
+    val answerDuration: Duration,
+)
+
 data class ReviewHistoryStatItem(
     val key: String,
     val practiceTypeToDataMap: Map<Long, PracticeTypeData>
