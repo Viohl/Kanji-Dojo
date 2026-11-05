@@ -35,7 +35,8 @@ fun FuriganaText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = LocalTextStyle.current.copyCentered(),
-    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered()
+    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered(),
+    annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null }
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
@@ -43,7 +44,12 @@ fun FuriganaText(
 
     BasicText(
         text = getFuriganaAnnotatedString(furiganaString),
-        inlineContent = getInlineContent(furiganaString, coloredTextStyle, coloredAnnotationStyle),
+        inlineContent = getInlineContent(
+            furiganaString = furiganaString,
+            contentTextStyle = coloredTextStyle,
+            annotationTextStyle = coloredAnnotationStyle,
+            annotatedCompoundColor = annotatedCompoundColor
+        ),
         style = coloredTextStyle,
         modifier = modifier
     )
@@ -109,14 +115,8 @@ private fun getInlineContent(
     furiganaString: FuriganaString,
     contentTextStyle: TextStyle,
     annotationTextStyle: TextStyle,
-    inlineContent: @Composable (text: String, annotation: String) -> Unit = { text, annotation ->
-        DefaultInlineFurigana(
-            text = text,
-            annotation = annotation,
-            contentTextStyle = contentTextStyle,
-            annotationTextStyle = annotationTextStyle
-        )
-    }
+    annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null },
+    inlineContent: (@Composable (text: String, annotation: String) -> Unit)? = null
 ): Map<String, InlineTextContent> {
 
     val textMeasurer = rememberTextMeasurer()
@@ -146,7 +146,19 @@ private fun getInlineContent(
                     placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
                 ),
                 children = {
-                    inlineContent(furiganaAnnotatedCharacter.text, annotation)
+                    if (inlineContent != null) {
+                        inlineContent(furiganaAnnotatedCharacter.text, annotation)
+                    } else {
+                        val compoundColor = annotatedCompoundColor(index)
+                        DefaultInlineFurigana(
+                            text = furiganaAnnotatedCharacter.text,
+                            annotation = annotation,
+                            contentTextStyle = compoundColor
+                                ?.let { contentTextStyle.copy(it) } ?: contentTextStyle,
+                            annotationTextStyle = compoundColor
+                                ?.let { annotationTextStyle.copy(it) } ?: annotationTextStyle
+                        )
+                    }
                 }
             )
         }

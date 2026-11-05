@@ -22,16 +22,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
@@ -42,7 +47,11 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.Expandable
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.SelectedReadingAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
+
+private const val NEXT_PART_TAP_DELAY_MS = 300L
 
 @Composable
 fun VocabPracticeReadingPickerUI(
@@ -60,14 +69,39 @@ fun VocabPracticeReadingPickerUI(
     ) {
 
         val selectedAnswer by reviewState.selectedAnswer
+        val isRevealed by reviewState.isRevealed
+        val partMarks by reviewState.partMarks
+        val partAnswers by reviewState.partAnswers
+        val currentPartIndex by reviewState.currentPartIndex
+
+        // The options change under the finger between parts: a double tap mustn't answer the next
+        var acceptsTaps by remember(reviewState, currentPartIndex) {
+            mutableStateOf(currentPartIndex == 0)
+        }
+        LaunchedEffect(reviewState, currentPartIndex) {
+            delay(NEXT_PART_TAP_DELAY_MS)
+            acceptsTaps = true
+        }
+
+        val currentColor = MaterialTheme.colorScheme.primary
+        val rightColor = MaterialTheme.extraColorScheme.success
+        val wrongColor = MaterialTheme.colorScheme.error
 
         FuriganaText(
             furiganaString = reviewState.displayReading.value,
             textStyle = MaterialTheme.typography.displayLarge,
             annotationTextStyle = MaterialTheme.typography.bodyLarge,
+            annotatedCompoundColor = {
+                when (partMarks[it]) {
+                    VocabReadingPartMark.Current -> currentColor
+                    VocabReadingPartMark.Right -> rightColor
+                    VocabReadingPartMark.Wrong -> wrongColor
+                    null -> null
+                }
+            }
         )
 
-        if (selectedAnswer != null || reviewState.showMeaning) {
+        if (isRevealed || reviewState.showMeaning) {
             CenteredBoxWithSide(
                 modifier = Modifier.widthIn(max = 400.dp),
                 placeSideContentAtStart = false,
@@ -82,7 +116,7 @@ fun VocabPracticeReadingPickerUI(
                 },
                 sideContent = {
                     IconButton(
-                        enabled = selectedAnswer != null,
+                        enabled = isRevealed,
                         onClick = onInfoClick
                     ) {
                         Icon(Icons.Default.ArrowOutward, null)
@@ -90,13 +124,20 @@ fun VocabPracticeReadingPickerUI(
                 }
             )
 
-            // Only after a reading is picked, so notes never give the answer away
-            if (selectedAnswer != null) {
+            // Only after every part is answered, so notes never give an answer away
+            if (isRevealed) {
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget(),
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
             }
+        }
+
+        if (isRevealed && reviewState.partCount > 1 && partAnswers.any { !it.isCorrect }) {
+            WrongPartsSection(
+                wrongAnswers = partAnswers.filterNot { it.isCorrect },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -105,7 +146,7 @@ fun VocabPracticeReadingPickerUI(
             Orientation.Portrait -> 2
             Orientation.Landscape -> 4
         }
-        val answerRows = reviewState.answers.chunked(maxItemsInEachRow)
+        val answerRows = reviewState.currentPart.value.answers.chunked(maxItemsInEachRow)
 
         Column(
             modifier = Modifier.width(IntrinsicSize.Max)
@@ -120,7 +161,7 @@ fun VocabPracticeReadingPickerUI(
                         ReadingAnswerButton(
                             answer = answer,
                             selectedAnswer = selectedAnswer,
-                            enabled = selectedAnswer == null,
+                            enabled = !isRevealed && acceptsTaps,
                             onClick = { onAnswerSelected(answer) },
                             modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
                         )
@@ -143,16 +184,16 @@ fun VocabPracticeReadingPickerUI(
                     val (state, updatedAnswers) = updatedState.value
                     ExpandableVocabPracticeAnswersRowState(
                         answers = updatedAnswers,
-                        showButton = state.selectedAnswer.value != null
+                        showButton = state.isRevealed.value
                     )
                 }
             },
             onClick = {
                 // A stray second tap can land after the next card has loaded,
-                // when no reading is selected yet; ignore it instead of crashing.
-                val selected = selectedAnswer ?: return@ExpandablePracticeAnswerButtonsRow
+                // when nothing is answered yet; ignore it instead of crashing.
+                if (!reviewState.isRevealed.value) return@ExpandablePracticeAnswerButtonsRow
                 val updatedAnswer = it.copy(
-                    mistakes = if (selected.isCorrect) 0 else 1
+                    mistakes = reviewState.partAnswers.value.count { answer -> !answer.isCorrect }
                 )
                 onNextClick(updatedAnswer)
             },
@@ -161,6 +202,36 @@ fun VocabPracticeReadingPickerUI(
     }
 }
 
+
+@Composable
+private fun WrongPartsSection(
+    wrongAnswers: List<VocabReadingPartAnswer>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        Text(
+            text = resolveString { vocabPractice.readingWrongPartsTitle },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.error
+        )
+        wrongAnswers.forEach {
+            Text(
+                text = resolveString {
+                    vocabPractice.readingWrongPartMessage(
+                        it.part.text,
+                        it.part.correctAnswer,
+                        it.answer
+                    )
+                },
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
 
 @Composable
 private fun ReadingAnswerButton(

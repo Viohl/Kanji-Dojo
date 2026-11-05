@@ -620,6 +620,9 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingMeaningConfigurationTitle: String = "Always Show Meanings"
     override val readingMeaningConfigurationMessage: String =
         "Choose meaning visibility when answer is not selected"
+    override val readingWrongPartsTitle: String = "Parts you got wrong"
+    override val readingWrongPartMessage: (String, String, String) -> String =
+        { part, correct, answer -> "$part: $correct (you answered $answer)" }
     override val translationInFrontConfigurationTitle: String = "Translation In Front"
     override val translationInFrontConfigurationMessage: String =
         "Show translation instead of word when flashcard is hidden"

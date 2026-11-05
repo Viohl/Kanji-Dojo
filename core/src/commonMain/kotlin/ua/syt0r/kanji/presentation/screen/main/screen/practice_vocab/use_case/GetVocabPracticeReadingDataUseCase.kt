@@ -4,11 +4,11 @@ import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
 import ua.syt0r.kanji.core.app_data.data.toFurigana
-import ua.syt0r.kanji.core.app_data.data.withEncodedText
 import ua.syt0r.kanji.core.japanese.hasCharactersToRead
 import ua.syt0r.kanji.core.toInfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPart
 
 interface GetVocabPracticeReadingDataUseCase {
     suspend operator fun invoke(
@@ -46,28 +46,24 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             ?.takeIf { furigana -> furigana.compounds.any { it.annotation != null } }
             ?: buildFuriganaString { append(card.kanjiReading, card.kanaReading) }
 
-        val testCompound = revealedReading.compounds
-            .filter { it.annotation != null }
-            .random()
-        val question = testCompound.text
-        val testedPart = testCompound.text
-        val correctAnswer = testCompound.annotation!!
-        val hiddenReading = revealedReading.withEncodedText(correctAnswer)
-
-        val answers = listOf(correctAnswer)
-            .plus(getSimilarKanjiReadings(correctAnswer))
-            .distinct()
-            .take(ANSWERS_COUNT)
-            .shuffled()
+        val parts = revealedReading.compounds.mapIndexedNotNull { index, compound ->
+            val correctAnswer = compound.annotation ?: return@mapIndexedNotNull null
+            VocabReadingPart(
+                compoundIndex = index,
+                text = compound.text,
+                correctAnswer = correctAnswer,
+                answers = listOf(correctAnswer)
+                    .plus(getSimilarKanjiReadings(correctAnswer))
+                    .distinct()
+                    .take(ANSWERS_COUNT)
+                    .shuffled()
+            )
+        }
 
         return VocabPracticeItemData.Reading(
-            question = question,
-            testedPart = testedPart,
             revealedReading = revealedReading,
-            hiddenReading = hiddenReading,
+            parts = parts,
             meaning = card.meaning,
-            answers = answers,
-            correctAnswer = correctAnswer,
             showMeaning = descriptor.showMeaning,
             vocabReference = card.toInfoScreenData()
         )

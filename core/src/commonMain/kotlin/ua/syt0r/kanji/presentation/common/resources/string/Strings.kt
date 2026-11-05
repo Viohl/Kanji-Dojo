@@ -591,6 +591,8 @@ interface VocabPracticeStrings {
 
     val readingMeaningConfigurationTitle: String
     val readingMeaningConfigurationMessage: String
+    val readingWrongPartsTitle: String
+    val readingWrongPartMessage: (part: String, correct: String, answer: String) -> String
 
     val translationInFrontConfigurationTitle: String
     val translationInFrontConfigurationMessage: String

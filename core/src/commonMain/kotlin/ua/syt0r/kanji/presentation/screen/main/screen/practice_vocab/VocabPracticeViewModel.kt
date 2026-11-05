@@ -16,7 +16,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeCo
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeFirstAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.SelectedReadingAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
@@ -111,19 +110,14 @@ class VocabPracticeViewModel(
 
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
-        if (currentState.selectedAnswer.value == null) {
-            practiceQueue.recordFirstAnswer(
-                PracticeFirstAnswer(
-                    testedPart = currentState.testedPart,
-                    chosenAnswer = answer,
-                    correctAnswer = currentState.correctAnswer
-                )
+        val partAnswer = currentState.answerCurrentPart(answer) ?: return
+        practiceQueue.recordFirstAnswer(
+            PracticeFirstAnswer(
+                testedPart = partAnswer.part.text,
+                chosenAnswer = partAnswer.answer,
+                correctAnswer = partAnswer.part.correctAnswer
             )
-        }
-        currentState.apply {
-            displayReading.value = currentState.revealedReading
-            selectedAnswer.value = SelectedReadingAnswer(answer, currentState.correctAnswer)
-        }
+        )
     }
 
     override fun next(answer: PracticeAnswer) {

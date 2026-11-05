@@ -40,7 +40,7 @@ fun buildFuriganaString(scope: FuriganaStringBuilder.() -> Unit): FuriganaString
     return builder.build()
 }
 
-private const val ENCODED_SYMBOL = "◯"
+const val ENCODED_SYMBOL = "◯"
 fun FuriganaString.withEncodedText(
     text: String
 ): FuriganaString {

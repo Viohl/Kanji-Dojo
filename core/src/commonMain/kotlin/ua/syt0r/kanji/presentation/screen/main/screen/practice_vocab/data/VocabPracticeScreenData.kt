@@ -66,11 +66,18 @@ sealed interface VocabReviewState {
     }
 
     interface Reading : VocabReviewState {
-        val questionCharacter: String
         val showMeaning: Boolean
+        val partCount: Int
+
+        /** The part being asked, or the last one once all are answered. */
+        val currentPart: State<VocabReadingPart>
+        val currentPartIndex: State<Int>
         val displayReading: State<FuriganaString>
-        val answers: List<String>
-        val correctAnswer: String
+        val partMarks: State<Map<Int, VocabReadingPartMark>>
+        val partAnswers: State<List<VocabReadingPartAnswer>>
+        val isRevealed: State<Boolean>
+
+        /** The answer given for [currentPart], for marking its options after the last part. */
         val selectedAnswer: State<SelectedReadingAnswer?>
     }
 
@@ -97,6 +104,22 @@ sealed interface VocabCharacterWritingData {
     ) : VocabCharacterWritingData
 
 }
+
+/** One annotated part of a word, asked about on its own. */
+data class VocabReadingPart(
+    val compoundIndex: Int,
+    val text: String,
+    val correctAnswer: String,
+    val answers: List<String>
+)
+
+data class VocabReadingPartAnswer(
+    val part: VocabReadingPart,
+    val answer: String,
+    val isCorrect: Boolean
+)
+
+enum class VocabReadingPartMark { Current, Right, Wrong }
 
 data class SelectedReadingAnswer(
     val selected: String,

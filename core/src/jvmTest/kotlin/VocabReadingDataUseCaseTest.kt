@@ -2,6 +2,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
+import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.app_data.data.VocabReading
 import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
@@ -9,6 +11,7 @@ import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeReadingDataUseCase
 import java.lang.reflect.Proxy
 import kotlin.test.BeforeTest
@@ -16,6 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VocabReadingDataUseCaseTest {
@@ -24,26 +28,45 @@ class VocabReadingDataUseCaseTest {
         SavedVocabCard(1, 1, VocabCardData(null, "もっと", "more", null)),
         SavedVocabCard(2, 1, VocabCardData(null, "ね", "isn't it", null)),
         SavedVocabCard(3, 1, VocabCardData("御飯", "ごはん", "rice", null)),
+        SavedVocabCard(4, 1, VocabCardData("質問", "しつもん", "question", 10)),
+        SavedVocabCard(5, 1, VocabCardData("もっと", "もっと", "more", null)),
+        SavedVocabCard(6, 1, VocabCardData("無", "む", "nothing", null)),
     )
 
-    private inline fun <reified T : Any> fake(crossinline handler: (String) -> Any?): T =
-        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
-            handler(method.name)
+    private inline fun <reified T : Any> fake(crossinline handler: (String, Array<Any?>) -> Any?): T =
+        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args ->
+            handler(method.name, args ?: emptyArray())
         } as T
 
-    private val vocabRepository = fake<VocabPracticeRepository> {
-        when (it) {
+    private val vocabRepository = fake<VocabPracticeRepository> { name, _ ->
+        when (name) {
             "getChangesFlow" -> MutableSharedFlow<Unit>()
             "getAllCards" -> cards
-            else -> error("Unexpected call: $it")
+            else -> error("Unexpected call: $name")
         }
     }
 
-    private val appDataRepository = fake<AppDataRepository> {
-        when (it) {
+    private val appDataRepository = fake<AppDataRepository> { name, args ->
+        when (name) {
             "getCharacterReadingsOfLength" -> listOf("た", "しょく", "めし")
-            "getAlignedFurigana" -> buildFuriganaString { append("御飯", "ごはん") }
-            else -> error("Unexpected call: $it")
+            "getAlignedFurigana" -> when (args[0]) {
+                "無" -> buildFuriganaString { append("無") } // No annotated part at all
+                else -> buildFuriganaString { append(args[0] as String, args[1] as String) }
+            }
+            "getWord" -> JapaneseWord(
+                id = 10,
+                reading = VocabReading(
+                    kanjiReading = "質問",
+                    kanaReading = "しつもん",
+                    furigana = buildFuriganaString {
+                        append("質", "しつ")
+                        append("問", "もん")
+                    }
+                ),
+                glossary = listOf("question"),
+                partOfSpeechList = emptyList()
+            )
+            else -> error("Unexpected call: $name")
         }
     }
 
@@ -89,9 +112,79 @@ class VocabReadingDataUseCaseTest {
     @Test
     fun wordWithKanjiIsStillAReadingQuestion() {
         val data = assertIs<VocabPracticeItemData.Reading>(load(3))
-        assertEquals("御飯", data.testedPart)
-        assertEquals("ごはん", data.correctAnswer)
-        assertTrue(data.answers.contains("ごはん"))
+        val part = data.parts.single()
+        assertEquals("御飯", part.text)
+        assertEquals("ごはん", part.correctAnswer)
+        assertTrue(part.answers.contains("ごはん"))
+    }
+
+    private fun readingState(cardId: Long) = assertIs<MutableVocabReviewState.Reading>(
+        load(cardId).toReviewState(kotlinx.coroutines.GlobalScope)
+    )
+
+    private fun MutableVocabReviewState.Reading.shown() =
+        displayReading.value.compounds.joinToString("・") { "${it.text}=${it.annotation}" }
+
+    @Test
+    fun everyPartIsAskedInTurnLeftToRight() {
+        val state = readingState(4)
+        assertEquals(listOf("質", "問"), state.parts.map { it.text })
+
+        assertEquals("質", state.currentPart.value.text)
+        assertEquals("質=◯・問=", state.shown())
+        assertEquals(mapOf(0 to VocabReadingPartMark.Current), state.partMarks.value)
+        assertFalse(state.isRevealed.value)
+
+        state.answerCurrentPart("しち")
+        assertEquals("問", state.currentPart.value.text)
+        assertEquals("質=しつ・問=◯", state.shown())
+        assertEquals(
+            mapOf(0 to VocabReadingPartMark.Wrong, 1 to VocabReadingPartMark.Current),
+            state.partMarks.value
+        )
+        assertFalse(state.isRevealed.value, "The meaning and grades wait for the last part")
+        assertNull(state.selectedAnswer.value)
+
+        state.answerCurrentPart("もん")
+        assertTrue(state.isRevealed.value)
+        assertEquals("質=しつ・問=もん", state.shown())
+        assertEquals(
+            mapOf(0 to VocabReadingPartMark.Wrong, 1 to VocabReadingPartMark.Right),
+            state.partMarks.value
+        )
+        assertEquals(listOf("質"), state.partAnswers.value.filterNot { it.isCorrect }.map { it.part.text })
+        assertEquals("もん", state.selectedAnswer.value?.selected)
+    }
+
+    @Test
+    fun answersAfterTheLastPartAreIgnored() {
+        val state = readingState(4)
+        state.answerCurrentPart("しつ")
+        state.answerCurrentPart("もん")
+        assertNull(state.answerCurrentPart("もう"))
+        assertEquals(2, state.partAnswers.value.size)
+    }
+
+    @Test
+    fun aWordAskedAsAWholeIsNotMarked() {
+        val state = readingState(3)
+        assertEquals("御飯=◯", state.shown())
+        assertTrue(state.partMarks.value.isEmpty())
+        state.answerCurrentPart("ごはん")
+        assertTrue(state.isRevealed.value)
+        assertTrue(state.partMarks.value.isEmpty())
+    }
+
+    @Test
+    fun writtenFormInKanaIsMeaningRecall() {
+        assertIs<VocabPracticeItemData.Flashcard>(load(5))
+    }
+
+    @Test
+    fun wordWithNoAnnotatedPartIsOnePartCoveringItsReading() {
+        val part = assertIs<VocabPracticeItemData.Reading>(load(6)).parts.single()
+        assertEquals("無", part.text)
+        assertEquals("む", part.correctAnswer)
     }
 
 }

@@ -1,10 +1,12 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import ua.syt0r.kanji.core.app_data.data.ENCODED_SYMBOL
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -122,26 +124,18 @@ sealed interface VocabPracticeItemData {
     }
 
     data class Reading(
-        val question: String,
-        val testedPart: String?,
         val revealedReading: FuriganaString,
-        val hiddenReading: FuriganaString,
+        val parts: List<VocabReadingPart>,
         val meaning: String,
-        val answers: List<String>,
-        val correctAnswer: String,
         val showMeaning: Boolean,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Reading(
-            questionCharacter = question,
-            testedPart = testedPart,
             revealedReading = revealedReading,
-            hiddenReading = hiddenReading,
+            parts = parts.map { it.copy(answers = it.answers.shuffled()) },
             meaning = meaning,
-            answers = answers.shuffled(),
-            correctAnswer = correctAnswer,
             showMeaning = showMeaning,
             vocabReference = vocabReference
         )
@@ -210,13 +204,9 @@ sealed interface MutableVocabReviewState {
     }
 
     class Reading(
-        override val questionCharacter: String,
-        val testedPart: String?,
         val revealedReading: FuriganaString,
-        hiddenReading: FuriganaString,
+        val parts: List<VocabReadingPart>,
         override val meaning: String,
-        override val answers: List<String>,
-        override val correctAnswer: String,
         override val showMeaning: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
@@ -224,8 +214,60 @@ sealed interface MutableVocabReviewState {
         override val asImmutable: VocabReviewState.Reading = this
 
         override val summaryReading: FuriganaString = revealedReading
-        override val displayReading = mutableStateOf<FuriganaString>(hiddenReading)
-        override val selectedAnswer = mutableStateOf<SelectedReadingAnswer?>(null)
+        override val partCount: Int = parts.size
+
+        override val partAnswers = mutableStateOf<List<VocabReadingPartAnswer>>(emptyList())
+
+        override val isRevealed = derivedStateOf { partAnswers.value.size == parts.size }
+        override val currentPartIndex = derivedStateOf {
+            partAnswers.value.size.coerceAtMost(parts.lastIndex)
+        }
+        override val currentPart = derivedStateOf { parts[currentPartIndex.value] }
+
+        override val selectedAnswer = derivedStateOf {
+            partAnswers.value.takeIf { isRevealed.value }?.last()
+                ?.let { SelectedReadingAnswer(it.answer, it.part.correctAnswer) }
+        }
+
+        override val partMarks = derivedStateOf {
+            val answers = partAnswers.value
+            // A word asked as a whole is marked by its options alone
+            if (parts.size == 1) return@derivedStateOf emptyMap()
+            buildMap {
+                answers.forEach {
+                    put(
+                        it.part.compoundIndex,
+                        if (it.isCorrect) VocabReadingPartMark.Right else VocabReadingPartMark.Wrong
+                    )
+                }
+                parts.getOrNull(answers.size)?.let {
+                    put(it.compoundIndex, VocabReadingPartMark.Current)
+                }
+            }
+        }
+
+        override val displayReading = derivedStateOf {
+            val answeredCount = partAnswers.value.size
+            FuriganaString(
+                revealedReading.compounds.mapIndexed { compoundIndex, compound ->
+                    val partIndex = parts.indexOfFirst { it.compoundIndex == compoundIndex }
+                    when {
+                        partIndex == -1 || partIndex < answeredCount -> compound
+                        partIndex == answeredCount -> compound.copy(annotation = ENCODED_SYMBOL)
+                        else -> compound.copy(annotation = "")
+                    }
+                }
+            )
+        }
+
+        /** Answers the part being asked. Returns the answer, or null if none is being asked. */
+        fun answerCurrentPart(answer: String): VocabReadingPartAnswer? {
+            if (isRevealed.value) return null
+            val part = currentPart.value
+            val partAnswer = VocabReadingPartAnswer(part, answer, answer == part.correctAnswer)
+            partAnswers.value += partAnswer
+            return partAnswer
+        }
 
     }
 

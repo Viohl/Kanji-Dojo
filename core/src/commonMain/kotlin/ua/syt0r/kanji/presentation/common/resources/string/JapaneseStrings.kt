@@ -597,6 +597,9 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingMeaningConfigurationTitle: String = "常に意味の表示"
     override val readingMeaningConfigurationMessage: String =
         "回答が選択されていない場合の意味の表示を選択してください"
+    override val readingWrongPartsTitle: String = "間違えた部分"
+    override val readingWrongPartMessage: (String, String, String) -> String =
+        { part, correct, answer -> "$part：$correct（あなたの回答：$answer）" }
     override val translationInFrontConfigurationTitle: String = "表に翻訳を置く"
     override val translationInFrontConfigurationMessage: String =
         "フラッシュカードが隠れているときに単語の代わりに翻訳を表示する"
