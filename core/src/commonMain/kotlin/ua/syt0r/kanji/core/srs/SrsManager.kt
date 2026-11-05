@@ -141,6 +141,18 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         ).also { cache = it }
     }
 
+    /**
+     * Due cards and daily limits depend on the study day. When the app stays alive across the day
+     * start, the cached data is out of date, so drop it and tell the screens to reload.
+     */
+    protected suspend fun refreshIfDayChangedInternal() {
+        val cachedDate = cacheDate ?: return
+        val currentDate = timeUtils.now().toStudyDate(appPreferences.getDayStart())
+        if (currentDate == cachedDate) return
+        cache = null
+        _dataChangeFlow.emit(Unit)
+    }
+
     protected fun Instant.toSrsDate(): LocalDate = toStudyDate(cachedDayStart)
 
     protected fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {

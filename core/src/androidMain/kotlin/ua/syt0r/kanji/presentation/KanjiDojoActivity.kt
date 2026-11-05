@@ -7,7 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import ua.syt0r.kanji.core.srs.LetterSrsManager
+import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
@@ -18,6 +22,8 @@ open class KanjiDojoActivity : AppCompatActivity() {
     private val deepLinkHandler by inject<DeepLinkHandler>()
     private val themeManager by inject<ThemeManager>()
     private val notesManager by inject<NotesManager>()
+    private val letterSrsManager by inject<LetterSrsManager>()
+    private val vocabSrsManager by inject<VocabSrsManager>()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +46,11 @@ open class KanjiDojoActivity : AppCompatActivity() {
         super.onStart()
         // App start and every return to the foreground
         notesManager.onAppForeground()
+        // The process may have outlived the study day, leaving due cards stale (upstream #114)
+        lifecycleScope.launch {
+            letterSrsManager.refreshIfDayChanged()
+            vocabSrsManager.refreshIfDayChanged()
+        }
     }
 
     override fun onStop() {

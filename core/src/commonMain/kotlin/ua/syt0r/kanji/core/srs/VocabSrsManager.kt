@@ -12,6 +12,8 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 interface VocabSrsManager {
     val dataChangeFlow: SharedFlow<Unit>
     suspend fun getDecks(): VocabSrsDecksData
+    /** Reload dependants if the study day has changed since the data was last built */
+    suspend fun refreshIfDayChanged()
     suspend fun getDeck(deckId: Long): VocabSrsDeck
 }
 
@@ -50,6 +52,8 @@ class DefaultVocabSrsManager(
     override suspend fun getDecks(): VocabSrsDecksData {
         return getDecksInternal()
     }
+
+    override suspend fun refreshIfDayChanged() = refreshIfDayChangedInternal()
 
     override suspend fun getDeck(deckId: Long): VocabSrsDeck {
         return getDecksInternal().decks.first { it.id == deckId }

@@ -13,6 +13,8 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 interface LetterSrsManager {
     val dataChangeFlow: SharedFlow<Unit>
     suspend fun getDecks(): LetterSrsDecksData
+    /** Reload dependants if the study day has changed since the data was last built */
+    suspend fun refreshIfDayChanged()
     suspend fun getDeck(deckId: Long): LetterSrsDeck
 }
 
@@ -51,6 +53,8 @@ class DefaultLetterSrsManager(
     override suspend fun getDecks(): LetterSrsDecksData {
         return getDecksInternal()
     }
+
+    override suspend fun refreshIfDayChanged() = refreshIfDayChangedInternal()
 
     override suspend fun getDeck(deckId: Long): LetterSrsDeck {
         return getDecksInternal().decks.first { it.id == deckId }
