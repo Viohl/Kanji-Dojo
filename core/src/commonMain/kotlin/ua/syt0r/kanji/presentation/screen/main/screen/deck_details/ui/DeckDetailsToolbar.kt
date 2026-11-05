@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -120,7 +121,8 @@ private fun ToolbarTitle(state: State<ScreenState>) {
     when (val data = toolbarTitleData) {
         ToolbarTitleData.Loading -> {}
         is ToolbarTitleData.Default -> {
-            Text(text = data.title)
+            // A long title would wrap and overflow the fixed-height bar, clipping its top
+            Text(text = data.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
 
         is ToolbarTitleData.Selection -> {
