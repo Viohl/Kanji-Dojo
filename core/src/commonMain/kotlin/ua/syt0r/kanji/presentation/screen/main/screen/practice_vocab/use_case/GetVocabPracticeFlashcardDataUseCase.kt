@@ -19,7 +19,8 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
     private val vocabCardResolver: VocabCardResolver,
     private val appDataRepository: AppDataRepository,
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
-        VocabExampleSentenceFinder(appDataRepository)
+        VocabExampleSentenceFinder(appDataRepository),
+    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository)
 ) : GetVocabPracticeFlashcardDataUseCase {
 
     override suspend fun invoke(
@@ -39,6 +40,7 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
             meaning = card.meaning,
             exampleSentence = exampleSentenceFinder.find(card),
             speechText = card.kanaReading,
+            kanji = kanjiLoader.load(card.kanjiReading),
             showMeaningInFront = descriptor.translationInFont,
             vocabReference = card.toInfoScreenData()
         )

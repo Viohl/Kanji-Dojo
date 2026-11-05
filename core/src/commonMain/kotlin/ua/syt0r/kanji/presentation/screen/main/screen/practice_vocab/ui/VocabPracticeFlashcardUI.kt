@@ -42,7 +42,8 @@ fun VocabPracticeFlashcardUI(
     onNextClick: (PracticeAnswer) -> Unit,
     onInfoClick: () -> Unit,
     showSentenceFurigana: Boolean = true,
-    onShowSentenceFuriganaChange: (Boolean) -> Unit = {}
+    onShowSentenceFuriganaChange: (Boolean) -> Unit = {},
+    onKanjiClick: (String) -> Unit = {}
 ) {
 
     AutopaddedScrollableColumn(
@@ -153,6 +154,11 @@ fun VocabPracticeFlashcardUI(
                 Spacer(Modifier.height(Dimens.SpacingMid))
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget()
+                )
+                VocabWordKanjiUI(
+                    kanji = reviewState.kanji,
+                    onKanjiClick = onKanjiClick,
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
 

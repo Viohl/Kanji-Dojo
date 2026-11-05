@@ -84,7 +84,8 @@ fun VocabPracticeReadingPickerUI(
     onNextClick: (PracticeAnswer) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit,
     showSentenceFurigana: Boolean = true,
-    onShowSentenceFuriganaChange: (Boolean) -> Unit = {}
+    onShowSentenceFuriganaChange: (Boolean) -> Unit = {},
+    onKanjiClick: (String) -> Unit = {}
 ) {
 
     Column(
@@ -166,6 +167,11 @@ fun VocabPracticeReadingPickerUI(
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget(),
                     modifier = Modifier.padding(horizontal = 20.dp)
+                )
+                VocabWordKanjiUI(
+                    kanji = reviewState.kanji,
+                    onKanjiClick = onKanjiClick,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
         }

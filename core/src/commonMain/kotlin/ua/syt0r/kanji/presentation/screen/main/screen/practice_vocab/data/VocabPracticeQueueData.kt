@@ -109,6 +109,7 @@ sealed interface VocabPracticeItemData {
         val meaning: String,
         val exampleSentence: VocabExampleSentence?,
         val speechText: String,
+        val kanji: List<VocabWordKanji>,
         val showMeaningInFront: Boolean,
         val vocabReference: InfoScreenData.Vocab
     ) : VocabPracticeItemData {
@@ -121,6 +122,7 @@ sealed interface VocabPracticeItemData {
             meaning,
             exampleSentence,
             speechText,
+            kanji,
             showMeaningInFront,
             vocabReference
         )
@@ -135,6 +137,7 @@ sealed interface VocabPracticeItemData {
         val answerByTyping: Boolean,
         val exampleSentence: VocabExampleSentence?,
         val speechText: String,
+        val kanji: List<VocabWordKanji>,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
@@ -147,6 +150,7 @@ sealed interface VocabPracticeItemData {
             answerByTyping = answerByTyping,
             exampleSentence = exampleSentence,
             speechText = speechText,
+            kanji = kanji,
             vocabReference = vocabReference
         )
     }
@@ -203,6 +207,7 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val exampleSentence: VocabExampleSentence?,
         override val speechText: String,
+        override val kanji: List<VocabWordKanji>,
         override val showMeaningInFront: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Flashcard {
@@ -222,6 +227,7 @@ sealed interface MutableVocabReviewState {
         override val answerByTyping: Boolean,
         override val exampleSentence: VocabExampleSentence?,
         override val speechText: String,
+        override val kanji: List<VocabWordKanji>,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 

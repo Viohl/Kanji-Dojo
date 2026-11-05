@@ -7,6 +7,7 @@ import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
+import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackTopic
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 
@@ -33,6 +34,9 @@ fun VocabPracticeScreen(
         onReadingNextPart = { viewModel.continueToNextReadingPart() },
         onNext = { viewModel.next(it) },
         onInfoClick = { mainNavigationState.navigate(MainDestination.Info(it.vocabReference)) },
+        onKanjiClick = {
+            mainNavigationState.navigate(MainDestination.Info(InfoScreenData.Letter(it)))
+        },
         onSummaryItemClick = {mainNavigationState.navigate(MainDestination.Info(it.vocabReference))},
         onFeedback = {
             mainNavigationState.navigate(

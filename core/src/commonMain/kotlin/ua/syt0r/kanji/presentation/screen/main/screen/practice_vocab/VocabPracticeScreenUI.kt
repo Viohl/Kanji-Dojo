@@ -53,6 +53,7 @@ fun VocabPracticeScreenUI(
     onNext: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
+    onKanjiClick: (String) -> Unit,
     onFeedback: (JapaneseWord) -> Unit,
     navigateBack: () -> Unit,
     finishPractice: () -> Unit
@@ -120,7 +121,8 @@ fun VocabPracticeScreenUI(
                         onInfoClick = onInfoClick,
                         onFeedbackClick = onFeedback,
                         showSentenceFurigana = showSentenceFurigana,
-                        onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
+                        onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
+                        onKanjiClick = onKanjiClick
                     )
                 }
 
@@ -228,7 +230,8 @@ private fun ScreenReview(
     onInfoClick: (VocabReviewState) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit,
     showSentenceFurigana: Boolean,
-    onShowSentenceFuriganaChange: (Boolean) -> Unit
+    onShowSentenceFuriganaChange: (Boolean) -> Unit,
+    onKanjiClick: (String) -> Unit
 ) {
 
     Box(
@@ -244,7 +247,8 @@ private fun ScreenReview(
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
                     showSentenceFurigana = showSentenceFurigana,
-                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
+                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
+                    onKanjiClick = onKanjiClick
                 )
             }
 
@@ -258,7 +262,8 @@ private fun ScreenReview(
                     onInfoClick = { onInfoClick(currentState) },
                     onFeedbackClick = onFeedbackClick,
                     showSentenceFurigana = showSentenceFurigana,
-                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange
+                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
+                    onKanjiClick = onKanjiClick
                 )
             }
 

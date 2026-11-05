@@ -109,6 +109,36 @@ fun ItemNotesPracticeSection(
 }
 
 /**
+ * Read-only notes on a kanji, labelled with it, for screens showing a word. Draws nothing when the
+ * kanji has no notes. Only call this once the answer has been revealed.
+ */
+@Composable
+fun LetterNotesSummary(
+    character: String,
+    modifier: Modifier = Modifier,
+    notesManager: NotesManager = koinInject()
+) {
+    val strings = resolveString { notes }
+    val target = remember(character) { NoteTarget.letter(character) }
+    val notes = rememberItemNotes(target, notesManager).value ?: return
+    if (notes.mine == null && notes.claude == null) return
+
+    Column(
+        modifier = modifier.widthIn(max = 400.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        notes.mine?.let {
+            NoteLabel("$character · ${strings.myNoteLabel}")
+            CollapsibleNoteText(text = it.text, resetKey = target)
+        }
+        notes.claude?.let {
+            NoteLabel("$character · ${strings.claudeLabel}")
+            CollapsibleNoteText(text = it.text, resetKey = target)
+        }
+    }
+}
+
+/**
  * Notes section of the info screen: my note is edited inline and saved when editing finishes
  * (focus lost, leaving the screen, or a pause in typing); Claude's note is read-only.
  */

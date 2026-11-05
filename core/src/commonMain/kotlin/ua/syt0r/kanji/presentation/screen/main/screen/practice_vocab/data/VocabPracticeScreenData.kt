@@ -85,6 +85,7 @@ sealed interface VocabReviewState {
         val noFuriganaReading: FuriganaString
         val exampleSentence: VocabExampleSentence?
         val speechText: String
+        val kanji: List<VocabWordKanji>
         val showMeaningInFront: Boolean
         val showAnswer: State<Boolean>
     }
@@ -108,6 +109,7 @@ sealed interface VocabReviewState {
         /** Only for showing once [isRevealed]. */
         val exampleSentence: VocabExampleSentence?
         val speechText: String
+        val kanji: List<VocabWordKanji>
 
         /** The answer given for [currentPart], for marking its options after the last part. */
         val selectedAnswer: State<SelectedReadingAnswer?>
@@ -159,6 +161,12 @@ data class SelectedReadingAnswer(
 ) {
     val isCorrect = selected == correct
 }
+
+/** A kanji of the word, with the radicals it is made of. */
+data class VocabWordKanji(
+    val character: String,
+    val radicals: List<String>
+)
 
 data class VocabExampleSentence(
     val text: String,
