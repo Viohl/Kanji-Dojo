@@ -57,6 +57,7 @@ import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.info.ItemDeckLink
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenPaddedListIndex
 import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabInfoData
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSection
@@ -67,7 +68,8 @@ fun VocabInfoUI(
     vocabData: VocabInfoData,
     listState: LazyListState,
     listSpacerState: ExtraListSpacerState,
-    onLetterClick: (String) -> Unit
+    onLetterClick: (String) -> Unit,
+    onDeckClick: (ItemDeckLink) -> Unit
 ) {
 
     val senseExpanded = rememberSaveable { mutableStateOf(true) }
@@ -98,6 +100,9 @@ fun VocabInfoUI(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                     )
                 }
+
+                itemHistorySections(vocabData.history, onDeckClick)
+
 
                 expandableSenseSection(
                     senseList = vocabData.senseList,
@@ -142,6 +147,9 @@ fun VocabInfoUI(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                         )
                     }
+
+                    itemHistorySections(vocabData.history, onDeckClick)
+
 
                     expandableSenseSection(
                         senseList = vocabData.senseList,

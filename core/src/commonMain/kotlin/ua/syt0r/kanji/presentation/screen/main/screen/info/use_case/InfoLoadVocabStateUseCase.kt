@@ -14,7 +14,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabInfoData
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 
 class InfoLoadVocabStateUseCase(
-    private val appDataRepository: AppDataRepository
+    private val appDataRepository: AppDataRepository,
+    private val itemHistoryUseCase: InfoLoadItemHistoryUseCase
 ) : InfoScreenContract.LoadVocabStateUseCase {
 
     override suspend fun invoke(
@@ -62,6 +63,11 @@ class InfoLoadVocabStateUseCase(
             senseList = matchingSenses,
             detailedJapaneseWord = detailedWord,
             sentences = sentencePaginateable,
+            history = itemHistoryUseCase.forWord(
+                wordId = targetWord.id,
+                kanji = reading.kanjiReading,
+                kana = reading.kanaReading
+            ),
             noteTarget = when {
                 // Same key the practice screens use for the deck card this screen was opened from
                 data.kanaReading != null -> data.toNoteTarget()

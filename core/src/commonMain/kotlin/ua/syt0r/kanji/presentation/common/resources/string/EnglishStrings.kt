@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.common.resources.string
 
+import ua.syt0r.kanji.core.srs.SrsPracticeType
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -74,6 +76,7 @@ object EnglishStrings : Strings {
     override val speech: SpeechStrings = EnglishSpeechStrings
     override val wordReading: WordReadingStrings = EnglishWordReadingStrings
     override val textAnalysis: TextAnalysisStrings = EnglishTextAnalysisStrings
+    override val infoExtras: InfoExtrasStrings = EnglishInfoExtrasStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -976,4 +979,48 @@ object EnglishTextAnalysisStrings : TextAnalysisStrings {
     override val lookupNoJapanese: String = "No Japanese in the selected text"
     override val paste: String = "Paste"
     override val pasteEmpty: String = "There is no text on the clipboard"
+}
+
+object EnglishInfoExtrasStrings : InfoExtrasStrings {
+    override val vocabGroupOn: (String) -> String = { "On: $it" }
+    override val vocabGroupKun: (String) -> String = { "Kun: $it" }
+    override val vocabGroupOther: String = "Other"
+    override val historyTitle: String = "My history"
+    override val historyEmpty: String = "You haven't practised this yet"
+    override val practiceTypeName: (SrsPracticeType) -> String = {
+        when (it) {
+            SrsPracticeType.LetterWriting -> "Writing"
+            SrsPracticeType.LetterReading -> "Reading"
+            SrsPracticeType.VocabFlashcard -> "Flashcard"
+            SrsPracticeType.VocabReadingPicker -> "Reading picker"
+            SrsPracticeType.VocabWriting -> "Writing"
+        }
+    }
+    override val status: (FsrsCardStatus) -> String = {
+        when (it) {
+            FsrsCardStatus.New -> "New"
+            FsrsCardStatus.Learning -> "Learning"
+            FsrsCardStatus.Review -> "Review"
+            FsrsCardStatus.Relearning -> "Relearning"
+        }
+    }
+    override val due: (String) -> String = { "Due $it" }
+    override val lapses: (Int) -> String = { "$it lapses" }
+    override val reviews: (Long) -> String = { "$it reviews" }
+    override val passRate: (Int?) -> String = { if (it == null) "No pass rate yet" else "Pass rate $it%" }
+    override val lastReviews: String = "Last reviews"
+    override val reviewLine: (String, String, String) -> String = { date, grade, seconds ->
+        "$date  $grade  $seconds s"
+    }
+    override val gradeName: (Int) -> String = {
+        when (it) {
+            1 -> "Again"
+            2 -> "Hard"
+            3 -> "Good"
+            4 -> "Easy"
+            else -> it.toString()
+        }
+    }
+    override val decksTitle: String = "In my decks"
+    override val lookalikesTitle: String = "Lookalikes"
 }

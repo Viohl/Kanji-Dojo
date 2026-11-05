@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.common.resources.string
 
+import ua.syt0r.kanji.core.srs.SrsPracticeType
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -88,6 +90,7 @@ interface Strings {
     val speech: SpeechStrings
     val wordReading: WordReadingStrings
     val textAnalysis: TextAnalysisStrings
+    val infoExtras: InfoExtrasStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -781,4 +784,23 @@ interface TextAnalysisStrings {
     val lookupNoJapanese: String
     val paste: String
     val pasteEmpty: String
+}
+
+interface InfoExtrasStrings {
+    val vocabGroupOn: (reading: String) -> String
+    val vocabGroupKun: (reading: String) -> String
+    val vocabGroupOther: String
+    val historyTitle: String
+    val historyEmpty: String
+    val practiceTypeName: (SrsPracticeType) -> String
+    val status: (FsrsCardStatus) -> String
+    val due: (date: String) -> String
+    val lapses: (Int) -> String
+    val reviews: (Long) -> String
+    val passRate: (percent: Int?) -> String
+    val lastReviews: String
+    val reviewLine: (date: String, grade: String, seconds: String) -> String
+    val gradeName: (Int) -> String
+    val decksTitle: String
+    val lookalikesTitle: String
 }

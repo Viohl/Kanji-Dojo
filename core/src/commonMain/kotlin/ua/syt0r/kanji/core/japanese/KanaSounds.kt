@@ -137,3 +137,17 @@ fun kanjiReadingForms(rawReading: String): List<String> {
         .filter { it.isNotEmpty() }
         .distinct()
 }
+
+/**
+ * How a reading's sound can change inside a word: voiced or unvoiced first mora (rendaku), and the
+ * ending turned into small っ (がく to がっ), also together. Not including the reading itself.
+ */
+fun String.compoundSoundChangeForms(): List<String> = buildList {
+    val reading = this@compoundSoundChangeForms
+    if (reading.isEmpty()) return@buildList
+    val firstMoraForms = reading.otherFirstMoraForms()
+    addAll(firstMoraForms)
+    (listOf(reading) + firstMoraForms).forEach { form ->
+        if (form.length > 1 && form.last() in GEMINATING_ENDINGS) add(form.dropLast(1) + "っ")
+    }
+}

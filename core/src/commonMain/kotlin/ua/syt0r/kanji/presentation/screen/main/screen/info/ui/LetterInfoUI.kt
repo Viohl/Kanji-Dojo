@@ -29,7 +29,9 @@ import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalUI
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.info.ItemDeckLink
 import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
+import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabReadingGroup
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSentenceSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableVocabSection
@@ -40,7 +42,8 @@ fun LetterInfoUI(
     listState: LazyListState,
     listSpacerState: ExtraListSpacerState,
     onFuriganaClick: (String) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
+    onDeckClick: (ItemDeckLink) -> Unit
 ) {
 
     var wordToAddToDeck by remember { mutableStateOf<JapaneseWord?>(null) }
@@ -67,6 +70,13 @@ fun LetterInfoUI(
 
     val vocab = letterData.vocab.collectAsState()
     val sentences = letterData.sentences.collectAsState()
+
+    val readingGroups = remember(letterData) {
+        (letterData as? LetterInfoData.Kanji)?.let { kanji ->
+            kanji.on.map { VocabReadingGroup(it, isOn = true) } +
+                    kanji.kun.map { VocabReadingGroup(it, isOn = false) }
+        }.orEmpty()
+    }
 
     val letterHeading: LazyListScope.(LetterInfoData) -> Unit
 
@@ -116,11 +126,12 @@ fun LetterInfoUI(
         ) {
 
             letterHeading(letterData)
-            letterNotes(letterData)
+            letterNotes(letterData, onFuriganaClick, onDeckClick)
 
             infoScreenExpandableVocabSection(
                 expanded = vocabExpanded,
                 paginateable = vocab,
+                readingGroups = readingGroups,
                 onWordClick = onWordClick,
                 onFuriganaClick = onFuriganaClick,
                 addWordToVocabDeckClick = { wordToAddToDeck = it }
@@ -149,7 +160,7 @@ fun LetterInfoUI(
                     .fillMaxHeight()
             ) {
                 letterHeading(letterData)
-                letterNotes(letterData)
+                letterNotes(letterData, onFuriganaClick, onDeckClick)
                 listSpacerState.ExtraSpacer(this)
             }
 
@@ -163,6 +174,7 @@ fun LetterInfoUI(
                 infoScreenExpandableVocabSection(
                     expanded = vocabExpanded,
                     paginateable = vocab,
+                    readingGroups = readingGroups,
                     onWordClick = onWordClick,
                     onFuriganaClick = onFuriganaClick,
                     addWordToVocabDeckClick = { wordToAddToDeck = it }
@@ -183,11 +195,19 @@ fun LetterInfoUI(
 
 }
 
-private fun LazyListScope.letterNotes(letterData: LetterInfoData) {
+private fun LazyListScope.letterNotes(
+    letterData: LetterInfoData,
+    onLetterClick: (String) -> Unit,
+    onDeckClick: (ItemDeckLink) -> Unit
+) {
     item(key = "notes") {
         ItemNotesInfoSection(
             target = NoteTarget.letter(letterData.character),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
         )
     }
+    if (letterData is LetterInfoData.Kanji) {
+        lookalikesSection(letterData.lookalikes, onLetterClick)
+    }
+    itemHistorySections(letterData.history, onDeckClick)
 }

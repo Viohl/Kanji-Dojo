@@ -8,7 +8,11 @@ import ua.syt0r.kanji.core.app_data.data.CharacterRadical
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
+import ua.syt0r.kanji.core.japanese.LookalikeKanjiSource
 import ua.syt0r.kanji.core.japanese.getKanaInfo
+import ua.syt0r.kanji.core.japanese.placeKanjiReading
+import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterVocabItem
 import ua.syt0r.kanji.core.japanese.isKana
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.paginateable
@@ -23,7 +27,9 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
 class InfoLoadLetterStateUseCase(
     private val appDataRepository: AppDataRepository,
     private val characterClassifier: CharacterClassifier,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    private val itemHistoryUseCase: InfoLoadItemHistoryUseCase,
+    private val lookalikeKanjiSource: LookalikeKanjiSource
 ) : InfoScreenContract.LoadLetterStateUseCase {
 
     companion object {
@@ -59,8 +65,9 @@ class InfoLoadLetterStateUseCase(
             strokes = getStrokes(character),
             kanaSystem = kanaInfo.classification,
             reading = kanaInfo.reading,
-            vocab = getPaginateableVocab(character, coroutineScope),
-            sentences = getPaginateableSentences(character, coroutineScope)
+            vocab = getPaginateableVocab(character, emptyList(), coroutineScope),
+            sentences = getPaginateableSentences(character, coroutineScope),
+            history = itemHistoryUseCase.forLetter(character)
         )
     }
 
@@ -107,8 +114,11 @@ class InfoLoadLetterStateUseCase(
                 }
             ),
             displayRadicals = radicals.map { it.radical }.distinct(),
-            vocab = getPaginateableVocab(character, coroutineScope),
-            sentences = getPaginateableSentences(character, coroutineScope)
+            lookalikes = runCatching { lookalikeKanjiSource.getLookalikes(character) }
+                .getOrDefault(emptyList()),
+            vocab = getPaginateableVocab(character, onReadings + kunReadings, coroutineScope),
+            sentences = getPaginateableSentences(character, coroutineScope),
+            history = itemHistoryUseCase.forLetter(character)
         )
     }
 
@@ -120,8 +130,10 @@ class InfoLoadLetterStateUseCase(
         .getRadicalsInCharacter(character)
         .sortedBy { it.strokesCount }
 
+    /** [readings] are the letter's raw readings, to say which one each word uses. */
     private suspend fun getPaginateableVocab(
         letter: String,
+        readings: List<String>,
         coroutineScope: CoroutineScope
     ) = paginateable(
         coroutineScope = coroutineScope,
@@ -131,9 +143,26 @@ class InfoLoadLetterStateUseCase(
                 text = letter,
                 offset = offset,
                 limit = InfoScreenContract.ListPageItemsCount
-            )
+            ).map { LetterVocabItem(it, placeReading(letter, it, readings)) }
         }
     )
+
+    private suspend fun placeReading(
+        letter: String,
+        word: JapaneseWord,
+        readings: List<String>
+    ): String? {
+        if (readings.isEmpty()) return null
+        val reading = word.reading
+        var furigana = reading.furigana
+        if (furigana == null || furigana.compounds.none { it.annotation != null }) {
+            // Same fallback the practice screens use for a word the dictionary has no furigana for
+            furigana = reading.kanjiReading?.let {
+                runCatching { appDataRepository.getAlignedFurigana(it, reading.kanaReading) }.getOrNull()
+            }
+        }
+        return placeKanjiReading(letter, furigana, readings)
+    }
 
     private suspend fun getPaginateableSentences(
         character: String,

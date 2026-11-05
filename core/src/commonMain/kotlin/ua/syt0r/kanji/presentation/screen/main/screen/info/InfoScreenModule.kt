@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.info
 
 import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.info.use_case.InfoLoadItemHistoryUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.info.use_case.InfoLoadLetterStateUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.info.use_case.InfoLoadVocabStateUseCase
 
@@ -11,13 +12,26 @@ val infoScreenModule = module {
         InfoLoadLetterStateUseCase(
             appDataRepository = get(),
             characterClassifier = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            itemHistoryUseCase = get(),
+            lookalikeKanjiSource = get()
+        )
+    }
+
+    factory {
+        InfoLoadItemHistoryUseCase(
+            fsrsCardRepository = get(),
+            reviewHistoryRepository = get(),
+            letterPracticeRepository = get(),
+            vocabPracticeRepository = get(),
+            appPreferences = get()
         )
     }
 
     factory<InfoScreenContract.LoadVocabStateUseCase> {
         InfoLoadVocabStateUseCase(
-            appDataRepository = get()
+            appDataRepository = get(),
+            itemHistoryUseCase = get()
         )
     }
 

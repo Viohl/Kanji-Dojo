@@ -9,6 +9,10 @@ import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.core.notes.NoteTarget
+import ua.syt0r.kanji.core.srs.SrsPracticeType
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
+import kotlinx.datetime.LocalDate
+import kotlin.time.Duration
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalsSectionData
 
@@ -39,21 +43,58 @@ fun JapaneseWord.toInfoScreenData() = InfoScreenData.Vocab(
     kanaReading = reading.kanaReading
 )
 
+/** A word on a letter's screen. [kanjiReading] is the letter's reading it uses, if that could be told. */
+data class LetterVocabItem(
+    val word: JapaneseWord,
+    val kanjiReading: String? = null
+)
+
+data class CardHistory(
+    val practiceType: SrsPracticeType,
+    val status: FsrsCardStatus?,
+    val dueDate: LocalDate?,
+    val lapses: Int,
+    val reviewCount: Long,
+    /** Hard, Good and Easy count as passes; null with no reviews. */
+    val passRatePercent: Int?,
+    /** Newest first */
+    val recentReviews: List<RecentReview>
+)
+
+data class RecentReview(
+    val date: LocalDate,
+    val grade: Int,
+    val answerTime: Duration
+)
+
+data class ItemDeckLink(
+    val id: Long,
+    val name: String,
+    val isLetterDeck: Boolean
+)
+
+data class ItemHistoryData(
+    val cards: List<CardHistory>,
+    val decks: List<ItemDeckLink>
+)
+
 sealed interface LetterInfoData {
 
     val character: String
     val strokes: List<Path>
 
-    val vocab: Paginateable<JapaneseWord>
+    val vocab: Paginateable<LetterVocabItem>
     val sentences: Paginateable<Sentence>
+    val history: ItemHistoryData
 
     data class Kana(
         override val character: String,
         override val strokes: List<Path>,
         val kanaSystem: CharacterClassification.Kana,
         val reading: KanaReading,
-        override val vocab: Paginateable<JapaneseWord>,
-        override val sentences: Paginateable<Sentence>
+        override val vocab: Paginateable<LetterVocabItem>,
+        override val sentences: Paginateable<Sentence>,
+        override val history: ItemHistoryData
     ) : LetterInfoData
 
     data class Kanji(
@@ -67,8 +108,10 @@ sealed interface LetterInfoData {
         val frequency: Int?,
         val radicalsSectionData: KanjiRadicalsSectionData,
         val displayRadicals: List<String>,
-        override val vocab: Paginateable<JapaneseWord>,
-        override val sentences: Paginateable<Sentence>
+        val lookalikes: List<String>,
+        override val vocab: Paginateable<LetterVocabItem>,
+        override val sentences: Paginateable<Sentence>,
+        override val history: ItemHistoryData
     ) : LetterInfoData
 
 }
@@ -78,7 +121,8 @@ data class VocabInfoData(
     val senseList: List<Sense>,
     val detailedJapaneseWord: DetailedJapaneseWord,
     val sentences: Paginateable<Sentence>,
-    val noteTarget: NoteTarget
+    val noteTarget: NoteTarget,
+    val history: ItemHistoryData
 ) {
 
     data class Sense(

@@ -38,6 +38,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -90,7 +91,8 @@ fun InfoScreenUI(
     state: State<ScreenState>,
     onUpButtonClick: () -> Unit,
     onLetterClick: (String) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
+    onDeckClick: (ItemDeckLink) -> Unit
 ) {
 
     ScreenLayout(
@@ -111,7 +113,8 @@ fun InfoScreenUI(
                 listState = listState,
                 listSpacerState = listSpacerState,
                 onFuriganaClick = onLetterClick,
-                onWordClick = onWordClick
+                onWordClick = onWordClick,
+                onDeckClick = onDeckClick
             )
         },
         vocab = { data, listState, listSpacerState ->
@@ -119,7 +122,8 @@ fun InfoScreenUI(
                 vocabData = data,
                 listState = listState,
                 listSpacerState = listSpacerState,
-                onLetterClick = onLetterClick
+                onLetterClick = onLetterClick,
+                onDeckClick = onDeckClick
             )
         },
         noData = {
@@ -351,9 +355,13 @@ private fun ExpandableSectionHeader(
 
 }
 
+/** One of a kanji's readings, under which the words that use it are listed. */
+data class VocabReadingGroup(val reading: String, val isOn: Boolean)
+
 fun LazyListScope.infoScreenExpandableVocabSection(
     expanded: MutableState<Boolean>,
-    paginateable: PaginateableState<JapaneseWord>,
+    paginateable: PaginateableState<LetterVocabItem>,
+    readingGroups: List<VocabReadingGroup>,
     onWordClick: (JapaneseWord) -> Unit,
     addWordToVocabDeckClick: (JapaneseWord) -> Unit,
     onFuriganaClick: (String) -> Unit
@@ -364,28 +372,76 @@ fun LazyListScope.infoScreenExpandableVocabSection(
         headerCount = paginateable.total,
         expanded = expanded,
         expandedContent = {
-            paginateableContent(
-                paginateable = paginateable,
-                item = { index, word ->
-                    JapaneseWordUI(
-                        index = index,
-                        headline = {
-                            SelectionContainer {
-                                FuriganaWordHeadline(
-                                    reading = word.reading,
-                                    glossary = word.combinedGlossary(),
-                                    onFuriganaClick = onFuriganaClick
-                                )
-                            }
-                        },
-                        onClick = { onWordClick(word) },
-                        addWordToVocabDeckClick = { addWordToVocabDeckClick(word) }
-                    )
-                }
-            )
+            val wordItem: @Composable (Int, JapaneseWord) -> Unit = { index, word ->
+                JapaneseWordUI(
+                    index = index,
+                    headline = {
+                        SelectionContainer {
+                            FuriganaWordHeadline(
+                                reading = word.reading,
+                                glossary = word.combinedGlossary(),
+                                onFuriganaClick = onFuriganaClick
+                            )
+                        }
+                    },
+                    onClick = { onWordClick(word) },
+                    addWordToVocabDeckClick = { addWordToVocabDeckClick(word) }
+                )
+            }
+
+            if (readingGroups.isEmpty()) {
+                paginateableContent(
+                    paginateable = paginateable,
+                    item = { index, item -> wordItem(index, item.word) }
+                )
+            } else {
+                groupedVocabContent(paginateable, readingGroups, wordItem)
+            }
         }
     )
 
+}
+
+/** The words loaded so far under each reading of the kanji, then those that couldn't be placed. */
+private fun LazyListScope.groupedVocabContent(
+    paginateable: PaginateableState<LetterVocabItem>,
+    readingGroups: List<VocabReadingGroup>,
+    wordItem: @Composable (Int, JapaneseWord) -> Unit
+) {
+    val loaded = paginateable.list
+    val knownReadings = readingGroups.map { it.reading }.toSet()
+    val groups: List<Pair<VocabReadingGroup?, List<LetterVocabItem>>> =
+        readingGroups.map { group -> group to loaded.filter { it.kanjiReading == group.reading } } +
+                (null to loaded.filter { it.kanjiReading == null || it.kanjiReading !in knownReadings })
+
+    groups.forEach { (group, words) ->
+        if (words.isEmpty()) return@forEach
+        item(key = "vocab_group_${group?.reading ?: "other"}") {
+            val strings = resolveString { infoExtras }
+            Text(
+                text = when {
+                    group == null -> strings.vocabGroupOther
+                    group.isOn -> strings.vocabGroupOn(group.reading)
+                    else -> strings.vocabGroupKun(group.reading)
+                },
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+        }
+        itemsIndexed(words, key = { _, item -> "vocab_${group?.reading}_${item.word.id}_${item.word.reading.kanaReading}_${item.word.reading.kanjiReading}" }) { index, item ->
+            wordItem(index, item.word)
+        }
+    }
+
+    if (paginateable.canLoadMore) {
+        item {
+            CircularProgressIndicator(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(vertical = 16.dp)
+                    .wrapContentSize()
+            )
+        }
+    }
 }
 
 fun LazyListScope.infoScreenExpandableSentenceSection(

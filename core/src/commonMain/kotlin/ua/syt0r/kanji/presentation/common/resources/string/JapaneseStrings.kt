@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.common.resources.string
 
+import ua.syt0r.kanji.core.srs.SrsPracticeType
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -71,6 +73,7 @@ object JapaneseStrings : Strings {
     override val speech: SpeechStrings = JapaneseSpeechStrings
     override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
     override val textAnalysis: TextAnalysisStrings = JapaneseTextAnalysisStrings
+    override val infoExtras: InfoExtrasStrings = JapaneseInfoExtrasStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -917,4 +920,48 @@ object JapaneseTextAnalysisStrings : TextAnalysisStrings {
     override val lookupNoJapanese: String = "選んだテキストに日本語がありません"
     override val paste: String = "貼り付け"
     override val pasteEmpty: String = "クリップボードにテキストがありません"
+}
+
+object JapaneseInfoExtrasStrings : InfoExtrasStrings {
+    override val vocabGroupOn: (String) -> String = { "音読み: $it" }
+    override val vocabGroupKun: (String) -> String = { "訓読み: $it" }
+    override val vocabGroupOther: String = "その他"
+    override val historyTitle: String = "学習履歴"
+    override val historyEmpty: String = "まだ練習していません"
+    override val practiceTypeName: (SrsPracticeType) -> String = {
+        when (it) {
+            SrsPracticeType.LetterWriting -> "書き"
+            SrsPracticeType.LetterReading -> "読み"
+            SrsPracticeType.VocabFlashcard -> "フラッシュカード"
+            SrsPracticeType.VocabReadingPicker -> "読み選択"
+            SrsPracticeType.VocabWriting -> "書き"
+        }
+    }
+    override val status: (FsrsCardStatus) -> String = {
+        when (it) {
+            FsrsCardStatus.New -> "新規"
+            FsrsCardStatus.Learning -> "学習中"
+            FsrsCardStatus.Review -> "復習"
+            FsrsCardStatus.Relearning -> "再学習中"
+        }
+    }
+    override val due: (String) -> String = { "期限 $it" }
+    override val lapses: (Int) -> String = { "忘却 $it 回" }
+    override val reviews: (Long) -> String = { "復習 $it 回" }
+    override val passRate: (Int?) -> String = { if (it == null) "正答率なし" else "正答率 $it%" }
+    override val lastReviews: String = "直近の復習"
+    override val reviewLine: (String, String, String) -> String = { date, grade, seconds ->
+        "$date  $grade  $seconds 秒"
+    }
+    override val gradeName: (Int) -> String = {
+        when (it) {
+            1 -> "もう一度"
+            2 -> "難しい"
+            3 -> "良い"
+            4 -> "簡単"
+            else -> it.toString()
+        }
+    }
+    override val decksTitle: String = "所属デッキ"
+    override val lookalikesTitle: String = "似ている漢字"
 }
