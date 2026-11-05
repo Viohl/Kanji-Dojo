@@ -274,4 +274,10 @@ class AppPreferences(
         initialValue = { null }
     )
 
+    override val dismissedClaudeSuggestionIds: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "dismissed_claude_suggestion_ids",
+        initialValue = { emptySet() }
+    )
+
 }

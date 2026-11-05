@@ -65,6 +65,7 @@ object JapaneseStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
+    override val claudeSets: ClaudeSetsStrings = JapaneseClaudeSetsStrings
     override val flags: FlagStrings = JapaneseFlagStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
     override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
@@ -835,4 +836,15 @@ object JapaneseWordReadingStrings : WordReadingStrings {
     }
     override val changeConfirmAccept: String = "変更する"
     override val changeConfirmCancel: String = "今の読みのままにする"
+}
+
+object JapaneseClaudeSetsStrings : ClaudeSetsStrings {
+    override val sectionTitle: String = "Claudeから"
+    override val setSummary: (Int, Int, Int) -> String = { matched, total, due ->
+        "${total}件中${matched}件がカードと一致、${due}件が復習待ち"
+    }
+    override val setNothingMatched: (Int) -> String = { total -> "${total}件のどれもカードと一致しません" }
+    override val chooseTypeTitle: String = "練習の種類"
+    override val chooseTypeOption: (String, Int) -> String = { type, count -> "$type（${count}）" }
+    override val chooseTypeCancel: String = "キャンセル"
 }

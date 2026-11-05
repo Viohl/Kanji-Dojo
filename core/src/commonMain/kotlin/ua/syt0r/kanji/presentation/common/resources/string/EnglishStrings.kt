@@ -68,6 +68,7 @@ object EnglishStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
+    override val claudeSets: ClaudeSetsStrings = EnglishClaudeSetsStrings
     override val flags: FlagStrings = EnglishFlagStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
     override val wordReading: WordReadingStrings = EnglishWordReadingStrings
@@ -890,4 +891,18 @@ object EnglishWordReadingStrings : WordReadingStrings {
     }
     override val changeConfirmAccept: String = "Change reading"
     override val changeConfirmCancel: String = "Keep the current reading"
+}
+
+object EnglishClaudeSetsStrings : ClaudeSetsStrings {
+    override val sectionTitle: String = "From Claude"
+    override val setSummary: (Int, Int, Int) -> String = { matched, total, due ->
+        "$matched of $total items matched your cards, $due due"
+    }
+    override val setNothingMatched: (Int) -> String = { total ->
+        if (total == 1) "The item doesn't match any of your cards"
+        else "None of the $total items match your cards"
+    }
+    override val chooseTypeTitle: String = "Practise as"
+    override val chooseTypeOption: (String, Int) -> String = { type, count -> "$type ($count)" }
+    override val chooseTypeCancel: String = "Cancel"
 }

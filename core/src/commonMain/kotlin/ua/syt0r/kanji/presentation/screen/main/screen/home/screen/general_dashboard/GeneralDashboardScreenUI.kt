@@ -104,6 +104,7 @@ import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.ClaudeSetsSection
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.TutorialDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCard
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
@@ -123,7 +124,8 @@ fun GeneralDashboardScreenUI(
     downloadsClick: () -> Unit,
     socialClick: (SocialButton) -> Unit,
     textAnalysisClick: () -> Unit,
-    newFromClaudeClick: () -> Unit
+    newFromClaudeClick: () -> Unit,
+    navigateTo: (MainDestination) -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -146,6 +148,8 @@ fun GeneralDashboardScreenUI(
         Header(screenState)
 
         NewFromClaudeRow(onClick = newFromClaudeClick)
+
+        ClaudeSetsSection(navigate = navigateTo)
 
         ScreenDivider()
 

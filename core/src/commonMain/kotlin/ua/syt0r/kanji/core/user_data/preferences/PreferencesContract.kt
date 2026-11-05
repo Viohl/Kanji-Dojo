@@ -54,6 +54,9 @@ interface PreferencesContract {
         val pendingSessionExports: SuspendedProperty<PendingSessionExports?>
         val dailyBackupLastStudyDate: SuspendedProperty<String?>
 
+        /** Ids of the suggestions in claude-sets.json that I have dismissed. */
+        val dismissedClaudeSuggestionIds: SuspendedProperty<Set<String>>
+
         val speechEngine: SuspendedProperty<String?>
         val speechVoice: SuspendedProperty<String?>
 

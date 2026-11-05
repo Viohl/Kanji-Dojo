@@ -37,7 +37,8 @@ fun GeneralDashboardScreen(
         downloadsClick = { uriHandler.openUri(DownloadsUrl) },
         socialClick = { uriHandler.openUri(it.url) },
         textAnalysisClick = { mainNavigationState.navigate(MainDestination.TextAnalysis) },
-        newFromClaudeClick = { mainNavigationState.navigate(MainDestination.NewFromClaude) }
+        newFromClaudeClick = { mainNavigationState.navigate(MainDestination.NewFromClaude) },
+        navigateTo = { mainNavigationState.navigate(it) }
     )
 
 }

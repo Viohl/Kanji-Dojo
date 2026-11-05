@@ -10,6 +10,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import ua.syt0r.kanji.core.claude_sets.ClaudeSetsManager
 import ua.syt0r.kanji.core.flags.ItemFlagManager
 import ua.syt0r.kanji.core.folder_sync.DailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionExporter
@@ -27,6 +28,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
     private val themeManager by inject<ThemeManager>()
     private val notesManager by inject<NotesManager>()
     private val itemFlagManager by inject<ItemFlagManager>()
+    private val claudeSetsManager by inject<ClaudeSetsManager>()
     private val sessionExporter by inject<PracticeSessionExporter>()
     private val dailyFolderBackup by inject<DailyFolderBackup>()
     private val letterSrsManager by inject<LetterSrsManager>()
@@ -55,6 +57,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
         // App start and every return to the foreground
         notesManager.onAppForeground()
         itemFlagManager.onAppForeground()
+        claudeSetsManager.onAppForeground()
         sessionExporter.onAppStart()
         dailyFolderBackup.onAppForeground()
         // A voice may have been installed in Android's settings

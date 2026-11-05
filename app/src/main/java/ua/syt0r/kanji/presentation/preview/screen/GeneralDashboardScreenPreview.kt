@@ -48,7 +48,8 @@ private fun Preview() {
                 downloadsClick = {},
                 socialClick = {},
                 textAnalysisClick = {},
-                newFromClaudeClick = {}
+                newFromClaudeClick = {},
+                navigateTo = {}
             )
         }
     }

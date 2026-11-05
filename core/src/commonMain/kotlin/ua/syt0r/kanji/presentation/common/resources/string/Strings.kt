@@ -82,6 +82,7 @@ interface Strings {
 
     val info: InfoScreenStrings
     val notes: NotesStrings
+    val claudeSets: ClaudeSetsStrings
     val flags: FlagStrings
     val speech: SpeechStrings
     val wordReading: WordReadingStrings
@@ -701,4 +702,13 @@ interface WordReadingStrings {
     val changeConfirmMessage: (word: String, newReading: String) -> String
     val changeConfirmAccept: String
     val changeConfirmCancel: String
+}
+
+interface ClaudeSetsStrings {
+    val sectionTitle: String
+    val setSummary: (matched: Int, total: Int, due: Int) -> String
+    val setNothingMatched: (total: Int) -> String
+    val chooseTypeTitle: String
+    val chooseTypeOption: (type: String, count: Int) -> String
+    val chooseTypeCancel: String
 }
