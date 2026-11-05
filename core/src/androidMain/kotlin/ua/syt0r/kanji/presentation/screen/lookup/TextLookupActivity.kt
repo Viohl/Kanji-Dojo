@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import ua.syt0r.kanji.core.japanese.analysis.TextLookupResolver
 import ua.syt0r.kanji.core.japanese.analysis.TextLookupTarget
+import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.common.resources.string.getStrings
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -31,6 +32,7 @@ class TextLookupActivity : AppCompatActivity() {
 
     private val resolver by inject<TextLookupResolver>()
     private val themeManager by inject<ThemeManager>()
+    private val notesManager by inject<NotesManager>()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +67,18 @@ class TextLookupActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Claude's notes shown on a word's screen should be current, also on a cold start
+        notesManager.onAppForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Writes out a note typed here without waiting for the batch delay
+        notesManager.onAppBackground()
     }
 
     private fun Intent.lookupText(): String? {

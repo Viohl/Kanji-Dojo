@@ -2,6 +2,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.SqlDelightAppDataRepository
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
 import ua.syt0r.kanji.core.japanese.analysis.AnalysedSegment
@@ -81,6 +82,16 @@ class JapaneseTextAnalysisTest {
     }
 
     @Test
+    fun baseReadingFollowsTheReadingInContext() = runBlocking {
+        val analyzer = JapaneseTextAnalyzer(tokenizer, noDictionary)
+        val words = analyzer.analyze("席が空いた。来ない。").segments
+            .filterIsInstance<AnalysedSegment.Word>().associate { it.word.surface to it.word }
+        // 空く on its own reads すく; here it is あく
+        assertEquals("あく", words.getValue("空いた").baseReading)
+        assertEquals("くる", words.getValue("来ない").baseReading)
+    }
+
+    @Test
     fun contentWordsMatchTheDictionary() {
         assumeTrue(dictionaryFile.isFile) { "No bundled dictionary at $dictionaryFile" }
         val driver = JdbcSqliteDriver("jdbc:sqlite:${dictionaryFile.absolutePath}?open_mode=1")
@@ -119,6 +130,11 @@ class JapaneseTextAnalysisTest {
 
     private companion object {
         val tokenizer = KuromojiTokenizer()
+
+        /** Every lookup fails, so only the tokeniser's side is tested. */
+        val noDictionary = java.lang.reflect.Proxy.newProxyInstance(
+            AppDataRepository::class.java.classLoader, arrayOf(AppDataRepository::class.java)
+        ) { _, method, _ -> error("No dictionary: ${method.name}") } as AppDataRepository
     }
 
 }

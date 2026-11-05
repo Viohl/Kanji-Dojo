@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.core
 
+import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisContract
 import ua.syt0r.kanji.core.japanese.analysis.TextLookupResolver
 import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
 import kotlinx.serialization.json.Json
@@ -106,7 +107,12 @@ val coreModule = module {
 
     single { JapaneseTextAnalyzer(tokenizer = get(), appDataRepository = get()) }
 
-    factory { TextLookupResolver(appDataRepository = get()) }
+    factory {
+        TextLookupResolver(
+            appDataRepository = get(),
+            maxTextLength = TextAnalysisContract.INPUT_LIMIT
+        )
+    }
 
     single<Json> { Json.Default }
 

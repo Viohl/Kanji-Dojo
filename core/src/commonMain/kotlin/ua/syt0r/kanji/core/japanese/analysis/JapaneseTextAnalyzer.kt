@@ -58,13 +58,16 @@ class JapaneseTextAnalyzer(
     }
 
     /**
-     * The reading of a conjugated word's base form, from reading the base form on its own, which
-     * also gets irregular verbs right (来 read き gives 来る read くる). The estimate from the
-     * kana ending is kept if that fails.
+     * The reading of a conjugated word's base form. The estimate from the kana ending keeps the
+     * reading chosen in context (空いた read あいた gives 空く read あく, where 空く alone reads すく),
+     * so it comes first. 来る conjugates irregularly (来ない is こない), so its base form is read on
+     * its own instead, as is any word the estimate can't handle.
      */
     private suspend fun AnalysedWord.withBaseReading(cache: MutableMap<String, String?>): AnalysedWord {
         if (!isContentWord || baseForm == surface) return this
         if (!baseForm.any { it.isKanji() }) return copy(baseReading = baseForm)
+        val isIrregular = baseForm.endsWith("来る")
+        if (baseReading != null && !isIrregular) return this
         val reading = if (baseForm in cache) cache[baseForm] else {
             val tokens = tokenizer.tokenize(baseForm).filter { it.partOfSpeech.isNotEmpty() }
             tokens.singleOrNull()

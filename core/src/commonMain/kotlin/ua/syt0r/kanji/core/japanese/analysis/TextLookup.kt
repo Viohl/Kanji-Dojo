@@ -21,8 +21,13 @@ sealed interface TextLookupTarget {
 
 }
 
+/**
+ * [maxTextLength] caps longer text, which travels to the analysis screen as a navigation argument
+ * and is saved with its state; the screen analyses no more than that anyway.
+ */
 class TextLookupResolver(
-    private val appDataRepository: AppDataRepository
+    private val appDataRepository: AppDataRepository,
+    private val maxTextLength: Int = 2000
 ) {
 
     suspend fun resolve(input: String): TextLookupTarget {
@@ -30,7 +35,7 @@ class TextLookupResolver(
         if (text.none { it.isKana() || it.isKanji() || it == '々' }) return TextLookupTarget.NoJapanese
         if (text.length == 1 && text.first().isKanji()) return TextLookupTarget.Kanji(text)
         val word = findExactWord(text)
-        return if (word != null) TextLookupTarget.Word(word) else TextLookupTarget.Text(text)
+        return if (word != null) TextLookupTarget.Word(word) else TextLookupTarget.Text(text.take(maxTextLength))
     }
 
     /** A word whose written form or reading is exactly [text]; the first entry if there are several. */
