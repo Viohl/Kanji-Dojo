@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.claude_sets.ClaudeSetsManager
+import ua.syt0r.kanji.core.claude_sets.ClaudeSuggestion
 import ua.syt0r.kanji.core.claude_sets.MatchedSetCard
 import ua.syt0r.kanji.core.claude_sets.PracticeSetSummary
 import ua.syt0r.kanji.core.srs.SrsPracticeType
@@ -88,7 +89,10 @@ fun ClaudeSetsSection(
     val sets by produceState(initialValue = emptyList<PracticeSetSummary>()) {
         manager.observePracticeSets().collect { value = it }
     }
-    if (sets.isEmpty()) return
+    val suggestions by produceState(initialValue = emptyList<ClaudeSuggestion>()) {
+        manager.observeSuggestions().collect { value = it }
+    }
+    if (sets.isEmpty() && suggestions.isEmpty()) return
 
     val strings = resolveString { claudeSets }
     var optionsToChoose by remember { mutableStateOf<List<SetPracticeOption>?>(null) }
@@ -142,6 +146,18 @@ fun ClaudeSetsSection(
             trailingContent = if (options.isEmpty()) null else {
                 { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
             }
+        )
+    }
+
+    suggestions.forEach { suggestion ->
+        AppListItem(
+            onClick = { navigate(MainDestination.ClaudeSuggestion(suggestion.id)) },
+            headlineContent = { Text(suggestion.title) },
+            supportingContent = {
+                val description = suggestion.description?.takeIf { it.isNotBlank() }
+                Text(listOfNotNull(description, strings.suggestionSummary(suggestion.words.size)).joinToString("\n"))
+            },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
         )
     }
 }

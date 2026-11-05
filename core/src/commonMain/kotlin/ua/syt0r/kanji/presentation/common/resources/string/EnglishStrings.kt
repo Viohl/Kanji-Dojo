@@ -905,4 +905,16 @@ object EnglishClaudeSetsStrings : ClaudeSetsStrings {
     override val chooseTypeTitle: String = "Practise as"
     override val chooseTypeOption: (String, Int) -> String = { type, count -> "$type ($count)" }
     override val chooseTypeCancel: String = "Cancel"
+    override val suggestionSummary: (Int) -> String = { "Suggested words: $it" }
+    override val suggestionDismiss: String = "Dismiss"
+    override val suggestionMissing: String = "This suggestion is no longer in the file"
+    override val suggestionAddSelected: (Int) -> String = { "Add $it to a deck" }
+    override val suggestionAlreadyInDeck: String = "Already in a deck"
+    override val suggestionCantAdd: String = "No reading given, so it can't be added"
+    override val addDialogTitle: (Int) -> String = { if (it == 1) "Add 1 word to a deck" else "Add $it words to a deck" }
+    override val addDialogNewDeck: String = "New deck"
+    override val addDialogNewDeckHint: String = "Deck title"
+    override val addDialogAdd: String = "Add"
+    override val addDialogCancel: String = "Cancel"
+    override val addDialogDone: (Int) -> String = { if (it == 1) "Added 1 word" else "Added $it words" }
 }

@@ -711,4 +711,16 @@ interface ClaudeSetsStrings {
     val chooseTypeTitle: String
     val chooseTypeOption: (type: String, count: Int) -> String
     val chooseTypeCancel: String
+    val suggestionSummary: (wordCount: Int) -> String
+    val suggestionDismiss: String
+    val suggestionMissing: String
+    val suggestionAddSelected: (count: Int) -> String
+    val suggestionAlreadyInDeck: String
+    val suggestionCantAdd: String
+    val addDialogTitle: (count: Int) -> String
+    val addDialogNewDeck: String
+    val addDialogNewDeckHint: String
+    val addDialogAdd: String
+    val addDialogCancel: String
+    val addDialogDone: (count: Int) -> String
 }

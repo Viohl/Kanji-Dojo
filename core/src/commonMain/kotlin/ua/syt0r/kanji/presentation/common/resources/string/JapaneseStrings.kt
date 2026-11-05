@@ -847,4 +847,16 @@ object JapaneseClaudeSetsStrings : ClaudeSetsStrings {
     override val chooseTypeTitle: String = "練習の種類"
     override val chooseTypeOption: (String, Int) -> String = { type, count -> "$type（${count}）" }
     override val chooseTypeCancel: String = "キャンセル"
+    override val suggestionSummary: (Int) -> String = { "おすすめの単語：${it}語" }
+    override val suggestionDismiss: String = "却下"
+    override val suggestionMissing: String = "この提案はファイルにありません"
+    override val suggestionAddSelected: (Int) -> String = { "${it}語をデッキに追加" }
+    override val suggestionAlreadyInDeck: String = "すでにデッキにあります"
+    override val suggestionCantAdd: String = "読みがないため追加できません"
+    override val addDialogTitle: (Int) -> String = { "${it}語をデッキに追加" }
+    override val addDialogNewDeck: String = "新しいデッキ"
+    override val addDialogNewDeckHint: String = "デッキ名"
+    override val addDialogAdd: String = "追加"
+    override val addDialogCancel: String = "キャンセル"
+    override val addDialogDone: (Int) -> String = { "${it}語を追加しました" }
 }
