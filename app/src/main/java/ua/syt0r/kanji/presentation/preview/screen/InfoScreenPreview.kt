@@ -20,7 +20,8 @@ private fun Preview(
             state = rememberUpdatedState(state),
             onUpButtonClick = {},
             onLetterClick = {},
-            onWordClick = {}
+            onWordClick = {},
+            onDeckClick = {}
         )
     }
 
