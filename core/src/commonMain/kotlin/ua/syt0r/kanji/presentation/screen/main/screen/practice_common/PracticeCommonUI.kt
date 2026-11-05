@@ -46,6 +46,8 @@ import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -473,6 +475,26 @@ fun PracticeConfigurationOption(
         )
     }
 
+}
+
+/** A switch for settings that can disagree between the decks of a practice: off, on, or mixed. */
+@Composable
+fun PracticeConfigurationTriStateOption(
+    title: String,
+    subtitle: String,
+    state: ToggleableState,
+    onClick: () -> Unit
+) {
+    PracticeConfigurationItem(
+        title = title,
+        subtitle = subtitle,
+        onClick = onClick
+    ) {
+        TriStateCheckbox(
+            state = state,
+            onClick = onClick
+        )
+    }
 }
 
 @Composable

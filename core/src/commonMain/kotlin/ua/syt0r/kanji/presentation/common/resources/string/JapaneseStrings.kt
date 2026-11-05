@@ -602,6 +602,8 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingConfigurationTitle: String = "入力で回答"
     override val readingTypingConfigurationMessage: String =
         "選択肢から選ぶ代わりに読みを入力します。デッキごとに保存されます"
+    override val readingTypingMixedMessage: String =
+        "この練習のデッキで設定が異なります。タップすると、すべてのデッキで入力をオン／オフにします"
     override val readingTypingFieldHint: String = "読み"
     override val readingTypingCheckButton: String = "確認"
     override val readingTypingNextPartButton: String = "次の部分へ"

@@ -595,6 +595,7 @@ interface VocabPracticeStrings {
     val readingMeaningConfigurationMessage: String
     val readingTypingConfigurationTitle: String
     val readingTypingConfigurationMessage: String
+    val readingTypingMixedMessage: String
     val readingTypingFieldHint: String
     val readingTypingCheckButton: String
     val readingTypingNextPartButton: String

@@ -83,9 +83,9 @@ class VocabPracticeViewModel(
                     showMeaning = mutableStateOf(
                         practicePreferences.vocabReadingPickerShowMeaning.get()
                     ),
-                    answerByTyping = mutableStateOf(
+                    typing = mutableStateOf(
                         VocabPracticeConfiguration.ReadingPicker
-                            .isTypedForAllDecks(sessionDeckIds, typedDeckIds)
+                            .initialChoice(sessionDeckIds, typedDeckIds)
                     ),
                     sessionDeckIds = sessionDeckIds,
                     savedTypedDeckIds = typedDeckIds

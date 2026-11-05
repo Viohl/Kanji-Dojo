@@ -15,6 +15,7 @@ import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.TypingChoice
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
@@ -279,29 +280,77 @@ class VocabReadingDataUseCaseTest {
         assertEquals(listOf("しつ"), typedState(4).parts.first().answers)
     }
 
-    private fun config(typing: Boolean, session: Set<Long>, saved: Set<Long>) =
+    private fun config(typing: TypingChoice?, session: Set<Long>, saved: Set<Long>) =
         VocabPracticeConfiguration.ReadingPicker(
             showMeaning = mutableStateOf(false),
-            answerByTyping = mutableStateOf(typing),
+            typing = mutableStateOf(
+                typing ?: VocabPracticeConfiguration.ReadingPicker.initialChoice(session, saved)
+            ),
             sessionDeckIds = session,
             savedTypedDeckIds = saved
         )
 
     @Test
     fun typingIsSavedPerDeck() {
-        assertEquals(setOf(1L), config(true, setOf(1), emptySet()).updatedTypedDeckIds())
-        assertEquals(setOf(1L, 2L), config(true, setOf(1), setOf(2)).updatedTypedDeckIds())
-        assertEquals(setOf(2L), config(false, setOf(1), setOf(1, 2)).updatedTypedDeckIds())
-        assertEquals(emptySet(), config(false, setOf(3), emptySet()).updatedTypedDeckIds())
+        assertEquals(setOf(1L), config(TypingChoice.On, setOf(1), emptySet()).updatedTypedDeckIds())
+        assertEquals(setOf(1L, 2L), config(TypingChoice.On, setOf(1), setOf(2)).updatedTypedDeckIds())
+        assertEquals(setOf(2L), config(TypingChoice.Off, setOf(1), setOf(1, 2)).updatedTypedDeckIds())
+        assertEquals(emptySet(), config(TypingChoice.Off, setOf(3), emptySet()).updatedTypedDeckIds())
     }
 
     @Test
-    fun aSwitchLeftAloneKeepsEachDecksSettingInAMixedPractice() {
+    fun theSwitchStartsWhereTheDecksAre() {
+        val initial = VocabPracticeConfiguration.ReadingPicker::initialChoice
+        assertEquals(TypingChoice.Off, initial(setOf(1, 2), emptySet()))
+        assertEquals(TypingChoice.On, initial(setOf(1, 2), setOf(1, 2, 3)))
+        assertEquals(TypingChoice.Mixed, initial(setOf(1, 2), setOf(1)))
+        assertEquals(TypingChoice.Off, initial(setOf(1), setOf(2)))
+        assertEquals(TypingChoice.On, initial(setOf(1), setOf(1)))
+    }
+
+    @Test
+    fun aMixedPracticeLeftAloneKeepsEachDecksSetting() {
         val session = setOf(1L, 2L)
-        val saved = setOf(1L)
-        assertFalse(VocabPracticeConfiguration.ReadingPicker.isTypedForAllDecks(session, saved))
-        assertEquals(setOf(1L), config(false, session, saved).updatedTypedDeckIds())
-        assertEquals(setOf(1L, 2L), config(true, session, saved).updatedTypedDeckIds())
+        val saved = setOf(1L, 9L)
+        val config = config(null, session, saved)
+        assertEquals(TypingChoice.Mixed, config.typing.value)
+        assertTrue(config.isMixedSession)
+        assertEquals(saved, config.updatedTypedDeckIds())
+    }
+
+    @Test
+    fun oneChangeInAMixedPracticeAppliesToEveryDeck() {
+        val session = setOf(1L, 2L, 3L)
+        val saved = setOf(1L, 9L)
+
+        // Off in one step, not two sessions
+        assertEquals(setOf(9L), config(TypingChoice.Off, session, saved).updatedTypedDeckIds())
+        assertEquals(setOf(1L, 2L, 3L, 9L), config(TypingChoice.On, session, saved).updatedTypedDeckIds())
+    }
+
+    @Test
+    fun tappingAMixedSwitchGoesRoundAllThreeStates() {
+        val config = config(null, setOf(1L, 2L), setOf(1L))
+        val seen = buildList {
+            repeat(4) {
+                config.typing.value = config.toggled()
+                add(config.typing.value)
+            }
+        }
+        assertEquals(
+            listOf(TypingChoice.On, TypingChoice.Off, TypingChoice.Mixed, TypingChoice.On),
+            seen
+        )
+    }
+
+    @Test
+    fun aSingleDeckSwitchOnlyHasTwoStates() {
+        val config = config(null, setOf(1L), emptySet())
+        assertFalse(config.isMixedSession)
+        config.typing.value = config.toggled()
+        assertEquals(TypingChoice.On, config.typing.value)
+        config.typing.value = config.toggled()
+        assertEquals(TypingChoice.Off, config.typing.value)
     }
 
 }

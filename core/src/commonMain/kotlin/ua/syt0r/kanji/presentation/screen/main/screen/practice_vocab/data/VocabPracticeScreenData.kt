@@ -36,6 +36,9 @@ data class VocabPracticeCardConfigurationData(
     val isNew: Boolean
 )
 
+/** The "Answer by typing" switch. Mixed is when the decks of a practice differ. */
+enum class TypingChoice { Off, On, Mixed }
+
 sealed interface VocabPracticeConfiguration {
 
     data class Flashcard(
@@ -44,27 +47,40 @@ sealed interface VocabPracticeConfiguration {
 
     data class ReadingPicker(
         val showMeaning: MutableState<Boolean>,
-        val answerByTyping: MutableState<Boolean>,
+        val typing: MutableState<TypingChoice>,
         val sessionDeckIds: Set<Long>,
         val savedTypedDeckIds: Set<Long>
     ) : VocabPracticeConfiguration {
 
+        /** Whether the decks of this practice disagree about typing when it is opened. */
+        val isMixedSession: Boolean = initialChoice(sessionDeckIds, savedTypedDeckIds) == TypingChoice.Mixed
+
         /**
-         * Typing is saved per deck. A practice can span decks, and the switch then only speaks for
-         * them all if it's changed: left alone, each deck keeps its own setting.
+         * Typing is saved per deck. A practice can span decks: left as [TypingChoice.Mixed], each
+         * deck keeps its own setting, and any other choice is applied to all of them.
          */
-        fun updatedTypedDeckIds(): Set<Long> {
-            val initialValue = isTypedForAllDecks(sessionDeckIds, savedTypedDeckIds)
-            return when {
-                answerByTyping.value == initialValue -> savedTypedDeckIds
-                answerByTyping.value -> savedTypedDeckIds + sessionDeckIds
-                else -> savedTypedDeckIds - sessionDeckIds
-            }
+        fun updatedTypedDeckIds(): Set<Long> = when (typing.value) {
+            TypingChoice.Mixed -> savedTypedDeckIds
+            TypingChoice.On -> savedTypedDeckIds + sessionDeckIds
+            TypingChoice.Off -> savedTypedDeckIds - sessionDeckIds
+        }
+
+        /** The next choice when the switch is tapped. A mixed practice goes round all three. */
+        fun toggled(): TypingChoice = when (typing.value) {
+            TypingChoice.Mixed -> TypingChoice.On
+            TypingChoice.On -> TypingChoice.Off
+            TypingChoice.Off -> if (isMixedSession) TypingChoice.Mixed else TypingChoice.On
         }
 
         companion object {
-            fun isTypedForAllDecks(sessionDeckIds: Set<Long>, typedDeckIds: Set<Long>): Boolean =
-                sessionDeckIds.isNotEmpty() && typedDeckIds.containsAll(sessionDeckIds)
+            fun initialChoice(sessionDeckIds: Set<Long>, typedDeckIds: Set<Long>): TypingChoice {
+                val typedCount = sessionDeckIds.count { it in typedDeckIds }
+                return when (typedCount) {
+                    0 -> TypingChoice.Off
+                    sessionDeckIds.size -> TypingChoice.On
+                    else -> TypingChoice.Mixed
+                }
+            }
         }
 
     }

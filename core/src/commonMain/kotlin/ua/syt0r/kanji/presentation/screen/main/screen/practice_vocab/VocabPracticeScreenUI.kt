@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.state.ToggleableState
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -26,6 +27,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAn
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationItemsSelector
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationOption
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationTriStateOption
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeEarlyFinishDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryEmptyList
@@ -33,6 +35,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSu
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbar
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbarState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.TypingChoice
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeFlashcardUI
@@ -196,13 +199,32 @@ private fun ScreenConfiguration(
                     onChange = { showMeaning = it }
                 )
 
-                var answerByTyping by screenState.readingPicker.answerByTyping
-                PracticeConfigurationOption(
-                    title = resolveString { vocabPractice.readingTypingConfigurationTitle },
-                    subtitle = resolveString { vocabPractice.readingTypingConfigurationMessage },
-                    checked = answerByTyping,
-                    onChange = { answerByTyping = it }
-                )
+                val readingPicker = screenState.readingPicker
+                val typing = readingPicker.typing.value
+                if (readingPicker.isMixedSession) {
+                    PracticeConfigurationTriStateOption(
+                        title = resolveString { vocabPractice.readingTypingConfigurationTitle },
+                        subtitle = resolveString {
+                            if (typing == TypingChoice.Mixed) vocabPractice.readingTypingMixedMessage
+                            else vocabPractice.readingTypingConfigurationMessage
+                        },
+                        state = when (typing) {
+                            TypingChoice.On -> ToggleableState.On
+                            TypingChoice.Off -> ToggleableState.Off
+                            TypingChoice.Mixed -> ToggleableState.Indeterminate
+                        },
+                        onClick = { readingPicker.typing.value = readingPicker.toggled() }
+                    )
+                } else {
+                    PracticeConfigurationOption(
+                        title = resolveString { vocabPractice.readingTypingConfigurationTitle },
+                        subtitle = resolveString { vocabPractice.readingTypingConfigurationMessage },
+                        checked = typing == TypingChoice.On,
+                        onChange = {
+                            readingPicker.typing.value = if (it) TypingChoice.On else TypingChoice.Off
+                        }
+                    )
+                }
             }
 
             ScreenVocabPracticeType.Writing -> {

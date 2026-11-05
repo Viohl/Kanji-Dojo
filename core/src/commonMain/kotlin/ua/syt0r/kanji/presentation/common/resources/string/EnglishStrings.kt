@@ -625,6 +625,8 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingConfigurationTitle: String = "Answer by typing"
     override val readingTypingConfigurationMessage: String =
         "Type each reading instead of choosing from options. Remembered for each deck"
+    override val readingTypingMixedMessage: String =
+        "Decks in this practice differ. Tap to turn typing on or off for all of them"
     override val readingTypingFieldHint: String = "Reading"
     override val readingTypingCheckButton: String = "Check"
     override val readingTypingNextPartButton: String = "Next part"
