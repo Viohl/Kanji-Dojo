@@ -2,15 +2,6 @@ package ua.syt0r.kanji.core.japanese
 
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 
-/** Kanji that look like a given kanji. Their readings become options; Phase 5 supplies a real one. */
-interface LookalikeKanjiSource {
-    suspend fun getLookalikes(kanji: String): List<String>
-}
-
-object NoLookalikeKanjiSource : LookalikeKanjiSource {
-    override suspend fun getLookalikes(kanji: String): List<String> = emptyList()
-}
-
 /** Where wrong options come from, each in the order they should be preferred. */
 data class ReadingDistractorSources(
     /** Readings chosen wrongly for this part of this word before. */

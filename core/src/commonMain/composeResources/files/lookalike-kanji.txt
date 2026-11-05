@@ -1,0 +1,16 @@
+# Kanji that are easily mistaken for each other. One group per line, kanji separated by /.
+# Every kanji in a line is a lookalike of the others. Add your own lines at the end.
+末/未
+土/士
+人/入
+己/已/巳
+千/干
+午/牛
+持/待
+大/犬/太
+天/夫
+右/石
+晴/清/精/請
+微/徴
+績/積
+侍/待/持/特

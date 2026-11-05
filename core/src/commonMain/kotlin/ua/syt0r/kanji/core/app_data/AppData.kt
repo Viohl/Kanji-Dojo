@@ -36,6 +36,11 @@ interface AppDataRepository {
 
     /** Other kanji with any radical in common with [kanji], most common kanji first. */
     suspend fun getKanjiSharingRadicals(kanji: String, limit: Int): List<String>
+
+    /** Kanji with at least two components in common with [kanji], with their stroke counts. */
+    suspend fun getLookalikeCandidates(kanji: String): List<LookalikeCandidate>
+    suspend fun getStrokeCount(character: String): Int
+
     suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String>
 
     suspend fun getWordsWithTextCount(text: String): Int
@@ -88,6 +93,13 @@ interface AppDataRepository {
     suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup>
 
 }
+
+data class LookalikeCandidate(
+    val kanji: String,
+    val sharedComponents: Int,
+    val strokes: Int,
+    val frequency: Int?
+)
 
 data class ImportDeckWord(
     val id: Long,

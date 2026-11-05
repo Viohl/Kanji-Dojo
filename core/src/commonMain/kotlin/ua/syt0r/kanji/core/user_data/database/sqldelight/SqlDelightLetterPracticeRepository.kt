@@ -58,6 +58,14 @@ class SqlDelightLetterPracticeRepository(
         charactersToRemove.forEach { deleteLetterDeckEntry(id, it) }
     }
 
+    override suspend fun getDecksContainingCharacter(
+        character: String
+    ): List<LetterDeck> = readTransaction {
+        getLetterDecksWithCharacter(character).executeAsList().map {
+            LetterDeck(it.id, it.name, it.position.toInt())
+        }
+    }
+
     override suspend fun getDecks(): List<LetterDeck> = readTransaction {
         getAllLetterDecks().executeAsList().map {
             LetterDeck(it.id, it.name, it.position.toInt())

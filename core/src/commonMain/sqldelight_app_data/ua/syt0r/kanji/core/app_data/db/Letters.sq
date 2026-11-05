@@ -111,6 +111,21 @@ GROUP BY other.kanji
 ORDER BY kanji_data.frequency IS NULL, kanji_data.frequency
 LIMIT :limit;
 
+getLookalikeCandidates:
+SELECT other.kanji AS kanji,
+       COUNT(DISTINCT other.radical) AS shared,
+       (SELECT COUNT(*) FROM character_stroke WHERE character = other.kanji) AS strokes,
+       kanji_data.frequency AS frequency
+FROM kanji_radical AS own
+JOIN kanji_radical AS other ON other.radical = own.radical AND other.kanji != own.kanji
+LEFT JOIN kanji_data ON kanji_data.kanji = other.kanji
+WHERE own.kanji = :kanji
+GROUP BY other.kanji
+HAVING COUNT(DISTINCT other.radical) >= 2;
+
+getStrokeCount:
+SELECT COUNT(*) FROM character_stroke WHERE character = :character;
+
 getAllRadicalsInCharactersWithSelectedRadicals:
 WITH characters_with_selected_radicals AS (SELECT kanji
                                            FROM kanji_radical

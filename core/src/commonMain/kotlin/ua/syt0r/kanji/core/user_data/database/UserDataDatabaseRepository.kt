@@ -31,6 +31,7 @@ interface LetterPracticeRepository : ObservableRepository {
     suspend fun getDecks(): List<LetterDeck>
     suspend fun getDeck(id: Long): LetterDeck
     suspend fun getDeckCharacters(id: Long): List<String>
+    suspend fun getDecksContainingCharacter(character: String): List<LetterDeck>
 }
 
 interface VocabPracticeRepository : ObservableRepository {
@@ -74,6 +75,15 @@ interface ReviewHistoryRepository {
 
     /** Newest first, for every part of the item. */
     suspend fun getWrongAnswers(key: String, practiceType: Long): List<WrongReviewAnswer>
+
+    /** Readings picked wrongly, across all items, for a part of a word or a kanji, as asked about. */
+    suspend fun getWrongAnswersForPart(testedPart: String): List<WrongReviewAnswer>
+
+    /** Newest first. */
+    suspend fun getRecentReviews(key: String, practiceType: Long, limit: Int): List<ReviewHistoryItem>
+
+    /** Reviews graded Hard, Good or Easy count as passes. */
+    suspend fun getPassStats(key: String, practiceType: Long): ReviewPassStats
 
     suspend fun getFirstReviewTime(key: String, practiceType: Long): Instant?
     suspend fun getDeckLastReview(deckId: Long, practiceTypes: List<Long>): Instant?

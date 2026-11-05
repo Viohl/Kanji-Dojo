@@ -120,6 +120,23 @@ class SqlDelightAppDataRepository(
         getKanjiSharingRadicals(kanji, limit.toLong()).executeAsList()
     }
 
+    override suspend fun getLookalikeCandidates(
+        kanji: String
+    ): List<LookalikeCandidate> = lettersQuery {
+        getLookalikeCandidates(kanji).executeAsList().map {
+            LookalikeCandidate(
+                kanji = it.kanji,
+                sharedComponents = it.shared.toInt(),
+                strokes = it.strokes.toInt(),
+                frequency = it.frequency?.toInt()
+            )
+        }
+    }
+
+    override suspend fun getStrokeCount(character: String): Int = lettersQuery {
+        getStrokeCount(character).executeAsOne().toInt()
+    }
+
     override suspend fun getAllRadicalsInCharactersWithSelectedRadicals(
         radicals: Set<String>
     ): List<String> = lettersQuery {

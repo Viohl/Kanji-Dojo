@@ -34,7 +34,8 @@ val vocabPracticeScreenModule = module {
         DefaultGetVocabPracticeReadingDataUseCase(
             vocabCardResolver = get(),
             appDataRepository = get(),
-            reviewHistoryRepository = get()
+            reviewHistoryRepository = get(),
+            lookalikeKanjiSource = get()
         )
     }
 

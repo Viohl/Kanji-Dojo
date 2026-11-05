@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
+import ua.syt0r.kanji.core.user_data.database.ReviewPassStats
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
@@ -57,6 +58,41 @@ class SqlDelightReviewHistoryRepository(
     ): List<WrongReviewAnswer> = userDataDatabaseManager.readTransaction {
         getWrongReviewAnswers(key, practiceType).executeAsList().map {
             WrongReviewAnswer(it.tested_part, it.chosen_answer!!, it.correct_answer)
+        }
+    }
+
+    override suspend fun getWrongAnswersForPart(
+        testedPart: String
+    ): List<WrongReviewAnswer> = userDataDatabaseManager.readTransaction {
+        getWrongReviewAnswersForPart(testedPart).executeAsList().map {
+            WrongReviewAnswer(testedPart, it.chosen_answer!!, it.correct_answer)
+        }
+    }
+
+    override suspend fun getRecentReviews(
+        key: String,
+        practiceType: Long,
+        limit: Int
+    ): List<ReviewHistoryItem> = userDataDatabaseManager.readTransaction {
+        getRecentReviewsOfItem(key, practiceType, limit.toLong()).executeAsList().map {
+            ReviewHistoryItem(
+                key = it.key,
+                practiceType = it.practice_type,
+                timestamp = Instant.fromEpochMilliseconds(it.timestamp),
+                duration = it.duration.milliseconds,
+                grade = it.grade.toInt(),
+                mistakes = it.mistakes.toInt(),
+                deckId = it.deck_id
+            )
+        }
+    }
+
+    override suspend fun getPassStats(
+        key: String,
+        practiceType: Long
+    ): ReviewPassStats = userDataDatabaseManager.readTransaction {
+        getPassCountOfItem(key, practiceType).executeAsOne().let {
+            ReviewPassStats(total = it.total, passes = it.passes ?: 0L)
         }
     }
 

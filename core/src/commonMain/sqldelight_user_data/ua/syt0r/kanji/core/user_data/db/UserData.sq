@@ -41,6 +41,12 @@ UPDATE letter_deck SET position=? WHERE id=?;
 getAllLetterDecks:
 SELECT * FROM letter_deck;
 
+getLetterDecksWithCharacter:
+SELECT letter_deck.* FROM letter_deck
+JOIN letter_deck_entry ON letter_deck_entry.deck_id = letter_deck.id
+WHERE letter_deck_entry.character = :character
+ORDER BY letter_deck.position DESC;
+
 getLetterDeck:
 SELECT * FROM letter_deck WHERE id=?;
 
@@ -292,6 +298,25 @@ WHERE key = :key
   AND chosen_answer IS NOT NULL
   AND chosen_answer != correct_answer
 ORDER BY timestamp DESC;
+
+getWrongReviewAnswersForPart:
+SELECT chosen_answer, correct_answer
+FROM review_answer
+WHERE tested_part = :testedPart
+  AND chosen_answer IS NOT NULL
+  AND chosen_answer != correct_answer;
+
+getRecentReviewsOfItem:
+SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
+FROM review_history
+WHERE key = :key AND practice_type = :practiceType
+ORDER BY timestamp DESC
+LIMIT :limit;
+
+getPassCountOfItem:
+SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN grade >= 2 THEN 1 ELSE 0 END), 0) AS passes
+FROM review_history
+WHERE key = :key AND practice_type = :practiceType;
 
 getReviewAnswers:
 SELECT * FROM review_answer

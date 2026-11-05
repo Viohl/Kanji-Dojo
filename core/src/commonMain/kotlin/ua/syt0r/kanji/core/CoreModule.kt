@@ -23,6 +23,9 @@ import ua.syt0r.kanji.core.feedback.FeedbackManager
 import ua.syt0r.kanji.core.feedback.FeedbackUserDataProvider
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.DefaultCharacterClassifier
+import ua.syt0r.kanji.core.japanese.DefaultLookalikeKanjiSource
+import ua.syt0r.kanji.core.japanese.LookalikeKanjiSource
+import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.srs.applySrsDefinitions
 import ua.syt0r.kanji.core.sync.addSyncDefinitions
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
@@ -38,6 +41,7 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesManager
 import ua.syt0r.kanji.core.user_data.preferences.UserPreferencesMigrationManager
 
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 val coreModule = module {
 
     applySrsDefinitions()
@@ -46,6 +50,14 @@ val coreModule = module {
     addAccountDefinitions()
     addUserDataDatabaseDefinitions()
     addNotesDefinitions()
+
+    single<LookalikeKanjiSource> {
+        DefaultLookalikeKanjiSource(
+            appDataRepository = get(),
+            reviewHistoryRepository = get(),
+            knownGroupsText = { Res.readBytes("files/lookalike-kanji.txt").decodeToString() }
+        )
+    }
 
     single<AnalyticsManager> { PrintAnalyticsManager() }
 

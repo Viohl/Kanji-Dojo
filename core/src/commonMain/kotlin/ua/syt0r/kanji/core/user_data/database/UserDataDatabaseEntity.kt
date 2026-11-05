@@ -114,6 +114,8 @@ data class WrongReviewAnswer(
     val correctAnswer: String?
 )
 
+data class ReviewPassStats(val total: Long, val passes: Long)
+
 data class ReviewHistoryStatItem(
     val key: String,
     val practiceTypeToDataMap: Map<Long, PracticeTypeData>
