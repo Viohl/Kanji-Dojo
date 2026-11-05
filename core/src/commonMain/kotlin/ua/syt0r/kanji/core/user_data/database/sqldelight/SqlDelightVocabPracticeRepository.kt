@@ -37,6 +37,8 @@ class SqlDelightVocabPracticeRepository(
         insertVocabDeck(title = newDeckTitle)
         val deckId = getLastInsertRowId().executeAsOne()
         migrateVocabDeckEntries(deckId, deckIdToMerge)
+        // The same word may have been in several of the merged decks
+        removeDuplicateVocabDeckEntries(deckId)
         migrateDeckForReviewHistory(
             deckId = deckId,
             deckIdToMigrate = deckIdToMerge,
@@ -115,10 +117,14 @@ class SqlDelightVocabPracticeRepository(
         }
     }
 
+    /** A deck holds a word once; adding it again is ignored. */
     private fun UserDataQueries.insert(
         deckId: Long,
         wordData: VocabCardData
     ) = wordData.apply {
+        val alreadyInDeck = countVocabDeckEntriesLike(deckId, kanjiReading, kanaReading)
+            .executeAsOne() > 0
+        if (alreadyInDeck) return@apply
         insertVocabDeckEntry(
             deckId,
             kanjiReading,
