@@ -4,6 +4,8 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.srs.SrsCardKey
+import ua.syt0r.kanji.core.user_data.database.CardFirstReview
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
@@ -124,6 +126,17 @@ class SqlDelightReviewHistoryRepository(
                     answerMode = it.answer_mode
                 )
             }
+    }
+
+    override suspend fun getCardsFirstReviewedSince(
+        since: Instant
+    ): List<CardFirstReview> = userDataDatabaseManager.readTransaction {
+        getCardsFirstReviewedSince(since.toEpochMilliseconds()).executeAsList().map {
+            CardFirstReview(
+                key = SrsCardKey(it.key, it.practice_type),
+                firstReview = Instant.fromEpochMilliseconds(it.first_review!!)
+            )
+        }
     }
 
     override suspend fun getFirstReviewTime(

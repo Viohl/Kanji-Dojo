@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.folder_sync.PendingSessionExports
+import ua.syt0r.kanji.core.srs.RecentlyLearnt
 import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
@@ -226,6 +227,12 @@ class AppPreferences(
         key = "daily_reset_time",
         initialValue = { StudyDay.DefaultDayStart },
         affectSync = true
+    )
+
+    override val recentlyLearntDays: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "recently_learnt_days",
+        initialValue = { RecentlyLearnt.DefaultDays }
     )
 
     override val dailyReviewTarget: SuspendedProperty<Int> = createProperty(

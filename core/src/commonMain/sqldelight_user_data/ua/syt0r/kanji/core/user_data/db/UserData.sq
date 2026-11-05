@@ -200,6 +200,13 @@ WHERE key = :itemKey AND practice_type = :practiceType
 ORDER BY timestamp
 LIMIT 1;
 
+-- Cards (an item in one practice type) whose first review was at or after :since
+getCardsFirstReviewedSince:
+SELECT key, practice_type, MIN(timestamp) AS first_review
+FROM review_history
+GROUP BY key, practice_type
+HAVING MIN(timestamp) >= :since;
+
 getLastReview:
 SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
 FROM review_history

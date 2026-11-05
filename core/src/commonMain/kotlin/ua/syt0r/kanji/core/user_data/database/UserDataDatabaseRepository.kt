@@ -86,6 +86,9 @@ interface ReviewHistoryRepository {
     suspend fun getPassStats(key: String, practiceType: Long): ReviewPassStats
 
     suspend fun getFirstReviewTime(key: String, practiceType: Long): Instant?
+
+    /** The cards first reviewed at or after [since], with the time of that first review. */
+    suspend fun getCardsFirstReviewedSince(since: Instant): List<CardFirstReview>
     suspend fun getDeckLastReview(deckId: Long, practiceTypes: List<Long>): Instant?
     suspend fun getTotalReviewsCount(): Long
     suspend fun getTotalReviewCount(key: String, practiceType: Long): Long

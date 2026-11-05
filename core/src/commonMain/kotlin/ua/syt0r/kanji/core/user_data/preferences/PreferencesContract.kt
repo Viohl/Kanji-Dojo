@@ -71,6 +71,9 @@ interface PreferencesContract {
 
         val dailyResetTime: SuspendedProperty<LocalTime>
 
+        /** How many study days back "Recently learnt" goes: 3, 7 or 14 */
+        val recentlyLearntDays: SuspendedProperty<Int>
+
         /** Informational only: reviews per study day to aim for, shown on the dashboard and widget */
         val dailyReviewTarget: SuspendedProperty<Int>
     }

@@ -46,7 +46,7 @@ fun PracticeSetSummary.toPracticeOptions(): List<SetPracticeOption> {
         .map { (type, cards) -> createPracticeOption(type, cards) }
 }
 
-private fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetCard>): SetPracticeOption {
+internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetCard>): SetPracticeOption {
     return when (type) {
         SrsPracticeType.LetterWriting, SrsPracticeType.LetterReading -> {
             val screenType = ScreenLetterPracticeType.entries.first { it.dataType.srsPracticeType == type }

@@ -5,6 +5,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.srs.LetterPracticeType
+import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import kotlin.time.Duration
 
@@ -113,6 +114,8 @@ data class WrongReviewAnswer(
     val chosenAnswer: String,
     val correctAnswer: String?
 )
+
+data class CardFirstReview(val key: SrsCardKey, val firstReview: Instant)
 
 data class ReviewPassStats(val total: Long, val passes: Long)
 

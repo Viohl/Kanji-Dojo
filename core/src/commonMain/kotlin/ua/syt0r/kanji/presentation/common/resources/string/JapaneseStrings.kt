@@ -78,6 +78,7 @@ object JapaneseStrings : Strings {
     override val typeface: TypefaceStrings = JapaneseTypefaceStrings
     override val pitchAccent: PitchAccentStrings = JapanesePitchAccentStrings
     override val vocabQuiz: VocabQuizStrings = JapaneseVocabQuizStrings
+    override val recentlyLearnt: RecentlyLearntStrings = JapaneseRecentlyLearntStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"

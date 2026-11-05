@@ -22,6 +22,17 @@ fun Module.applySrsDefinitions() {
         DefaultVocabDeckSettingsManager(appPreferences = get())
     }
 
+    single {
+        RecentlyLearntManager(
+            reviewHistoryRepository = get(),
+            letterPracticeRepository = get(),
+            vocabPracticeRepository = get(),
+            deckSettingsManager = get(),
+            appPreferences = get(),
+            timeUtils = get()
+        )
+    }
+
     single<LetterSrsManager> {
         DefaultLetterSrsManager(
             dailyLimitManager = get(),
