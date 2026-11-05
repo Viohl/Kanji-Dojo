@@ -26,9 +26,19 @@ import ua.syt0r.kanji.core.logger.Logger
 import kotlin.reflect.KClass
 
 @Composable
-actual fun rememberMainNavigationState(): MainNavigationState {
+actual fun rememberMainNavigationState(
+    startDestination: MainDestination?,
+    onExit: (() -> Unit)?
+): MainNavigationState {
     val navController = rememberNavController()
-    return remember { AndroidMainNavigationState(navController, defaultMainDestinations) }
+    return remember {
+        AndroidMainNavigationState(
+            navHostController = navController,
+            configurations = defaultMainDestinations,
+            defaultDestination = startDestination ?: MainDestination.Home,
+            onExit = onExit
+        )
+    }
 }
 
 
@@ -48,7 +58,10 @@ actual fun MainNavigation(state: MainNavigationState) {
 @Immutable
 private class AndroidMainNavigationState(
     val navHostController: NavHostController,
-    val configurations: List<MainDestinationConfiguration<*>>
+    val configurations: List<MainDestinationConfiguration<*>>,
+    /** The first screen; its arguments, if it has any, are the route's defaults. */
+    val defaultDestination: MainDestination,
+    private val onExit: (() -> Unit)?
 ) : MainNavigationState {
 
     private val json: Json = getJsonWithSerializableDestinationsSupport()
@@ -58,8 +71,6 @@ private class AndroidMainNavigationState(
     private val _currentDestination = mutableStateOf<MainDestination?>(null)
     override val currentDestination: State<MainDestination?> = _currentDestination
 
-    val defaultDestination = MainDestination.Home
-
     override fun navigateBack() {
         // A second tap while the previous screen is still animating in would pop that screen
         // too (and skip e.g. the practice screen's finish dialog). Only the screen that is
@@ -67,6 +78,11 @@ private class AndroidMainNavigationState(
         val isSettled = navHostController.currentBackStackEntry
             ?.lifecycle?.currentState == Lifecycle.State.RESUMED
         if (!isSettled) return
+        // Leaving the first screen of a screen opened from another app goes back to that app
+        if (onExit != null && navHostController.previousBackStackEntry == null) {
+            onExit.invoke()
+            return
+        }
         navHostController.navigateUp()
     }
 
@@ -111,7 +127,11 @@ private class AndroidMainNavigationState(
             arguments = when (configuration) {
                 is MainDestinationConfiguration.NoParams -> emptyList()
                 is MainDestinationConfiguration.WithArguments -> listOf(
-                    serializedDestinationArgument
+                    if (configuration.clazz == defaultDestination::class) {
+                        startDestinationArgument()
+                    } else {
+                        serializedDestinationArgument
+                    }
                 )
             },
             content = {
@@ -131,6 +151,17 @@ private class AndroidMainNavigationState(
             is MainDestinationConfiguration.WithArguments -> "${clazz.simpleName}/{$DESTINATION_ARGUMENT_KEY}"
         }
     }
+
+    /** Gives the start destination its arguments, as the start route can't carry them. */
+    private fun startDestinationArgument() = navArgument(
+        name = DESTINATION_ARGUMENT_KEY,
+        builder = {
+            type = NavType.StringType
+            defaultValue = Uri.encode(
+                json.encodeToString(PolymorphicSerializer(MainDestination::class), defaultDestination)
+            )
+        }
+    )
 
     private fun getActualRoute(destination: MainDestination): String {
         val configuration = clazzToConfiguration.getValue(destination::class)

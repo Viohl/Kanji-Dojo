@@ -973,4 +973,5 @@ object EnglishTextAnalysisStrings : TextAnalysisStrings {
     override val tickedCount: (count: Int) -> String = { "$it ticked" }
     override val addWords: String = "Add new words to a deck…"
     override val addKanji: String = "Add kanji to a letter deck…"
+    override val lookupNoJapanese: String = "No Japanese in the selected text"
 }

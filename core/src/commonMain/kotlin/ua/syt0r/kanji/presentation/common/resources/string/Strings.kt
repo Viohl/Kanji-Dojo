@@ -778,4 +778,5 @@ interface TextAnalysisStrings {
     val tickedCount: (count: Int) -> String
     val addWords: String
     val addKanji: String
+    val lookupNoJapanese: String
 }

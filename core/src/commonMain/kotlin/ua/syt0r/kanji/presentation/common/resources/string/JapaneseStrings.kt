@@ -914,4 +914,5 @@ object JapaneseTextAnalysisStrings : TextAnalysisStrings {
     override val tickedCount: (count: Int) -> String = { "${it}語を選択中" }
     override val addWords: String = "新しい単語をデッキに追加…"
     override val addKanji: String = "漢字を文字デッキに追加…"
+    override val lookupNoJapanese: String = "選んだテキストに日本語がありません"
 }

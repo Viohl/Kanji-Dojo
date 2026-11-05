@@ -47,8 +47,15 @@ interface MainNavigationState {
     fun navigateToTop(destination: MainDestination)
 }
 
+/**
+ * [startDestination] replaces Home as the first screen, and [onExit] is called when going back
+ * from it (for a screen opened from another app). Only Android supports them.
+ */
 @Composable
-expect fun rememberMainNavigationState(): MainNavigationState
+expect fun rememberMainNavigationState(
+    startDestination: MainDestination? = null,
+    onExit: (() -> Unit)? = null
+): MainNavigationState
 
 @Composable
 expect fun MainNavigation(state: MainNavigationState)
@@ -343,15 +350,19 @@ interface MainDestination {
 
     }
 
+    /** [text], if given, is analysed when the screen opens. */
     @Serializable
-    object TextAnalysis : MainDestination {
+    data class TextAnalysis(
+        val text: String? = null
+    ) : MainDestination {
 
         override val analyticsName: String = "text_analysis"
 
         @Composable
         override fun Content(state: MainNavigationState) {
             TextAnalysisScreen(
-                navigationState = state
+                navigationState = state,
+                initialText = text
             )
         }
 
@@ -429,7 +440,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.Sponsor.configuration(),
     MainDestination.DailyLimit.configuration(),
     MainDestination.Sync.configuration(),
-    MainDestination.TextAnalysis.configuration(),
+    MainDestination.TextAnalysis::class.configuration(),
     MainDestination.NewFromClaude.configuration(),
     MainDestination.VocabCard::class.configuration(),
     MainDestination.ClaudeSuggestion::class.configuration(),
