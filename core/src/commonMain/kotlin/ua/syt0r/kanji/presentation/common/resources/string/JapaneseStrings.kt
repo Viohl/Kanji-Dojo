@@ -65,6 +65,7 @@ object JapaneseStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
+    override val speech: SpeechStrings = JapaneseSpeechStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -779,4 +780,13 @@ object JapaneseSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorMessageTemplate = "同期エラー: %s"
     override val errorMessageNoReason = "同期エラー"
     override val actionButton = "詳細"
+}
+
+object JapaneseSpeechStrings : SpeechStrings {
+    override val playButton: String = "音声を再生"
+    override val autoPlayTitle: String = "回答後に単語の音声を再生"
+    override val autoPlayMessage: String = "カードに回答すると単語の読みを音声で再生します"
+    override val noVoiceMessage: String =
+        "日本語の音声が入っていません。Androidの設定の「テキスト読み上げ」で追加してから、" +
+                "もう一度お試しください"
 }

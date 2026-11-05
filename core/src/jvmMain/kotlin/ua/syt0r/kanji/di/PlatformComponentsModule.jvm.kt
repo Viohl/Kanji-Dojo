@@ -17,7 +17,9 @@ import ua.syt0r.kanji.core.getUserPreferencesFile
 import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.sync.JvmSyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.tts.JavaKanaTtsManager
+import ua.syt0r.kanji.core.tts.NoOpJapaneseSpeech
 import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.JvmUserDataDatabasePlatformHandler
@@ -46,6 +48,8 @@ actual val platformComponentsModule: Module = module {
             )
         )
     }
+
+    single<JapaneseSpeech> { NoOpJapaneseSpeech }
 
     single<AppDataDatabaseProvider> {
         JvmAppDataDatabaseProvider()

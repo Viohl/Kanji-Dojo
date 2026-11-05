@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.FilterChip
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabExampleSentence
 
 /**
@@ -72,10 +74,13 @@ fun VocabExampleSentenceUI(
                 )
             }
         }
-        FilterChip(
-            selected = showFurigana,
-            onClick = { onShowFuriganaChange(!showFurigana) },
-            label = { Text(resolveString { vocabPractice.sentenceFuriganaToggle }) }
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(
+                selected = showFurigana,
+                onClick = { onShowFuriganaChange(!showFurigana) },
+                label = { Text(resolveString { vocabPractice.sentenceFuriganaToggle }) }
+            )
+            SpeakButton(sentence.text)
+        }
     }
 }

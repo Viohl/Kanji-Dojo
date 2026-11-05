@@ -61,6 +61,7 @@ import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
+import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandablePracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandableVocabPracticeAnswersRowState
@@ -114,17 +115,26 @@ fun VocabPracticeReadingPickerUI(
         val rightColor = MaterialTheme.extraColorScheme.success
         val wrongColor = MaterialTheme.colorScheme.error
 
-        FuriganaText(
-            furiganaString = reviewState.displayReading.value,
-            textStyle = MaterialTheme.typography.displayLarge,
-            annotationTextStyle = MaterialTheme.typography.bodyLarge,
-            annotatedCompoundColor = {
-                when (partMarks[it]) {
-                    VocabReadingPartMark.Current -> currentColor
-                    VocabReadingPartMark.Right -> rightColor
-                    VocabReadingPartMark.Wrong -> wrongColor
-                    null -> null
-                }
+        CenteredBoxWithSide(
+            placeSideContentAtStart = false,
+            centerContent = {
+                FuriganaText(
+                    furiganaString = reviewState.displayReading.value,
+                    textStyle = MaterialTheme.typography.displayLarge,
+                    annotationTextStyle = MaterialTheme.typography.bodyLarge,
+                    annotatedCompoundColor = {
+                        when (partMarks[it]) {
+                            VocabReadingPartMark.Current -> currentColor
+                            VocabReadingPartMark.Right -> rightColor
+                            VocabReadingPartMark.Wrong -> wrongColor
+                            null -> null
+                        }
+                    }
+                )
+            },
+            sideContent = {
+                // Speaking the reading would give the answer away
+                if (isRevealed) SpeakButton(reviewState.speechText)
             }
         )
 

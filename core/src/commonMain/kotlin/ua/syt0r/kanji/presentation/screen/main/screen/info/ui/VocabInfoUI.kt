@@ -48,7 +48,9 @@ import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
 import ua.syt0r.kanji.presentation.common.collectAsState
 import ua.syt0r.kanji.presentation.common.theme.neutralTextButtonColors
 import ua.syt0r.kanji.presentation.common.trackList
+import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesInfoSection
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -203,6 +205,10 @@ private fun VocabReadingSection(word: JapaneseWord) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
+        CenteredBoxWithSide(
+            placeSideContentAtStart = false,
+            sideContent = { SpeakButton(reading.kanaReading) }
+        ) {
         SelectionContainer {
             when {
                 reading.furigana != null -> {
@@ -233,6 +239,7 @@ private fun VocabReadingSection(word: JapaneseWord) {
                     )
                 }
             }
+        }
         }
 
         FlowRow(

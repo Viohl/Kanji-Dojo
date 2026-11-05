@@ -108,6 +108,7 @@ sealed interface VocabPracticeItemData {
         val hiddenReading: FuriganaString,
         val meaning: String,
         val exampleSentence: VocabExampleSentence?,
+        val speechText: String,
         val showMeaningInFront: Boolean,
         val vocabReference: InfoScreenData.Vocab
     ) : VocabPracticeItemData {
@@ -119,6 +120,7 @@ sealed interface VocabPracticeItemData {
             hiddenReading,
             meaning,
             exampleSentence,
+            speechText,
             showMeaningInFront,
             vocabReference
         )
@@ -132,6 +134,7 @@ sealed interface VocabPracticeItemData {
         val showMeaning: Boolean,
         val answerByTyping: Boolean,
         val exampleSentence: VocabExampleSentence?,
+        val speechText: String,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
@@ -143,6 +146,7 @@ sealed interface VocabPracticeItemData {
             showMeaning = showMeaning,
             answerByTyping = answerByTyping,
             exampleSentence = exampleSentence,
+            speechText = speechText,
             vocabReference = vocabReference
         )
     }
@@ -198,6 +202,7 @@ sealed interface MutableVocabReviewState {
         override val noFuriganaReading: FuriganaString,
         override val meaning: String,
         override val exampleSentence: VocabExampleSentence?,
+        override val speechText: String,
         override val showMeaningInFront: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Flashcard {
@@ -216,6 +221,7 @@ sealed interface MutableVocabReviewState {
         override val showMeaning: Boolean,
         override val answerByTyping: Boolean,
         override val exampleSentence: VocabExampleSentence?,
+        override val speechText: String,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 

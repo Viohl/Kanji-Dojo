@@ -1,6 +1,21 @@
 package ua.syt0r.kanji.presentation.common.ui.kanji
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.sp
+import org.koin.compose.koinInject
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
+import ua.syt0r.kanji.core.tts.toSpokenReading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,19 +38,21 @@ import kotlin.math.max
 fun KanjiReadingsContainer(
     on: List<String>,
     kun: List<String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Each reading gets a button that says it, when there's a Japanese voice. */
+    speakable: Boolean = false
 ) {
 
     Layout(
         content = {
             on.takeIf { it.isNotEmpty() }?.also {
                 ReadingsLabel(resolveString { onyomi })
-                ReadingsRow(it)
+                ReadingsRow(it, speakable)
             }
 
             kun.takeIf { it.isNotEmpty() }?.also {
                 ReadingsLabel(resolveString { kunyomi })
-                ReadingsRow(it)
+                ReadingsRow(it, speakable)
             }
         },
         modifier = modifier
@@ -99,7 +116,13 @@ private fun ReadingsLabel(title: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReadingsRow(readings: List<String>) {
+private fun ReadingsRow(
+    readings: List<String>,
+    speakable: Boolean,
+    engine: JapaneseSpeech = koinInject()
+) {
+    val canSpeak = speakable && engine.isAvailable.collectAsState().value
+    val playDescription = resolveString { speech.playButton }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -107,11 +130,37 @@ private fun ReadingsRow(readings: List<String>) {
 
         readings.forEach {
 
+            // One Text either way, so the label lines up with the first baseline of the row
             Text(
-                text = it,
+                text = buildAnnotatedString {
+                    append(it)
+                    if (canSpeak) {
+                        append(" ")
+                        appendInlineContent(SPEAKER_ICON_ID, "♪")
+                    }
+                },
+                inlineContent = if (canSpeak) mapOf(
+                    SPEAKER_ICON_ID to InlineTextContent(
+                        placeholder = Placeholder(
+                            width = 16.sp,
+                            height = 16.sp,
+                            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = playDescription,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                ) else emptyMap(),
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .then(
+                        if (canSpeak) Modifier.clickable { engine.speak(it.toSpokenReading()) }
+                        else Modifier
+                    )
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 maxLines = 1
             )
@@ -120,3 +169,5 @@ private fun ReadingsRow(readings: List<String>) {
 
     }
 }
+
+private const val SPEAKER_ICON_ID = "speaker"

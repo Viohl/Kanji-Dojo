@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -28,7 +29,8 @@ class VocabPracticeViewModel(
     private val practicePreferences: PreferencesContract.PracticePreferences,
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
     private val practiceQueue: VocabPracticeQueue,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    private val speech: JapaneseSpeech
 ) : VocabPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: VocabPracticeScreenConfiguration
@@ -128,12 +130,15 @@ class VocabPracticeViewModel(
     override fun revealFlashcard() {
         // A stray tap can land after the next card, possibly of the other kind, has loaded
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Flashcard ?: return
+        if (currentState.showAnswer.value) return
         currentState.showAnswer.value = true
+        autoPlayWord(currentState.speechText)
     }
 
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
         val partAnswer = currentState.answerCurrentPart(answer) ?: return
+        if (currentState.isRevealed.value) autoPlayWord(currentState.speechText)
         practiceQueue.recordPartAnswer(
             PracticePartAnswer(
                 testedPart = partAnswer.part.text,
@@ -143,6 +148,14 @@ class VocabPracticeViewModel(
                 mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick
             )
         )
+    }
+
+    /** Only called once the card is answered, so the sound never gives the answer away. */
+    private fun autoPlayWord(text: String) {
+        if (!speech.isAvailable.value) return
+        viewModelScope.launch {
+            if (practicePreferences.vocabAutoPlayAudio.get()) speech.speak(text)
+        }
     }
 
     override fun continueToNextReadingPart() {

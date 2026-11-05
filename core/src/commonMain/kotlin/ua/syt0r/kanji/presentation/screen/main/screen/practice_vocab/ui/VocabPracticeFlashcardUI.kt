@@ -28,6 +28,7 @@ import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
@@ -81,10 +82,18 @@ fun VocabPracticeFlashcardUI(
         }
 
         val wordUI = @Composable { furigana: FuriganaString ->
-            FuriganaText(
-                furiganaString = furigana,
-                textStyle = MaterialTheme.typography.displayLarge,
-                annotationTextStyle = MaterialTheme.typography.bodyLarge
+            CenteredBoxWithSide(
+                placeSideContentAtStart = false,
+                centerContent = {
+                    FuriganaText(
+                        furiganaString = furigana,
+                        textStyle = MaterialTheme.typography.displayLarge,
+                        annotationTextStyle = MaterialTheme.typography.bodyLarge
+                    )
+                },
+                sideContent = {
+                    if (reviewState.showAnswer.value) SpeakButton(reviewState.speechText)
+                }
             )
         }
 

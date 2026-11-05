@@ -82,6 +82,7 @@ interface Strings {
 
     val info: InfoScreenStrings
     val notes: NotesStrings
+    val speech: SpeechStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -656,3 +657,10 @@ interface ReminderNotificationStrings {
     val message: (Int, Int) -> String
 }
 
+
+interface SpeechStrings {
+    val playButton: String
+    val autoPlayTitle: String
+    val autoPlayMessage: String
+    val noVoiceMessage: String
+}

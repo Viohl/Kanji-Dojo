@@ -22,7 +22,9 @@ import ua.syt0r.kanji.core.localFileUriToFilePath
 import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.sync.IosSyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.tts.KanaVoiceData
+import ua.syt0r.kanji.core.tts.NoOpJapaneseSpeech
 import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
@@ -39,6 +41,8 @@ actual val platformComponentsModule: Module = module {
     factory { LoggerConfiguration(true) }
 
     single<NotesFolderAccess> { NoOpNotesFolderAccess }
+
+    single<JapaneseSpeech> { NoOpJapaneseSpeech }
 
     factory<HttpClientEngineFactory<*>> { Darwin }
 

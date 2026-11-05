@@ -30,7 +30,9 @@ import ua.syt0r.kanji.core.notification.ReminderNotificationScheduler
 import ua.syt0r.kanji.core.sync.AndroidSyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
+import ua.syt0r.kanji.core.tts.AndroidJapaneseSpeech
 import ua.syt0r.kanji.core.tts.AndroidKanaTtsManager
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.AndroidUserDataDatabasePlatformHandler
@@ -39,6 +41,7 @@ import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigration
 import ua.syt0r.kanji.presentation.backupScreenComponents
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidNotesFolderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidReminderSettingListItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.WordAudioSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.settingItemsQualifier
 
 actual val platformComponentsModule: Module = module {
@@ -61,6 +64,8 @@ actual val platformComponentsModule: Module = module {
             )
         )
     }
+
+    single<JapaneseSpeech> { AndroidJapaneseSpeech(androidContext()) }
 
     single<AppDataDatabaseProvider> {
         AndroidAppDataDatabaseProvider(
@@ -147,6 +152,7 @@ actual val platformComponentsModule: Module = module {
     factory(settingItemsQualifier) {
         listOf(
             get<AndroidReminderSettingListItem>(),
+            WordAudioSettingItem(practicePreferences = get(), speech = get()),
             get<AndroidNotesFolderSettingListItem>()
         )
     }

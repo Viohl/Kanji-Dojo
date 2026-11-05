@@ -84,6 +84,7 @@ sealed interface VocabReviewState {
         val reading: FuriganaString
         val noFuriganaReading: FuriganaString
         val exampleSentence: VocabExampleSentence?
+        val speechText: String
         val showMeaningInFront: Boolean
         val showAnswer: State<Boolean>
     }
@@ -106,6 +107,7 @@ sealed interface VocabReviewState {
 
         /** Only for showing once [isRevealed]. */
         val exampleSentence: VocabExampleSentence?
+        val speechText: String
 
         /** The answer given for [currentPart], for marking its options after the last part. */
         val selectedAnswer: State<SelectedReadingAnswer?>

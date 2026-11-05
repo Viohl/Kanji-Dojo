@@ -67,7 +67,8 @@ val vocabPracticeScreenModule = module {
             practicePreferences = get(),
             getQueueDataUseCase = get(),
             practiceQueue = get { it },
-            analyticsManager = get()
+            analyticsManager = get(),
+            speech = get()
         )
     }
 }

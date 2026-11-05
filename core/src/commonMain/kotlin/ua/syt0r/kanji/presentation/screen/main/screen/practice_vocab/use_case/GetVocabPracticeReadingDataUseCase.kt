@@ -53,6 +53,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 hiddenReading = reading,
                 meaning = card.meaning,
                 exampleSentence = exampleSentenceFinder.find(card),
+                speechText = card.kanaReading,
                 showMeaningInFront = false,
                 vocabReference = card.toInfoScreenData()
             )
@@ -95,6 +96,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             showMeaning = descriptor.showMeaning,
             answerByTyping = descriptor.answerByTyping,
             exampleSentence = exampleSentenceFinder.find(card),
+            speechText = card.kanaReading,
             vocabReference = card.toInfoScreenData()
         )
     }

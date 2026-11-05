@@ -38,6 +38,7 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
             hiddenReading = hiddenReading,
             meaning = card.meaning,
             exampleSentence = exampleSentenceFinder.find(card),
+            speechText = card.kanaReading,
             showMeaningInFront = descriptor.translationInFont,
             vocabReference = card.toInfoScreenData()
         )

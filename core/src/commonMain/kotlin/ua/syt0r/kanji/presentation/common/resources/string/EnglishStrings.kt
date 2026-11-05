@@ -68,6 +68,7 @@ object EnglishStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
+    override val speech: SpeechStrings = EnglishSpeechStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -834,4 +835,12 @@ object EnglishSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorMessageTemplate = "Sync Error: %s"
     override val errorMessageNoReason = "Sync Error"
     override val actionButton = "Details"
+}
+object EnglishSpeechStrings : SpeechStrings {
+    override val playButton: String = "Play audio"
+    override val autoPlayTitle: String = "Play word audio after answering"
+    override val autoPlayMessage: String = "Speaks the reading of the word when a card is answered"
+    override val noVoiceMessage: String =
+        "No Japanese voice is installed. Add one in Android settings under " +
+                "Text-to-speech output, then come back to play word audio"
 }

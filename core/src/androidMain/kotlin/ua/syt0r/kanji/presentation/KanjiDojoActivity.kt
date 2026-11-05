@@ -13,6 +13,7 @@ import org.koin.android.ext.android.inject
 import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
@@ -24,6 +25,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
     private val notesManager by inject<NotesManager>()
     private val letterSrsManager by inject<LetterSrsManager>()
     private val vocabSrsManager by inject<VocabSrsManager>()
+    private val japaneseSpeech by inject<JapaneseSpeech>()
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +48,8 @@ open class KanjiDojoActivity : AppCompatActivity() {
         super.onStart()
         // App start and every return to the foreground
         notesManager.onAppForeground()
+        // A voice may have been installed in Android's settings
+        japaneseSpeech.refresh()
         // The process may have outlived the study day, leaving due cards stale (upstream #114)
         lifecycleScope.launch {
             letterSrsManager.refreshIfDayChanged()
