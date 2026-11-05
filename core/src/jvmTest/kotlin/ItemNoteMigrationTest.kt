@@ -33,9 +33,10 @@ class ItemNoteMigrationTest {
     @Test
     fun upgradeFrom12AddsNotesTableAndKeepsData() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        // Build a version 12 database: the current schema without the notes table
+        // Build a version 12 database: the current schema without the tables added since
         UserDataDatabase.Schema.create(driver)
         driver.execute(null, "DROP TABLE item_note;", 0)
+        driver.execute(null, "DROP TABLE item_flag;", 0)
         driver.execute(null, "PRAGMA user_version = 12;", 0)
         driver.execute(null, "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);", 0)
 

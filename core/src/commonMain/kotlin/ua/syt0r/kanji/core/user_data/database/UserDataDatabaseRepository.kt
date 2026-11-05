@@ -3,6 +3,8 @@ package ua.syt0r.kanji.core.user_data.database
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
+import ua.syt0r.kanji.core.flags.ItemFlag
+import ua.syt0r.kanji.core.flags.ItemFlagResolution
 import ua.syt0r.kanji.core.notes.ItemNote
 import ua.syt0r.kanji.core.notes.NoteAuthor
 import ua.syt0r.kanji.core.notes.NoteTarget
@@ -89,6 +91,16 @@ interface TextAnalysisRepository : ObservableRepository {
     suspend fun add(data: TextAnalysisData)
     suspend fun getCount(): Long
     suspend fun get(offset: Long, limit: Long): List<TextAnalysisData>
+}
+
+interface ItemFlagRepository : ObservableRepository {
+    suspend fun getFlags(target: NoteTarget): List<ItemFlag>
+    suspend fun getOpenFlags(): List<ItemFlag>
+    suspend fun getAllFlags(): List<ItemFlag>
+    suspend fun add(flag: ItemFlag)
+    suspend fun updateText(id: String, text: String?)
+    suspend fun delete(id: String)
+    suspend fun resolve(resolutions: List<ItemFlagResolution>)
 }
 
 interface ItemNoteRepository : ObservableRepository {

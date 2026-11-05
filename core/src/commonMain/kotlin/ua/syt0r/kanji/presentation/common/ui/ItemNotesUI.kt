@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -64,6 +65,7 @@ fun rememberItemNotes(
 @Composable
 fun ItemNotesPracticeSection(
     target: NoteTarget,
+    practiceType: Long,
     modifier: Modifier = Modifier,
     notesManager: NotesManager = koinInject()
 ) {
@@ -97,12 +99,15 @@ fun ItemNotesPracticeSection(
             CollapsibleNoteText(text = it.text, resetKey = target)
         }
 
-        TextButton(
-            onClick = { showEditDialog = true },
-            modifier = Modifier.align(Alignment.End)
+        Row(
+            modifier = Modifier.align(Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Outlined.EditNote, null, Modifier.padding(end = 4.dp))
-            Text(if (notes.mine == null) strings.addButton else strings.editButton)
+            ItemFlagButton(target = target, practiceType = practiceType)
+            TextButton(onClick = { showEditDialog = true }) {
+                Icon(Icons.Outlined.EditNote, null, Modifier.padding(end = 4.dp))
+                Text(if (notes.mine == null) strings.addButton else strings.editButton)
+            }
         }
 
     }
@@ -193,10 +198,17 @@ fun ItemNotesInfoSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
-        Text(
-            text = strings.sectionTitle,
-            style = MaterialTheme.typography.titleLarge
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = strings.sectionTitle,
+                style = MaterialTheme.typography.titleLarge
+            )
+            ItemFlagButton(target = target, practiceType = null)
+        }
 
         OutlinedTextField(
             value = text.orEmpty(),
@@ -226,6 +238,8 @@ fun ItemNotesInfoSection(
                 )
             }
         }
+
+        ItemFlagHistory(target = target)
 
     }
 }

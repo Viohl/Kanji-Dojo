@@ -10,6 +10,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import ua.syt0r.kanji.core.flags.ItemFlagManager
 import ua.syt0r.kanji.core.folder_sync.DailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionExporter
 import ua.syt0r.kanji.core.srs.LetterSrsManager
@@ -25,6 +26,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
     private val deepLinkHandler by inject<DeepLinkHandler>()
     private val themeManager by inject<ThemeManager>()
     private val notesManager by inject<NotesManager>()
+    private val itemFlagManager by inject<ItemFlagManager>()
     private val sessionExporter by inject<PracticeSessionExporter>()
     private val dailyFolderBackup by inject<DailyFolderBackup>()
     private val letterSrsManager by inject<LetterSrsManager>()
@@ -52,6 +54,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
         super.onStart()
         // App start and every return to the foreground
         notesManager.onAppForeground()
+        itemFlagManager.onAppForeground()
         sessionExporter.onAppStart()
         dailyFolderBackup.onAppForeground()
         // A voice may have been installed in Android's settings
@@ -66,6 +69,7 @@ open class KanjiDojoActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         notesManager.onAppBackground()
+        itemFlagManager.onAppBackground()
     }
 
     override fun onNewIntent(intent: Intent) {

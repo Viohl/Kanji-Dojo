@@ -1,6 +1,8 @@
 package ua.syt0r.kanji.core.notes
 
 import org.koin.core.module.Module
+import ua.syt0r.kanji.core.flags.DefaultItemFlagManager
+import ua.syt0r.kanji.core.flags.ItemFlagManager
 import ua.syt0r.kanji.core.folder_sync.DailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.DefaultDailyFolderBackup
 import ua.syt0r.kanji.core.folder_sync.DefaultPracticeSessionExporter
@@ -19,6 +21,18 @@ fun Module.addNotesDefinitions() {
             folderAccess = get(),
             vocabPracticeRepository = get(),
             appDataRepository = get(),
+            databaseManager = get()
+        )
+    }
+
+    single<ItemFlagManager> {
+        DefaultItemFlagManager(
+            repository = get(),
+            appPreferences = get(),
+            folderAccess = get(),
+            vocabPracticeRepository = get(),
+            appDataRepository = get(),
+            notesManager = get(),
             databaseManager = get()
         )
     }

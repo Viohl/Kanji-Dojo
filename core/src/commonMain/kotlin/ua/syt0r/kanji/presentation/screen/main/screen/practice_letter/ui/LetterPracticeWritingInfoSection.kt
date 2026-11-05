@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import androidx.compose.animation.AnimatedContent
@@ -208,6 +209,7 @@ fun LetterPracticeWritingInfoSection(
             if (isCharacterRevealed) {
                 ItemNotesPracticeSection(
                     target = NoteTarget.letter(currentSectionData.characterData.character),
+                    practiceType = LetterPracticeType.Writing.srsPracticeType.value,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }

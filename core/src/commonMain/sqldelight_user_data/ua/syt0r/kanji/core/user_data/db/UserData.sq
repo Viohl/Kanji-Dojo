@@ -1,4 +1,4 @@
-PRAGMA user_version = 15;
+PRAGMA user_version = 16;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -356,3 +356,43 @@ ORDER BY item_type, item_key;
 
 deleteItemNotesByAuthor:
 DELETE FROM item_note WHERE author = :author;
+
+
+------- ITEM FLAGS -------
+
+CREATE TABLE IF NOT EXISTS item_flag (
+    id TEXT PRIMARY KEY,
+    item_type TEXT,            -- 'letter' or 'word', as in item_note
+    item_key TEXT,             -- the character itself, or the word key
+    practice_type INTEGER,     -- null when flagged from an info screen
+    text TEXT,
+    created_at INTEGER,        -- epoch milliseconds
+    resolved_at INTEGER,       -- epoch milliseconds, null while open
+    reply TEXT
+);
+
+insertItemFlag:
+INSERT OR REPLACE INTO item_flag(id, item_type, item_key, practice_type, text, created_at, resolved_at, reply)
+VALUES (?, ?, ?, ?, ?, ?, NULL, NULL);
+
+updateItemFlagText:
+UPDATE item_flag SET text = :text WHERE id = :id AND resolved_at IS NULL;
+
+deleteItemFlag:
+DELETE FROM item_flag WHERE id = :id AND resolved_at IS NULL;
+
+resolveItemFlag:
+UPDATE item_flag SET resolved_at = :resolvedAt, reply = :reply WHERE id = :id;
+
+getItemFlags:
+SELECT * FROM item_flag
+WHERE item_type = :itemType AND item_key = :itemKey
+ORDER BY created_at DESC;
+
+getOpenItemFlags:
+SELECT * FROM item_flag
+WHERE resolved_at IS NULL
+ORDER BY created_at;
+
+getAllItemFlags:
+SELECT * FROM item_flag;

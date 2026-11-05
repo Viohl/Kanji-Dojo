@@ -82,6 +82,7 @@ interface Strings {
 
     val info: InfoScreenStrings
     val notes: NotesStrings
+    val flags: FlagStrings
     val speech: SpeechStrings
     val wordReading: WordReadingStrings
 
@@ -628,6 +629,20 @@ interface InfoScreenStrings {
     val gradeMessage: (grade: Int) -> String
     val jlptMessage: (level: Int) -> String
     val frequencyMessage: (frequency: Int) -> String
+}
+
+interface FlagStrings {
+    val flag: String
+    val flagged: String
+    val dialogTitle: String
+    val dialogHint: String
+    val dialogSave: String
+    val dialogCancel: String
+    val dialogRemove: String
+    val historyTitle: String
+    val historyOpen: (created: String) -> String
+    val historyResolved: (created: String, resolved: String) -> String
+    val replyLabel: String
 }
 
 interface NotesStrings {

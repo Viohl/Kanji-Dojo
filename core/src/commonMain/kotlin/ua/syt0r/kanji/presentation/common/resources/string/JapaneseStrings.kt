@@ -65,6 +65,7 @@ object JapaneseStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
+    override val flags: FlagStrings = JapaneseFlagStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
     override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
 
@@ -651,6 +652,22 @@ object JapaneseInfoScreenStrings : InfoScreenStrings {
         "新聞頻出漢字の2500中${it}番目"
     }
 
+}
+
+object JapaneseFlagStrings : FlagStrings {
+    override val flag: String = "Claudeに質問"
+    override val flagged: String = "質問中"
+    override val dialogTitle: String = "Claudeに質問"
+    override val dialogHint: String = "質問内容(任意)"
+    override val dialogSave: String = "保存"
+    override val dialogCancel: String = "キャンセル"
+    override val dialogRemove: String = "フラグを外す"
+    override val historyTitle: String = "Claudeへの質問"
+    override val historyOpen: (String) -> String = { "$it に質問、返答待ち" }
+    override val historyResolved: (String, String) -> String = { created, resolved ->
+        "$created に質問、$resolved に回答"
+    }
+    override val replyLabel: String = "Claude"
 }
 
 object JapaneseNotesStrings : NotesStrings {

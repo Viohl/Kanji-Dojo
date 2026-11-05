@@ -210,6 +210,7 @@ class UserDataMigrationTest {
                 assertEquals(before.reviewHistory, after.reviewHistory)
                 assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
                 assertEquals(before.reviewAnswers + seededAnswers, after.reviewAnswers)
+                driver.assertFlagTableRoundTrips()
                 // Only rows that came through the rebuild: later ones can be any part, typed or not
                 if (startVersion < ANSWER_PARTS_VERSION) driver.assertAnswersArePickedFirstParts()
                 driver.assertNoMoreLapsesThanAgains()
@@ -234,7 +235,7 @@ class UserDataMigrationTest {
     fun recountReplaysHistoryAndChangesOnlyLapses() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         UserDataDatabase.Schema.create(driver)
-        driver.execAll("PRAGMA user_version = 13;")
+        driver.execAll("DROP TABLE item_flag;", "PRAGMA user_version = 13;")
 
         // Inflated lapses, as the old scheduler left them; grades are 1 Again .. 4 Easy
         driver.insertCard("twoLapses", 0, lapses = 9)
@@ -312,6 +313,50 @@ class UserDataMigrationTest {
                 "INSERT INTO review_answer(timestamp, key, practice_type, part_index) VALUES (1000, '12', 11, 1);"
             )
         }
+    }
+
+    @Test
+    fun flagTableIsAddedAndKeepsOtherData() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        UserDataDatabase.Schema.create(driver)
+        driver.execAll(
+            "DROP TABLE item_flag;",
+            "PRAGMA user_version = 15;",
+            "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);"
+        )
+        driver.insertCard("日", 0, lapses = 1)
+        driver.insertReview("日", 0, 1000, 3)
+
+        UserDataDatabase.Schema.migrate(driver, 15, currentVersion, *realMigrationHooks())
+
+        assertEquals(16, driver.userVersion())
+        assertEquals(freshSchemaShape(), driver.schemaShape())
+        assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM letter_deck;"))
+        assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
+        assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM review_history;"))
+        driver.assertFlagTableRoundTrips()
+    }
+
+    /** A new table, empty after any upgrade, whose queries work on the upgraded schema. */
+    private fun SqlDriver.assertFlagTableRoundTrips() {
+        assertEquals(0, queryLong("SELECT COUNT(*) FROM item_flag;"))
+        val queries = UserDataDatabase(this).userDataQueries
+        queries.insertItemFlag("id-1", "word", "1169870", 11, "why?", 5)
+        queries.resolveItemFlag(resolvedAt = 6, reply = "because", id = "id-1")
+        queries.insertItemFlag("id-2", "word", "1169870", null, null, 7)
+        assertEquals(listOf("id-2"), queries.getOpenItemFlags().executeAsList().map { it.id })
+        assertEquals(
+            listOf("id-2", "id-1"),
+            queries.getItemFlags("word", "1169870").executeAsList().map { it.id }
+        )
+        assertEquals(
+            "because",
+            queries.getItemFlags("word", "1169870").executeAsList().last().reply
+        )
+        queries.deleteItemFlag("id-1") // Only an open flag can be removed
+        queries.deleteItemFlag("id-2")
+        assertEquals(listOf("id-1"), queries.getAllItemFlags().executeAsList().map { it.id })
+        execAll("DELETE FROM item_flag;")
     }
 
     private fun SqlDriver.assertAnswersArePickedFirstParts() {

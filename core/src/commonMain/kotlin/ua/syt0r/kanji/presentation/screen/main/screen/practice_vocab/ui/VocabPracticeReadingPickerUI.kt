@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import androidx.compose.foundation.layout.Box
@@ -172,6 +173,7 @@ fun VocabPracticeReadingPickerUI(
             if (isRevealed) {
                 ItemNotesPracticeSection(
                     target = reviewState.vocabReference.toNoteTarget(),
+                    practiceType = VocabPracticeType.ReadingPicker.srsPracticeType.value,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
                 VocabWordKanjiUI(

@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.user_data.database
 import org.koin.core.module.Module
 import ua.syt0r.kanji.core.user_data.database.migration.UserDataDatabaseMigrationProvider
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightFsrsCardRepository
+import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightItemFlagRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightItemNoteRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightLetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightReviewHistoryRepository
@@ -66,6 +67,12 @@ fun Module.addUserDataDatabaseDefinitions() {
     single<TextAnalysisRepository> {
         SqlDelightTextAnalysisRepository(
             manager = get()
+        )
+    }
+
+    single<ItemFlagRepository> {
+        SqlDelightItemFlagRepository(
+            databaseManager = get()
         )
     }
 

@@ -68,6 +68,7 @@ object EnglishStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
+    override val flags: FlagStrings = EnglishFlagStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
     override val wordReading: WordReadingStrings = EnglishWordReadingStrings
 
@@ -706,6 +707,22 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
         "$it of 2500 most used kanji in newspapers"
     }
 
+}
+
+object EnglishFlagStrings : FlagStrings {
+    override val flag: String = "Ask Claude"
+    override val flagged: String = "Flagged"
+    override val dialogTitle: String = "Ask Claude"
+    override val dialogHint: String = "Your question (optional)"
+    override val dialogSave: String = "Save"
+    override val dialogCancel: String = "Cancel"
+    override val dialogRemove: String = "Remove flag"
+    override val historyTitle: String = "Questions for Claude"
+    override val historyOpen: (String) -> String = { "Asked $it, waiting for a reply" }
+    override val historyResolved: (String, String) -> String = { created, resolved ->
+        "Asked $created, answered $resolved"
+    }
+    override val replyLabel: String = "Claude"
 }
 
 object EnglishNotesStrings : NotesStrings {

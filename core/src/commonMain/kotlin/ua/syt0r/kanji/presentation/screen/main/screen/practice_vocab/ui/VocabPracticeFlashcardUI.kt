@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import androidx.compose.foundation.layout.Box
@@ -157,7 +158,8 @@ fun VocabPracticeFlashcardUI(
             if (reviewState.showAnswer.value) {
                 Spacer(Modifier.height(Dimens.SpacingMid))
                 ItemNotesPracticeSection(
-                    target = reviewState.vocabReference.toNoteTarget()
+                    target = reviewState.vocabReference.toNoteTarget(),
+                    practiceType = VocabPracticeType.Flashcard.srsPracticeType.value
                 )
                 VocabWordKanjiUI(
                     kanji = reviewState.kanji,

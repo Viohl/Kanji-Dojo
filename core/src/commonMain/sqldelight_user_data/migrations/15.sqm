@@ -1,0 +1,14 @@
+PRAGMA user_version = 16;
+
+-- Questions for Claude about an item. resolved_at and reply come back through claude-flags-done.json.
+
+CREATE TABLE item_flag (
+    id TEXT PRIMARY KEY,
+    item_type TEXT,            -- 'letter' or 'word', as in item_note
+    item_key TEXT,             -- the character itself, or the word key
+    practice_type INTEGER,     -- null when flagged from an info screen
+    text TEXT,
+    created_at INTEGER,        -- epoch milliseconds
+    resolved_at INTEGER,       -- epoch milliseconds, null while open
+    reply TEXT
+);
