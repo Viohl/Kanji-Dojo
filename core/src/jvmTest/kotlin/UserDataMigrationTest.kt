@@ -210,7 +210,8 @@ class UserDataMigrationTest {
                 assertEquals(before.reviewHistory, after.reviewHistory)
                 assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
                 assertEquals(before.reviewAnswers + seededAnswers, after.reviewAnswers)
-                driver.assertAnswersArePickedFirstParts()
+                // Only rows that came through the rebuild: later ones can be any part, typed or not
+                if (startVersion < ANSWER_PARTS_VERSION) driver.assertAnswersArePickedFirstParts()
                 driver.assertNoMoreLapsesThanAgains()
                 // Only straight after the recount: later lapses come from the card's stored status,
                 // which a replay can't always reproduce for cards with incomplete early history
@@ -418,6 +419,7 @@ class UserDataMigrationTest {
         const val WORD_ID = 1000L
         const val OLDEST_REAL_DATA_VERSION = 11L
         const val RECOUNT_VERSION = 14L
+        const val ANSWER_PARTS_VERSION = 15L
         const val KD_TEST_DB_VARIABLE = "KD_TEST_DB"
     }
 
