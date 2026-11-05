@@ -591,6 +591,13 @@ interface VocabPracticeStrings {
 
     val readingMeaningConfigurationTitle: String
     val readingMeaningConfigurationMessage: String
+    val readingTypingConfigurationTitle: String
+    val readingTypingConfigurationMessage: String
+    val readingTypingFieldHint: String
+    val readingTypingCheckButton: String
+    val readingTypingNextPartButton: String
+    val readingTypingYourAnswerLabel: String
+    val readingTypingCorrectAnswerLabel: String
     val readingWrongPartsTitle: String
     val readingWrongPartMessage: (part: String, correct: String, answer: String) -> String
 

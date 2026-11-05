@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
@@ -53,6 +54,9 @@ class VocabPracticeViewModel(
                 newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
             )
 
+            val sessionDeckIds = configuration.cards.map { it.deckId }.toSet()
+            val typedDeckIds = practicePreferences.vocabReadingPickerTypedDeckIds.get()
+
             _state.value = ScreenState.Configuration(
                 practiceType = configuration.practiceType,
                 cardsSelectorState = selectorState,
@@ -64,7 +68,13 @@ class VocabPracticeViewModel(
                 readingPicker = VocabPracticeConfiguration.ReadingPicker(
                     showMeaning = mutableStateOf(
                         practicePreferences.vocabReadingPickerShowMeaning.get()
-                    )
+                    ),
+                    answerByTyping = mutableStateOf(
+                        VocabPracticeConfiguration.ReadingPicker
+                            .isTypedForAllDecks(sessionDeckIds, typedDeckIds)
+                    ),
+                    sessionDeckIds = sessionDeckIds,
+                    savedTypedDeckIds = typedDeckIds
                 ),
                 writing = VocabPracticeConfiguration.Writing(
                     showKanaReading = mutableStateOf(
@@ -84,6 +94,7 @@ class VocabPracticeViewModel(
                 shuffle.set(configurationState.cardsSelectorState.shuffle.value)
                 newCardsOrder.set(configurationState.cardsSelectorState.newCardsOrder.value)
                 vocabReadingPickerShowMeaning.set(configurationState.readingPicker.showMeaning.value)
+                vocabReadingPickerTypedDeckIds.set(configurationState.readingPicker.updatedTypedDeckIds())
                 vocabFlashcardMeaningInFront.set(configurationState.flashcard.translationInFront.value)
                 vocabWritingShowKanaReading.set(configurationState.writing.showKanaReading.value)
             }
@@ -116,9 +127,15 @@ class VocabPracticeViewModel(
                 testedPart = partAnswer.part.text,
                 chosenAnswer = partAnswer.answer,
                 correctAnswer = partAnswer.part.correctAnswer,
-                partIndex = currentState.partAnswers.value.lastIndex
+                partIndex = currentState.partAnswers.value.lastIndex,
+                mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick
             )
         )
+    }
+
+    override fun continueToNextReadingPart() {
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
+        currentState.continueToNextPart()
     }
 
     override fun next(answer: PracticeAnswer) {

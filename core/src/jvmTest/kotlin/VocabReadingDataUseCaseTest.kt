@@ -1,3 +1,4 @@
+import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
@@ -12,6 +13,7 @@ import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
@@ -222,6 +224,66 @@ class VocabReadingDataUseCaseTest {
     fun katakanaFromTheRandomSourceIsNeverOffered() {
         val data = assertIs<VocabPracticeItemData.Reading>(load(3))
         assertFalse(data.parts.single().answers.contains("テスト"))
+    }
+
+    private fun typedState(cardId: Long) = assertIs<MutableVocabReviewState.Reading>(
+        runBlocking {
+            useCase(VocabPracticeQueueItemDescriptor.ReadingPicker(cardId, 1, false, answerByTyping = true))
+        }.toReviewState(kotlinx.coroutines.GlobalScope)
+    )
+
+    @Test
+    fun typedAnswerWaitsBeforeTheNextPart() {
+        val state = typedState(4)
+        assertTrue(state.answerByTyping)
+
+        val first = state.answerCurrentPart(" シツ ")
+        assertEquals(true, first?.isCorrect, "Compared after normalising")
+        assertEquals(" シツ ", first?.answer, "Logged as typed")
+
+        assertTrue(state.isAwaitingNextPart.value)
+        assertEquals("質", state.currentPart.value.text)
+        assertEquals("質=しつ・問=", state.shown(), "The next part isn't asked yet")
+        assertNull(state.answerCurrentPart("もん"), "No answering until moved on")
+
+        state.continueToNextPart()
+        assertEquals("問", state.currentPart.value.text)
+        assertEquals("質=しつ・問=◯", state.shown())
+
+        assertEquals(false, state.answerCurrentPart("もう")?.isCorrect)
+        assertTrue(state.isRevealed.value)
+        assertFalse(state.isAwaitingNextPart.value, "The last part goes straight to the reveal")
+        assertEquals("問", state.currentPart.value.text)
+    }
+
+    @Test
+    fun typedPartsSkipTheOptions() {
+        assertEquals(listOf("しつ"), typedState(4).parts.first().answers)
+    }
+
+    private fun config(typing: Boolean, session: Set<Long>, saved: Set<Long>) =
+        VocabPracticeConfiguration.ReadingPicker(
+            showMeaning = mutableStateOf(false),
+            answerByTyping = mutableStateOf(typing),
+            sessionDeckIds = session,
+            savedTypedDeckIds = saved
+        )
+
+    @Test
+    fun typingIsSavedPerDeck() {
+        assertEquals(setOf(1L), config(true, setOf(1), emptySet()).updatedTypedDeckIds())
+        assertEquals(setOf(1L, 2L), config(true, setOf(1), setOf(2)).updatedTypedDeckIds())
+        assertEquals(setOf(2L), config(false, setOf(1), setOf(1, 2)).updatedTypedDeckIds())
+        assertEquals(emptySet(), config(false, setOf(3), emptySet()).updatedTypedDeckIds())
+    }
+
+    @Test
+    fun aSwitchLeftAloneKeepsEachDecksSettingInAMixedPractice() {
+        val session = setOf(1L, 2L)
+        val saved = setOf(1L)
+        assertFalse(VocabPracticeConfiguration.ReadingPicker.isTypedForAllDecks(session, saved))
+        assertEquals(setOf(1L), config(false, session, saved).updatedTypedDeckIds())
+        assertEquals(setOf(1L, 2L), config(true, session, saved).updatedTypedDeckIds())
     }
 
 }

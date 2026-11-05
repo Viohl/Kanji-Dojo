@@ -5,6 +5,7 @@ import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
+import ua.syt0r.kanji.core.suspended_property.jsonPojoSuspendedPropertyType
 
 class PracticePreferences(
     suspendedPropertyCreatorScope: SuspendedPropertyCreatorScope,
@@ -82,6 +83,12 @@ class PracticePreferences(
         type = BooleanSuspendedPropertyType,
         key = "vocab_show_meaning",
         initialValue = { true }
+    )
+
+    override val vocabReadingPickerTypedDeckIds: SuspendedProperty<Set<Long>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_reading_typed_deck_ids",
+        initialValue = { emptySet() }
     )
 
     override val vocabWritingShowKanaReading: SuspendedProperty<Boolean> = createProperty(

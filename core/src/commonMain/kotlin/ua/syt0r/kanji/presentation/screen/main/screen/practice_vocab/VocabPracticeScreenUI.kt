@@ -47,6 +47,7 @@ fun VocabPracticeScreenUI(
     onConfigured: () -> Unit,
     onFlashcardAnswerRevealClick: () -> Unit,
     onReadingPickerAnswerSelected: (String) -> Unit,
+    onReadingNextPart: () -> Unit,
     onNext: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
@@ -112,6 +113,7 @@ fun VocabPracticeScreenUI(
                         screenState = it,
                         onFlashcardAnswerRevealClick = onFlashcardAnswerRevealClick,
                         onAnswerSelected = onReadingPickerAnswerSelected,
+                        onReadingNextPart = onReadingNextPart,
                         onNextClick = onNext,
                         onInfoClick = onInfoClick,
                         onFeedbackClick = onFeedback
@@ -187,6 +189,14 @@ private fun ScreenConfiguration(
                     checked = showMeaning,
                     onChange = { showMeaning = it }
                 )
+
+                var answerByTyping by screenState.readingPicker.answerByTyping
+                PracticeConfigurationOption(
+                    title = resolveString { vocabPractice.readingTypingConfigurationTitle },
+                    subtitle = resolveString { vocabPractice.readingTypingConfigurationMessage },
+                    checked = answerByTyping,
+                    onChange = { answerByTyping = it }
+                )
             }
 
             ScreenVocabPracticeType.Writing -> {
@@ -209,6 +219,7 @@ private fun ScreenReview(
     screenState: ScreenState.Review,
     onFlashcardAnswerRevealClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
+    onReadingNextPart: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit
@@ -234,6 +245,7 @@ private fun ScreenReview(
                     reviewState = currentState,
                     answers = reviewState.answers,
                     onAnswerSelected = onAnswerSelected,
+                    onNextPartClick = onReadingNextPart,
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
                     onFeedbackClick = onFeedbackClick

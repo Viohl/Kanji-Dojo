@@ -79,6 +79,7 @@ interface PreferencesContract {
 
         val vocabFlashcardMeaningInFront: SuspendedProperty<Boolean>
         val vocabReadingPickerShowMeaning: SuspendedProperty<Boolean>
+        val vocabReadingPickerTypedDeckIds: SuspendedProperty<Set<Long>>
         val vocabWritingShowKanaReading: SuspendedProperty<Boolean>
 
     }

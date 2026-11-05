@@ -620,6 +620,14 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingMeaningConfigurationTitle: String = "Always Show Meanings"
     override val readingMeaningConfigurationMessage: String =
         "Choose meaning visibility when answer is not selected"
+    override val readingTypingConfigurationTitle: String = "Answer by typing"
+    override val readingTypingConfigurationMessage: String =
+        "Type each reading instead of choosing from options. Remembered for each deck"
+    override val readingTypingFieldHint: String = "Reading"
+    override val readingTypingCheckButton: String = "Check"
+    override val readingTypingNextPartButton: String = "Next part"
+    override val readingTypingYourAnswerLabel: String = "You: "
+    override val readingTypingCorrectAnswerLabel: String = "Correct: "
     override val readingWrongPartsTitle: String = "Parts you got wrong"
     override val readingWrongPartMessage: (String, String, String) -> String =
         { part, correct, answer -> "$part: $correct (you answered $answer)" }

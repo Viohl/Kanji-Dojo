@@ -23,6 +23,7 @@ class DefaultGetVocabPracticeQueueDataUseCase(
         configuration: VocabPracticeScreenConfiguration,
         configuratedState: ScreenState.Configuration
     ): List<VocabPracticeQueueItemDescriptor> {
+        val typedDeckIds = configuratedState.readingPicker.updatedTypedDeckIds()
         return configuration.cards
             .let {
                 val srsCardCache = srsCardRepository.getAll()
@@ -72,7 +73,8 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                         VocabPracticeQueueItemDescriptor.ReadingPicker(
                             cardId = wordId,
                             deckId = deckId,
-                            showMeaning = configuratedState.readingPicker.showMeaning.value
+                            showMeaning = configuratedState.readingPicker.showMeaning.value,
+                            answerByTyping = deckId in typedDeckIds
                         )
                     }
 

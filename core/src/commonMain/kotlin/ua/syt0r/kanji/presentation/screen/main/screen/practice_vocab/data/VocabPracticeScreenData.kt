@@ -43,8 +43,31 @@ sealed interface VocabPracticeConfiguration {
     ) : VocabPracticeConfiguration
 
     data class ReadingPicker(
-        val showMeaning: MutableState<Boolean>
-    ) : VocabPracticeConfiguration
+        val showMeaning: MutableState<Boolean>,
+        val answerByTyping: MutableState<Boolean>,
+        val sessionDeckIds: Set<Long>,
+        val savedTypedDeckIds: Set<Long>
+    ) : VocabPracticeConfiguration {
+
+        /**
+         * Typing is saved per deck. A practice can span decks, and the switch then only speaks for
+         * them all if it's changed: left alone, each deck keeps its own setting.
+         */
+        fun updatedTypedDeckIds(): Set<Long> {
+            val initialValue = isTypedForAllDecks(sessionDeckIds, savedTypedDeckIds)
+            return when {
+                answerByTyping.value == initialValue -> savedTypedDeckIds
+                answerByTyping.value -> savedTypedDeckIds + sessionDeckIds
+                else -> savedTypedDeckIds - sessionDeckIds
+            }
+        }
+
+        companion object {
+            fun isTypedForAllDecks(sessionDeckIds: Set<Long>, typedDeckIds: Set<Long>): Boolean =
+                sessionDeckIds.isNotEmpty() && typedDeckIds.containsAll(sessionDeckIds)
+        }
+
+    }
 
     data class Writing(
         val showKanaReading: MutableState<Boolean>
@@ -68,6 +91,10 @@ sealed interface VocabReviewState {
     interface Reading : VocabReviewState {
         val showMeaning: Boolean
         val partCount: Int
+        val answerByTyping: Boolean
+
+        /** A typed answer is on show, and the next part waits to be asked for. */
+        val isAwaitingNextPart: State<Boolean>
 
         /** The part being asked, or the last one once all are answered. */
         val currentPart: State<VocabReadingPart>

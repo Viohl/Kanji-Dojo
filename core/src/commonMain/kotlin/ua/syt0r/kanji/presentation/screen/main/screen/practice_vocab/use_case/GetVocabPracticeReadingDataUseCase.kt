@@ -14,6 +14,7 @@ import ua.syt0r.kanji.core.japanese.generateReadingDistractors
 import ua.syt0r.kanji.core.japanese.hasCharactersToRead
 import ua.syt0r.kanji.core.japanese.kanjiReadingForms
 import ua.syt0r.kanji.core.japanese.katakanaToHiraganaText
+import ua.syt0r.kanji.core.japanese.normalizeTypedReading
 import ua.syt0r.kanji.core.japanese.partReadingCandidates
 import ua.syt0r.kanji.core.japanese.splitToCharacters
 import ua.syt0r.kanji.core.toInfoScreenData
@@ -69,7 +70,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
         val parts = compounds.mapIndexedNotNull { index, compound ->
             val annotation = compound.annotation ?: return@mapIndexedNotNull null
             val correctAnswer = annotation.katakanaToHiraganaText()
-            val distractors = getDistractors(
+            // Typing has no options to choose from
+            val distractors = if (descriptor.answerByTyping) emptyList() else getDistractors(
                 compounds = compounds,
                 partIndex = index,
                 correctAnswer = correctAnswer,
@@ -89,6 +91,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             parts = parts,
             meaning = card.meaning,
             showMeaning = descriptor.showMeaning,
+            answerByTyping = descriptor.answerByTyping,
             vocabReference = card.toInfoScreenData()
         )
     }
@@ -119,7 +122,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                     it.testedPart == compound.text &&
                             it.correctAnswer?.katakanaToHiraganaText() == correctAnswer
                 }
-                .map { it.chosenAnswer.trim() },
+                .map { normalizeTypedReading(it.chosenAnswer) },
             kanjiReadings = partReadingCandidates(
                 partReadings = characters.map { appDataRepository.getReadings(it) },
                 correctReading = correctAnswer,

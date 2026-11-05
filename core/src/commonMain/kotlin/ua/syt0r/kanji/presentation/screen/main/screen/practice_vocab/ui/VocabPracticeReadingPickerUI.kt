@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
@@ -20,22 +23,39 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.japanese.ReadingDiffCharacter
+import ua.syt0r.kanji.core.japanese.diffTypedReading
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
@@ -59,13 +79,17 @@ fun VocabPracticeReadingPickerUI(
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
+    onNextPartClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit
 ) {
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxSize()
+            // The app draws edge to edge, so nothing else keeps the field above the keyboard
+            .imePadding()
+            .verticalScroll(rememberScrollState())
     ) {
 
         val selectedAnswer by reviewState.selectedAnswer
@@ -83,7 +107,8 @@ fun VocabPracticeReadingPickerUI(
             acceptsTaps = true
         }
 
-        val currentColor = MaterialTheme.colorScheme.primary
+        // Not the primary colour, which is too close to the error colour to tell apart
+        val currentColor = MaterialTheme.extraColorScheme.due
         val rightColor = MaterialTheme.extraColorScheme.success
         val wrongColor = MaterialTheme.colorScheme.error
 
@@ -142,37 +167,45 @@ fun VocabPracticeReadingPickerUI(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        val maxItemsInEachRow = when (LocalOrientation.current) {
-            Orientation.Portrait -> 2
-            Orientation.Landscape -> 4
-        }
-        val answerRows = reviewState.currentPart.value.answers.chunked(maxItemsInEachRow)
+        if (reviewState.answerByTyping) {
+            TypedAnswerSection(
+                reviewState = reviewState,
+                onSubmit = onAnswerSelected,
+                onNextPartClick = onNextPartClick
+            )
+        } else {
+            val maxItemsInEachRow = when (LocalOrientation.current) {
+                Orientation.Portrait -> 2
+                Orientation.Landscape -> 4
+            }
+            val answerRows = reviewState.currentPart.value.answers.chunked(maxItemsInEachRow)
 
-        Column(
-            modifier = Modifier.width(IntrinsicSize.Max)
-        ) {
-            answerRows.forEach { rowAnswers ->
+            Column(
+                modifier = Modifier.width(IntrinsicSize.Max)
+            ) {
+                answerRows.forEach { rowAnswers ->
 
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
 
-                    rowAnswers.forEach { answer ->
-                        ReadingAnswerButton(
-                            answer = answer,
-                            selectedAnswer = selectedAnswer,
-                            enabled = !isRevealed && acceptsTaps,
-                            onClick = { onAnswerSelected(answer) },
-                            modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
-                        )
+                        rowAnswers.forEach { answer ->
+                            ReadingAnswerButton(
+                                answer = answer,
+                                selectedAnswer = selectedAnswer,
+                                enabled = !isRevealed && acceptsTaps,
+                                onClick = { onAnswerSelected(answer) },
+                                modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
+                            )
+                        }
+
+                        val missingSpots = maxItemsInEachRow - rowAnswers.size
+                        if (missingSpots != 0)
+                            Spacer(Modifier.weight(missingSpots.toFloat()))
+
                     }
 
-                    val missingSpots = maxItemsInEachRow - rowAnswers.size
-                    if (missingSpots != 0)
-                        Spacer(Modifier.weight(missingSpots.toFloat()))
-
                 }
-
             }
         }
 
@@ -202,6 +235,113 @@ fun VocabPracticeReadingPickerUI(
     }
 }
 
+
+@Composable
+private fun TypedAnswerSection(
+    reviewState: VocabReviewState.Reading,
+    onSubmit: (String) -> Unit,
+    onNextPartClick: () -> Unit
+) {
+    val partIndex = reviewState.currentPartIndex.value
+    val shownAnswer = reviewState.partAnswers.value.getOrNull(partIndex)
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+    ) {
+        if (shownAnswer != null) {
+            TypedAnswerComparison(shownAnswer)
+            if (reviewState.isAwaitingNextPart.value) {
+                Button(
+                    onClick = onNextPartClick,
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text(resolveString { vocabPractice.readingTypingNextPartButton })
+                }
+            }
+        } else {
+            // A new field for each part, so that nothing carries over
+            key(reviewState, partIndex) {
+                TypedAnswerField(onSubmit)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TypedAnswerField(onSubmit: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val submit = { if (text.isNotBlank()) onSubmit(text) }
+
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            singleLine = true,
+            label = { Text(resolveString { vocabPractice.readingTypingFieldHint }) },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Done,
+                hintLocales = LocaleList(Locale("ja"))
+            ),
+            keyboardActions = KeyboardActions(onDone = { submit() }),
+            modifier = Modifier.weight(1f, fill = false).focusRequester(focusRequester)
+        )
+        Spacer(Modifier.width(8.dp))
+        Button(
+            onClick = submit,
+            enabled = text.isNotBlank()
+        ) {
+            Text(resolveString { vocabPractice.readingTypingCheckButton })
+        }
+    }
+}
+
+@Composable
+private fun TypedAnswerComparison(answer: VocabReadingPartAnswer) {
+    val diff = diffTypedReading(answer.answer, answer.part.correctAnswer)
+    val errorColor = MaterialTheme.colorScheme.error
+
+    fun List<ReadingDiffCharacter>.marked(prefix: String) = buildAnnotatedString {
+        append(prefix)
+        forEach {
+            if (it.differs) {
+                withStyle(
+                    SpanStyle(
+                        color = errorColor,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = TextDecoration.Underline
+                    )
+                ) { append(it.character) }
+            } else {
+                append(it.character)
+            }
+        }
+    }
+
+    val typedLabel = resolveString { vocabPractice.readingTypingYourAnswerLabel }
+    val correctLabel = resolveString { vocabPractice.readingTypingCorrectAnswerLabel }
+
+    Text(
+        text = diff.typed.marked(typedLabel),
+        style = MaterialTheme.typography.titleLarge,
+        color = if (answer.isCorrect) MaterialTheme.extraColorScheme.success
+        else MaterialTheme.colorScheme.onSurface
+    )
+    if (!answer.isCorrect) {
+        Text(
+            text = diff.correct.marked(correctLabel),
+            style = MaterialTheme.typography.titleLarge
+        )
+    }
+}
 
 @Composable
 private fun WrongPartsSection(

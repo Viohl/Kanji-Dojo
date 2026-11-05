@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import ua.syt0r.kanji.core.app_data.data.ENCODED_SYMBOL
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
+import ua.syt0r.kanji.core.japanese.isTypedReadingCorrect
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.stroke_evaluator.KanjiStrokeEvaluator
@@ -75,7 +76,8 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class ReadingPicker(
         override val cardId: Long,
         override val deckId: Long,
-        val showMeaning: Boolean
+        val showMeaning: Boolean,
+        val answerByTyping: Boolean = false
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReadingPicker
     }
@@ -128,6 +130,7 @@ sealed interface VocabPracticeItemData {
         val parts: List<VocabReadingPart>,
         val meaning: String,
         val showMeaning: Boolean,
+        val answerByTyping: Boolean,
         val vocabReference: InfoScreenData.Vocab,
     ) : VocabPracticeItemData {
         override fun toReviewState(
@@ -137,6 +140,7 @@ sealed interface VocabPracticeItemData {
             parts = parts.map { it.copy(answers = it.answers.shuffled()) },
             meaning = meaning,
             showMeaning = showMeaning,
+            answerByTyping = answerByTyping,
             vocabReference = vocabReference
         )
     }
@@ -208,6 +212,7 @@ sealed interface MutableVocabReviewState {
         val parts: List<VocabReadingPart>,
         override val meaning: String,
         override val showMeaning: Boolean,
+        override val answerByTyping: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
@@ -217,10 +222,13 @@ sealed interface MutableVocabReviewState {
         override val partCount: Int = parts.size
 
         override val partAnswers = mutableStateOf<List<VocabReadingPartAnswer>>(emptyList())
+        override val isAwaitingNextPart = mutableStateOf(false)
 
         override val isRevealed = derivedStateOf { partAnswers.value.size == parts.size }
         override val currentPartIndex = derivedStateOf {
-            partAnswers.value.size.coerceAtMost(parts.lastIndex)
+            val answeredCount = partAnswers.value.size
+            if (isAwaitingNextPart.value) answeredCount - 1
+            else answeredCount.coerceAtMost(parts.lastIndex)
         }
         override val currentPart = derivedStateOf { parts[currentPartIndex.value] }
 
@@ -240,8 +248,10 @@ sealed interface MutableVocabReviewState {
                         if (it.isCorrect) VocabReadingPartMark.Right else VocabReadingPartMark.Wrong
                     )
                 }
-                parts.getOrNull(answers.size)?.let {
-                    put(it.compoundIndex, VocabReadingPartMark.Current)
+                if (!isAwaitingNextPart.value) {
+                    parts.getOrNull(answers.size)?.let {
+                        put(it.compoundIndex, VocabReadingPartMark.Current)
+                    }
                 }
             }
         }
@@ -253,7 +263,9 @@ sealed interface MutableVocabReviewState {
                     val partIndex = parts.indexOfFirst { it.compoundIndex == compoundIndex }
                     when {
                         partIndex == -1 || partIndex < answeredCount -> compound
-                        partIndex == answeredCount -> compound.copy(annotation = ENCODED_SYMBOL)
+                        partIndex == answeredCount && !isAwaitingNextPart.value ->
+                            compound.copy(annotation = ENCODED_SYMBOL)
+
                         else -> compound.copy(annotation = "")
                     }
                 }
@@ -262,11 +274,19 @@ sealed interface MutableVocabReviewState {
 
         /** Answers the part being asked. Returns the answer, or null if none is being asked. */
         fun answerCurrentPart(answer: String): VocabReadingPartAnswer? {
-            if (isRevealed.value) return null
+            if (isRevealed.value || isAwaitingNextPart.value) return null
             val part = currentPart.value
-            val partAnswer = VocabReadingPartAnswer(part, answer, answer == part.correctAnswer)
+            val isCorrect =
+                if (answerByTyping) isTypedReadingCorrect(answer, part.correctAnswer)
+                else answer == part.correctAnswer
+            val partAnswer = VocabReadingPartAnswer(part, answer, isCorrect)
             partAnswers.value += partAnswer
+            isAwaitingNextPart.value = answerByTyping && !isRevealed.value
             return partAnswer
+        }
+
+        fun continueToNextPart() {
+            isAwaitingNextPart.value = false
         }
 
     }

@@ -22,6 +22,7 @@ interface VocabPracticeScreenContract {
 
         fun revealFlashcard()
         fun submitReadingPickerAnswer(answer: String)
+        fun continueToNextReadingPart()
         fun next(answer: PracticeAnswer)
         fun undo()
         fun finishPractice()

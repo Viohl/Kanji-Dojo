@@ -28,6 +28,7 @@ fun VocabPracticeScreen(
         onConfigured = { viewModel.configure() },
         onFlashcardAnswerRevealClick = { viewModel.revealFlashcard() },
         onReadingPickerAnswerSelected = { viewModel.submitReadingPickerAnswer(it) },
+        onReadingNextPart = { viewModel.continueToNextReadingPart() },
         onNext = { viewModel.next(it) },
         onInfoClick = { mainNavigationState.navigate(MainDestination.Info(it.vocabReference)) },
         onSummaryItemClick = {mainNavigationState.navigate(MainDestination.Info(it.vocabReference))},

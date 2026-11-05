@@ -597,6 +597,14 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingMeaningConfigurationTitle: String = "常に意味の表示"
     override val readingMeaningConfigurationMessage: String =
         "回答が選択されていない場合の意味の表示を選択してください"
+    override val readingTypingConfigurationTitle: String = "入力で回答"
+    override val readingTypingConfigurationMessage: String =
+        "選択肢から選ぶ代わりに読みを入力します。デッキごとに保存されます"
+    override val readingTypingFieldHint: String = "読み"
+    override val readingTypingCheckButton: String = "確認"
+    override val readingTypingNextPartButton: String = "次の部分へ"
+    override val readingTypingYourAnswerLabel: String = "回答："
+    override val readingTypingCorrectAnswerLabel: String = "正解："
     override val readingWrongPartsTitle: String = "間違えた部分"
     override val readingWrongPartMessage: (String, String, String) -> String =
         { part, correct, answer -> "$part：$correct（あなたの回答：$answer）" }
