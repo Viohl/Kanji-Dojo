@@ -80,6 +80,22 @@ The user picks a folder (Settings, "Notes folder"; Android only). Both files sha
 - `type` is `letter` (key is the character) or `word` (key is `word_id` as text, or
   `kanji_reading|kana_reading` when there is no `word_id`). `label` is ignored on import.
 
+The whole folder, which Syncthing shares with Io, is described in
+`briefs/PHASE-4-FOLDER-CONTRACT.md`. Every write goes to `<name>.tmp` and is renamed into place
+(`NotesFolderAccess`). Besides the notes files, the app handles:
+
+- `sessions/*.jsonl`: `core/folder_sync/PracticeSessionExporter.kt`, told about sessions by
+  `BasePracticeQueue`. Reviews are read back from the database, so undone ones are left out. Undo on
+  the summary withdraws the file already written; another is written when the session ends again.
+- `backups/kanji-dojo-<date>.zip`: `core/folder_sync/DailyFolderBackup.kt`, once per study day. A
+  backup closes the database connection; `DefaultUserDataDatabaseManager` makes it wait for
+  transactions in progress, and new ones wait for the connection to come back.
+- `my-flags.json` and `claude-flags-done.json`: `core/flags/ItemFlagManager.kt`.
+
+Which of Claude's notes have been on screen is kept in `claude_note_seen` as a hash of the text. Note
+text goes through `NoteText` (`presentation/common/ui/NoteText.kt`), which makes kanji and `[[word]]`
+tappable through `LocalNoteLinkHandler`.
+
 ## Which day a review belongs to
 
 `core/time/StudyDay.kt` is the only rule: a study day runs from "Day starts at" (Settings, hours
