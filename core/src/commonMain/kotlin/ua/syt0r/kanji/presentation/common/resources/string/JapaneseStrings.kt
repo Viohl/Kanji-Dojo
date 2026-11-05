@@ -607,11 +607,14 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingFieldHint: String = "読み"
     override val readingTypingCheckButton: String = "確認"
     override val readingTypingNextPartButton: String = "次の部分へ"
+    override val readingDontKnowButton: String = "わからない"
     override val readingTypingYourAnswerLabel: String = "回答："
     override val readingTypingCorrectAnswerLabel: String = "正解："
     override val readingWrongPartsTitle: String = "間違えた部分"
     override val readingWrongPartMessage: (String, String, String) -> String =
         { part, correct, answer -> "$part：$correct（あなたの回答：$answer）" }
+    override val readingWrongPartDontKnowMessage: (String, String) -> String =
+        { part, correct -> "$part：$correct（わからなかった）" }
     override val translationInFrontConfigurationTitle: String = "表に翻訳を置く"
     override val translationInFrontConfigurationMessage: String =
         "フラッシュカードが隠れているときに単語の代わりに翻訳を表示する"

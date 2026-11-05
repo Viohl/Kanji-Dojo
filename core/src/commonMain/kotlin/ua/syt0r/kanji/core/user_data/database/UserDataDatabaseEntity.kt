@@ -87,7 +87,8 @@ enum class ReviewAnswerMode(val dbValue: String) {
 data class ReviewAnswerItem(
     val partIndex: Int,
     val testedPart: String?,
-    val chosenAnswer: String,
+    /** Null when the answer was "Don't know". */
+    val chosenAnswer: String?,
     val correctAnswer: String,
     val answerDuration: Duration,
     val mode: ReviewAnswerMode,

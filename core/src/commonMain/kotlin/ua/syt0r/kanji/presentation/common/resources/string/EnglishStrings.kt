@@ -630,11 +630,14 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingFieldHint: String = "Reading"
     override val readingTypingCheckButton: String = "Check"
     override val readingTypingNextPartButton: String = "Next part"
+    override val readingDontKnowButton: String = "Don't know"
     override val readingTypingYourAnswerLabel: String = "You: "
     override val readingTypingCorrectAnswerLabel: String = "Correct: "
     override val readingWrongPartsTitle: String = "Parts you got wrong"
     override val readingWrongPartMessage: (String, String, String) -> String =
         { part, correct, answer -> "$part: $correct (you answered $answer)" }
+    override val readingWrongPartDontKnowMessage: (String, String) -> String =
+        { part, correct -> "$part: $correct (you didn't know)" }
     override val translationInFrontConfigurationTitle: String = "Translation In Front"
     override val translationInFrontConfigurationMessage: String =
         "Show translation instead of word when flashcard is hidden"

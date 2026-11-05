@@ -294,7 +294,16 @@ sealed interface MutableVocabReviewState {
             val isCorrect =
                 if (answerByTyping) isTypedReadingCorrect(answer, part.correctAnswer)
                 else answer == part.correctAnswer
-            val partAnswer = VocabReadingPartAnswer(part, answer, isCorrect)
+            return addAnswer(VocabReadingPartAnswer(part, answer, isCorrect))
+        }
+
+        /** Counts the part being asked as wrong, without an answer. */
+        fun answerCurrentPartDontKnow(): VocabReadingPartAnswer? {
+            if (isRevealed.value || isAwaitingNextPart.value) return null
+            return addAnswer(VocabReadingPartAnswer(currentPart.value, "", false, dontKnow = true))
+        }
+
+        private fun addAnswer(partAnswer: VocabReadingPartAnswer): VocabReadingPartAnswer {
             partAnswers.value += partAnswer
             isAwaitingNextPart.value = answerByTyping && !isRevealed.value
             return partAnswer

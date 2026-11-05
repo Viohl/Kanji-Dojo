@@ -17,6 +17,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.Ge
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
+import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -170,6 +171,37 @@ class VocabQueueRepeatTest {
     fun undoWithNothingAnsweredTakesNothingBack() {
         val state = readingData.toReviewState(fixture.scope) as MutableVocabReviewState.Reading
         assertFalse(state.undoLastPart())
+    }
+
+    @Test
+    fun dontKnowCountsAsWrongAndIsLoggedWithoutAnAnswer(): Unit = runBlocking {
+        queue.initialize(
+            listOf(VocabPracticeQueueItemDescriptor.ReadingPicker(1, 1, showMeaning = true))
+        )
+        val shown = review()
+        val state = shown.state as MutableVocabReviewState.Reading
+
+        val skipped = state.answerCurrentPartDontKnow()!!
+        queue.recordPartAnswer(
+            PracticePartAnswer(skipped.part.text, null, skipped.part.correctAnswer, 0, ReviewAnswerMode.Typed)
+        )
+        assertFalse(skipped.isCorrect)
+        assertEquals(mapOf(0 to VocabReadingPartMark.Wrong, 1 to VocabReadingPartMark.Current), state.partMarks.value)
+        assertEquals(1, state.currentPartIndex.value)
+
+        state.answerCurrentPartDontKnow()
+        assertTrue(state.isRevealed.value)
+        assertEquals(listOf(true, true), state.partAnswers.value.map { it.dontKnow })
+        assertEquals("", state.selectedAnswer.value!!.selected)
+
+        kotlinx.coroutines.delay(520)
+        queue.submitAnswer(shown.answers.again.copy(mistakes = 2))
+        fixture.waitUntil { fixture.historyCount() == 1L }
+
+        val rows = fixture.driver.queryList(
+            "SELECT part_index, chosen_answer, answer_mode FROM review_answer;"
+        ) { "${it.getLong(0)}|${it.getString(1)}|${it.getString(2)}" }
+        assertEquals(listOf("0|null|typed"), rows)
     }
 
 }

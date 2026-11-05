@@ -165,8 +165,10 @@ data class VocabReadingPart(
 
 data class VocabReadingPartAnswer(
     val part: VocabReadingPart,
+    /** What was picked or typed; empty when [dontKnow]. */
     val answer: String,
-    val isCorrect: Boolean
+    val isCorrect: Boolean,
+    val dontKnow: Boolean = false
 )
 
 enum class VocabReadingPartMark { Current, Right, Wrong }

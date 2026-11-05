@@ -599,10 +599,12 @@ interface VocabPracticeStrings {
     val readingTypingFieldHint: String
     val readingTypingCheckButton: String
     val readingTypingNextPartButton: String
+    val readingDontKnowButton: String
     val readingTypingYourAnswerLabel: String
     val readingTypingCorrectAnswerLabel: String
     val readingWrongPartsTitle: String
     val readingWrongPartMessage: (part: String, correct: String, answer: String) -> String
+    val readingWrongPartDontKnowMessage: (part: String, correct: String) -> String
 
     val translationInFrontConfigurationTitle: String
     val translationInFrontConfigurationMessage: String

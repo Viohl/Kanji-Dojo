@@ -68,7 +68,8 @@ interface PracticeQueueItem<T : PracticeQueueItem<T>> {
 
 data class PracticePartAnswer(
     val testedPart: String?,
-    val chosenAnswer: String,
+    /** Null for "Don't know". */
+    val chosenAnswer: String?,
     val correctAnswer: String,
     val partIndex: Int = 0,
     val mode: ReviewAnswerMode = ReviewAnswerMode.Pick

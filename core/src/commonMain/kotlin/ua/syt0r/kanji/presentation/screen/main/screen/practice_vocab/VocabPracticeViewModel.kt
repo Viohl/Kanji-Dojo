@@ -22,6 +22,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePa
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
@@ -144,13 +145,25 @@ class VocabPracticeViewModel(
 
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
-        val partAnswer = currentState.answerCurrentPart(answer) ?: return
+        recordReadingAnswer(currentState, currentState.answerCurrentPart(answer))
+    }
+
+    override fun submitReadingDontKnow() {
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
+        recordReadingAnswer(currentState, currentState.answerCurrentPartDontKnow())
+    }
+
+    private fun recordReadingAnswer(
+        currentState: MutableVocabReviewState.Reading,
+        partAnswer: VocabReadingPartAnswer?
+    ) {
+        partAnswer ?: return
         hasAnsweredParts.value = true
         if (currentState.isRevealed.value) autoPlayWord(currentState.speechText)
         practiceQueue.recordPartAnswer(
             PracticePartAnswer(
                 testedPart = partAnswer.part.text,
-                chosenAnswer = partAnswer.answer,
+                chosenAnswer = partAnswer.answer.takeUnless { partAnswer.dontKnow },
                 correctAnswer = partAnswer.part.correctAnswer,
                 partIndex = currentState.partAnswers.value.lastIndex,
                 mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick

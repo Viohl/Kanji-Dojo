@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -82,6 +83,7 @@ fun VocabPracticeReadingPickerUI(
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
+    onDontKnowClick: () -> Unit,
     onNextPartClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit,
@@ -204,6 +206,7 @@ fun VocabPracticeReadingPickerUI(
             TypedAnswerSection(
                 reviewState = reviewState,
                 onSubmit = onAnswerSelected,
+                onDontKnowClick = onDontKnowClick,
                 onNextPartClick = onNextPartClick
             )
         } else {
@@ -239,6 +242,15 @@ fun VocabPracticeReadingPickerUI(
                     }
 
                 }
+                if (!isRevealed) {
+                    TextButton(
+                        onClick = onDontKnowClick,
+                        enabled = acceptsTaps,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(resolveString { vocabPractice.readingDontKnowButton })
+                    }
+                }
             }
         }
 
@@ -273,6 +285,7 @@ fun VocabPracticeReadingPickerUI(
 private fun TypedAnswerSection(
     reviewState: VocabReviewState.Reading,
     onSubmit: (String) -> Unit,
+    onDontKnowClick: () -> Unit,
     onNextPartClick: () -> Unit
 ) {
     val partIndex = reviewState.currentPartIndex.value
@@ -295,14 +308,14 @@ private fun TypedAnswerSection(
         } else {
             // A new field for each part, so that nothing carries over
             key(reviewState, partIndex) {
-                TypedAnswerField(onSubmit)
+                TypedAnswerField(onSubmit, onDontKnowClick)
             }
         }
     }
 }
 
 @Composable
-private fun TypedAnswerField(onSubmit: (String) -> Unit) {
+private fun TypedAnswerField(onSubmit: (String) -> Unit, onDontKnowClick: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val submit = { if (text.isNotBlank()) onSubmit(text) }
@@ -328,11 +341,16 @@ private fun TypedAnswerField(onSubmit: (String) -> Unit) {
             modifier = Modifier.weight(1f, fill = false).focusRequester(focusRequester)
         )
         Spacer(Modifier.width(8.dp))
-        Button(
-            onClick = submit,
-            enabled = text.isNotBlank()
-        ) {
-            Text(resolveString { vocabPractice.readingTypingCheckButton })
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Button(
+                onClick = submit,
+                enabled = text.isNotBlank()
+            ) {
+                Text(resolveString { vocabPractice.readingTypingCheckButton })
+            }
+            TextButton(onClick = onDontKnowClick) {
+                Text(resolveString { vocabPractice.readingDontKnowButton })
+            }
         }
     }
 }
@@ -362,7 +380,7 @@ private fun TypedAnswerComparison(answer: VocabReadingPartAnswer) {
     val typedLabel = resolveString { vocabPractice.readingTypingYourAnswerLabel }
     val correctLabel = resolveString { vocabPractice.readingTypingCorrectAnswerLabel }
 
-    Text(
+    if (!answer.dontKnow) Text(
         text = diff.typed.marked(typedLabel),
         style = MaterialTheme.typography.titleLarge,
         color = if (answer.isCorrect) MaterialTheme.extraColorScheme.success
@@ -393,7 +411,10 @@ private fun WrongPartsSection(
         wrongAnswers.forEach {
             Text(
                 text = resolveString {
-                    vocabPractice.readingWrongPartMessage(
+                    if (it.dontKnow) vocabPractice.readingWrongPartDontKnowMessage(
+                        it.part.text,
+                        it.part.correctAnswer
+                    ) else vocabPractice.readingWrongPartMessage(
                         it.part.text,
                         it.part.correctAnswer,
                         it.answer
