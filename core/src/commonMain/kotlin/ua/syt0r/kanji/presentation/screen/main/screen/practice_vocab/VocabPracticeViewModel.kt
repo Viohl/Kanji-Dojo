@@ -104,12 +104,13 @@ class VocabPracticeViewModel(
     }
 
     override fun revealFlashcard() {
-        val currentState = _reviewState.value.state as MutableVocabReviewState.Flashcard
+        // A stray tap can land after the next card, possibly of the other kind, has loaded
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Flashcard ?: return
         currentState.showAnswer.value = true
     }
 
     override fun submitReadingPickerAnswer(answer: String) {
-        val currentState = _reviewState.value.state as MutableVocabReviewState.Reading
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
         if (currentState.selectedAnswer.value == null) {
             practiceQueue.recordFirstAnswer(
                 PracticeFirstAnswer(

@@ -14,7 +14,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 interface GetVocabPracticeReadingDataUseCase {
     suspend operator fun invoke(
         descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker
-    ): VocabPracticeItemData.Reading
+    ): VocabPracticeItemData
 }
 
 class DefaultGetVocabPracticeReadingDataUseCase(
@@ -24,8 +24,22 @@ class DefaultGetVocabPracticeReadingDataUseCase(
 
     override suspend fun invoke(
         descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker
-    ): VocabPracticeItemData.Reading {
+    ): VocabPracticeItemData {
         val card = vocabCardResolver.resolveUserCard(descriptor.cardId)
+
+        // There's no kanji to ask the reading of, so these are meaning recall: the word in kana,
+        // with the meaning hidden until revealed. Same card and scheduling, shown as a flashcard.
+        if (card.kanjiReading == null) {
+            val reading = card.kanaReading.toFurigana()
+            return VocabPracticeItemData.Flashcard(
+                reading = reading,
+                hiddenReading = reading,
+                meaning = card.meaning,
+                exampleSentence = null,
+                showMeaningInFront = false,
+                vocabReference = card.toInfoScreenData()
+            )
+        }
 
         val revealedReading: FuriganaString
         val hiddenReading: FuriganaString
@@ -33,8 +47,6 @@ class DefaultGetVocabPracticeReadingDataUseCase(
         val question: String
         val testedPart: String?
         val correctAnswer: String
-
-        var forceShowMeaning = false
 
         when {
             card.furigana != null -> {
@@ -48,22 +60,12 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 hiddenReading = revealedReading.withEncodedText(correctAnswer)
             }
 
-            card.kanjiReading != null -> {
+            else -> {
                 revealedReading = formattedVocabReading(card.kanaReading, card.kanjiReading)
                 hiddenReading = buildFuriganaString { append(card.kanjiReading) }
                 question = card.kanaReading
                 testedPart = card.kanjiReading
                 correctAnswer = card.kanaReading
-            }
-
-            else -> {
-                val letter = card.kanaReading.random().toString()
-                question = letter
-                testedPart = null
-                correctAnswer = letter
-                revealedReading = card.kanaReading.toFurigana()
-                hiddenReading = revealedReading.withEncodedText(letter)
-                forceShowMeaning = card.kanaReading.length == 1
             }
         }
 
@@ -81,7 +83,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             meaning = card.meaning,
             answers = answers,
             correctAnswer = correctAnswer,
-            showMeaning = descriptor.showMeaning || forceShowMeaning,
+            showMeaning = descriptor.showMeaning,
             vocabReference = card.toInfoScreenData()
         )
     }
