@@ -30,7 +30,7 @@
     <string name="general_dashboard_study_target_no_decks">No decks. Click to create</string>
     <string name="general_dashboard_study_target_nothing_left">Nothing left to study today</string>
 
-    <string name="general_dashboard_text_analysis">Text Analysis (Preview)</string>
+    <string name="general_dashboard_text_analysis">Text Analysis</string>
     <string name="general_dashboard_social">Social</string>
     <string name="general_dashboard_downloads">Downloads</string>
     <string name="general_dashboard_tutorial">Tutorial</string>

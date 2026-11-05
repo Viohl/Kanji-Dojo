@@ -21,3 +21,5 @@
 #-renamesourcefileattribute SourceFile
 
 -dontobfuscate
+# Kuromoji loads its dictionary from Java resources next to its classes
+-keep class com.atilika.kuromoji.** { *; }

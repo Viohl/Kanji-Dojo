@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.di
 
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.UnavailableJapaneseTokenizer
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.ktor.client.engine.HttpClientEngineFactory
@@ -43,6 +45,8 @@ actual val platformComponentsModule: Module = module {
     single<NotesFolderAccess> { NoOpNotesFolderAccess }
 
     single<JapaneseSpeech> { NoOpJapaneseSpeech }
+
+    single<JapaneseTokenizer> { UnavailableJapaneseTokenizer() }
 
     factory<HttpClientEngineFactory<*>> { Darwin }
 

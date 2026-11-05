@@ -87,6 +87,7 @@ interface Strings {
     val flags: FlagStrings
     val speech: SpeechStrings
     val wordReading: WordReadingStrings
+    val textAnalysis: TextAnalysisStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String
@@ -749,4 +750,12 @@ interface DeckListStrings {
     val backToInput: String
     val exportFileName: (deckTitle: String) -> String
     val exportEmpty: String
+}
+
+interface TextAnalysisStrings {
+    val configurationTitle: String
+    val onDeviceTitle: String
+    val onDeviceDescription: String
+    val onDeviceUnavailable: String
+    val close: String
 }

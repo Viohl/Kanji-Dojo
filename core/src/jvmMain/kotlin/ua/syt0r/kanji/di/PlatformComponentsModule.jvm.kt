@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.di
 
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.KuromojiTokenizer
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import org.koin.core.module.Module
@@ -50,6 +52,8 @@ actual val platformComponentsModule: Module = module {
     }
 
     single<JapaneseSpeech> { NoOpJapaneseSpeech }
+
+    single<JapaneseTokenizer> { KuromojiTokenizer() }
 
     single<AppDataDatabaseProvider> {
         JvmAppDataDatabaseProvider()

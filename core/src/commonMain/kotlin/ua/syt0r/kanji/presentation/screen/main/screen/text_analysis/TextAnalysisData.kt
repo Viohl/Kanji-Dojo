@@ -7,8 +7,6 @@ import ua.syt0r.kanji.core.app_data.data.VocabReading
 
 sealed interface TextAnalysisInputState {
 
-    object NotEligible : TextAnalysisInputState
-
     data class Typing(
         val input: MutableState<String>,
         val isInputValid: State<Boolean>,

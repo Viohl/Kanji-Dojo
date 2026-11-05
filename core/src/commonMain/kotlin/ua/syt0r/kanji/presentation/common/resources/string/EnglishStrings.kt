@@ -73,6 +73,7 @@ object EnglishStrings : Strings {
     override val flags: FlagStrings = EnglishFlagStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
     override val wordReading: WordReadingStrings = EnglishWordReadingStrings
+    override val textAnalysis: TextAnalysisStrings = EnglishTextAnalysisStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -944,4 +945,12 @@ object EnglishDeckListStrings : DeckListStrings {
     override val backToInput: String = "Edit the list"
     override val exportFileName: (String) -> String = { "$it.txt" }
     override val exportEmpty: String = "The deck is empty"
+}
+
+object EnglishTextAnalysisStrings : TextAnalysisStrings {
+    override val configurationTitle: String = "Analysis"
+    override val onDeviceTitle: String = "On this device"
+    override val onDeviceDescription: String = "Kuromoji with the IPADIC dictionary. Works offline; no account needed."
+    override val onDeviceUnavailable: String = "Not available on this platform"
+    override val close: String = "Close"
 }

@@ -37,8 +37,7 @@ fun TextAnalysisScreen(
             )
             navigationState.navigate(destination)
         },
-        navigateBack = { navigationState.navigateBack() },
-        navigateToAccount = { navigationState.navigate(MainDestination.Account()) }
+        navigateBack = { navigationState.navigateBack() }
     )
 
 }

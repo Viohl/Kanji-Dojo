@@ -6,8 +6,8 @@ import ua.syt0r.kanji.presentation.common.Paginateable
 interface TextAnalysisContract {
 
     companion object {
-        const val INPUT_LIMIT = 100
-        const val PREVIEW_RES_PATH = "files/text_analysis_preview.json"
+        /** Analysis runs on the device, so the limit only keeps the screen responsive. */
+        const val INPUT_LIMIT = 2000
     }
 
     sealed interface ScreenState {

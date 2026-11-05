@@ -38,13 +38,10 @@ import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisContract
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisInputState
 import ua.syt0r.kanji.text_analysis_input_placeholder
-import ua.syt0r.kanji.text_analysis_offer_subtitle
-import ua.syt0r.kanji.text_analysis_offer_title
 
 @Composable
 fun TextAnalysisInputUI(
-    state: State<TextAnalysisInputState>,
-    navigateToAccount: () -> Unit
+    state: State<TextAnalysisInputState>
 ) {
 
     Column(
@@ -81,42 +78,6 @@ fun TextAnalysisInputUI(
                 canSubmit = inputState.isInputValid.value
             }
 
-            is TextAnalysisInputState.NotEligible -> {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Dimens.ContentPaddingSmall)
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.text_analysis_offer_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            lineHeight = MaterialTheme.typography.titleMedium.fontSize
-                        )
-                        Text(
-                            text = stringResource(Res.string.text_analysis_offer_subtitle),
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Default.NavigateNext,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(Dimens.IconButton)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable(navigateToAccount)
-                            .wrapContentSize()
-                            .size(Dimens.Icon)
-                    )
-                }
-
-                return@Column
-            }
         }
 
         AppTextField(

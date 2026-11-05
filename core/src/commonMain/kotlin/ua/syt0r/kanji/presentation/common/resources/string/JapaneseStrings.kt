@@ -70,6 +70,7 @@ object JapaneseStrings : Strings {
     override val flags: FlagStrings = JapaneseFlagStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
     override val wordReading: WordReadingStrings = JapaneseWordReadingStrings
+    override val textAnalysis: TextAnalysisStrings = JapaneseTextAnalysisStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -885,4 +886,12 @@ object JapaneseDeckListStrings : DeckListStrings {
     override val backToInput: String = "リストを編集"
     override val exportFileName: (String) -> String = { "$it.txt" }
     override val exportEmpty: String = "デッキが空です"
+}
+
+object JapaneseTextAnalysisStrings : TextAnalysisStrings {
+    override val configurationTitle: String = "分析"
+    override val onDeviceTitle: String = "この端末で分析"
+    override val onDeviceDescription: String = "Kuromoji（IPADIC辞書）を使います。オフラインで動作し、アカウントは不要です。"
+    override val onDeviceUnavailable: String = "この環境では使えません"
+    override val close: String = "閉じる"
 }

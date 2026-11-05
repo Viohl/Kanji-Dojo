@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.core
 
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
 import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -101,6 +102,8 @@ val coreModule = module {
     }
 
     single<CharacterClassifier> { DefaultCharacterClassifier(appDataRepository = get()) }
+
+    single { JapaneseTextAnalyzer(tokenizer = get(), appDataRepository = get()) }
 
     single<Json> { Json.Default }
 

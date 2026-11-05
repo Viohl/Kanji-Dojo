@@ -10,21 +10,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.getString
 import ua.syt0r.kanji.Res
-import ua.syt0r.kanji.core.AccountManager
-import ua.syt0r.kanji.core.AccountState
-import ua.syt0r.kanji.core.ApiTextAnalysisRequest
-import ua.syt0r.kanji.core.NetworkApi
+import ua.syt0r.kanji.core.app_data.data.VocabReading
+import ua.syt0r.kanji.core.japanese.analysis.AnalysedSegment
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
+import ua.syt0r.kanji.core.japanese.analysis.WordClass
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.core.launcherLambda
 import ua.syt0r.kanji.core.user_data.database.TextAnalysisData
@@ -33,87 +30,20 @@ import ua.syt0r.kanji.error_unknown
 import ua.syt0r.kanji.presentation.common.paginateable
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.use_case.CreateAnalysisResultUseCase
-import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.use_case.ParseIchiranResponseUseCase
-import ua.syt0r.kanji.text_analysis_preview_text
-import ua.syt0r.kanji.text_analysis_preview_translation
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TextAnalysisViewModel(
     private val viewModelScope: CoroutineScope,
-    private val accountManager: AccountManager,
     private val analysisRepository: TextAnalysisRepository,
-    private val parseIchiranResponseUseCase: ParseIchiranResponseUseCase,
-    private val createAnalysisResultUseCase: CreateAnalysisResultUseCase,
-    private val networkApi: NetworkApi
+    private val textAnalyzer: JapaneseTextAnalyzer,
+    private val createAnalysisResultUseCase: CreateAnalysisResultUseCase
 ) {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
     val state: StateFlow<ScreenState> = _state
 
     init {
-
-        viewModelScope.launch {
-
-            accountManager.state
-                .onEach {
-                    when (it) {
-                        AccountState.Loading -> {
-                            _state.value = ScreenState.Loading
-                        }
-
-                        AccountState.LoggedOut,
-                        is AccountState.Error -> {
-                            _state.value = ScreenState.Loading
-                            _state.value = createPreviewState()
-                        }
-
-                        is AccountState.LoggedIn -> {
-                            _state.value = ScreenState.Loading
-                            _state.value = createNormalState()
-                        }
-                    }
-                }
-                .launchIn(this)
-
-        }
-
-    }
-
-    private suspend fun createPreviewState(): ScreenState.Loaded {
-
-        val inputState: StateFlow<TextAnalysisInputState> = MutableStateFlow(
-            TextAnalysisInputState.NotEligible
-        )
-
-        val historyState = analysisRepository.changesFlow
-            .onStart { emit(Unit) }
-            .map { getLatestHistory() }
-            .stateIn(viewModelScope)
-
-        val displayedResultInitial = if (historyState.value.total != 0) {
-            null
-        } else {
-            createAnalysisResultUseCase(
-                text = getString(Res.string.text_analysis_preview_text),
-                translation = getString(Res.string.text_analysis_preview_translation),
-                nodeList = Res.readBytes(TextAnalysisContract.PREVIEW_RES_PATH)
-                    .decodeToString()
-                    .let { parseIchiranResponseUseCase(Json.decodeFromString(it)) }
-            )
-        }
-
-        val displayedResult = MutableStateFlow<TextAnalysisResult?>(displayedResultInitial)
-
-        val contentState: StateFlow<TextAnalysisContentState> = displayedResult
-            .flatMapLatest { createContentStateFlow(it) }
-            .stateIn(viewModelScope)
-
-        return ScreenState.Loaded(
-            contentState = contentState,
-            inputState = inputState,
-            history = historyState,
-            setContent = { displayedResult.value = it }
-        )
+        viewModelScope.launch { _state.value = createNormalState() }
     }
 
     private suspend fun createNormalState(): ScreenState.Loaded {
@@ -154,30 +84,63 @@ class TextAnalysisViewModel(
     }
 
     private suspend fun analyzeText(input: String): TextAnalysisResult {
-        val request = ApiTextAnalysisRequest(text = input)
-        return networkApi.postTextAnalysisRequest(request)
-            .map {
-                val textAnalysisData = TextAnalysisData(
+        return runCatching {
+            val result = createResult(input)
+            analysisRepository.add(
+                TextAnalysisData(
                     text = input,
                     timestamp = Clock.System.now(),
-                    translation = it.value.translation,
-                    annotatedTextJson = Json.Default.encodeToString(it.value.elements)
+                    translation = "",
+                    annotatedTextJson = ""
                 )
+            )
+            result
+        }.getOrElse {
+            TextAnalysisResult.Error(
+                message = it.message ?: getString(Res.string.error_unknown)
+            )
+        }
+    }
 
-                val result = createAnalysisResultUseCase(
-                    text = input,
-                    translation = it.value.translation,
-                    nodeList = parseIchiranResponseUseCase(it.value.elements)
-                )
+    private suspend fun createResult(text: String): TextAnalysisResult.Success {
+        val analysed = textAnalyzer.analyze(text)
+        return createAnalysisResultUseCase(
+            text = text,
+            translation = "",
+            nodeList = analysed.segments.map { it.toNode() }
+        )
+    }
 
-                analysisRepository.add(textAnalysisData)
-                result
+    private fun AnalysedSegment.toNode(): TextAnalysisNode = when (this) {
+        is AnalysedSegment.Plain -> TextAnalysisNode.Text(text)
+        is AnalysedSegment.Word -> TextAnalysisNode.Word(
+            sequence = match?.id,
+            text = word.surface,
+            reading = VocabReading(
+                kanjiReading = word.surface.takeIf { furigana != null },
+                kanaReading = word.reading ?: word.surface,
+                furigana = furigana
+            ),
+            cards = listOfNotNull(
+                match?.let {
+                    TextAnalysisNode.CardData(
+                        sequence = it.id,
+                        reading = it.reading,
+                        notes = emptyList(),
+                        glossary = it.glossary,
+                        partOfSpeech = it.partOfSpeechList.mapNotNull { tag ->
+                            TextAnalysisNode.PartOfSpeech.detect(tag)
+                        }
+                    )
+                }
+            ),
+            highlightPartOfSpeech = when (word.wordClass) {
+                WordClass.Noun, WordClass.Pronoun -> TextAnalysisNode.PartOfSpeech.Noun
+                WordClass.Verb -> TextAnalysisNode.PartOfSpeech.Verb
+                WordClass.Adjective -> TextAnalysisNode.PartOfSpeech.Adjective
+                else -> null
             }
-            .getOrElse {
-                TextAnalysisResult.Error(
-                    message = it.message ?: getString(Res.string.error_unknown)
-                )
-            }
+        )
     }
 
     private fun createContentStateFlow(
@@ -278,19 +241,11 @@ class TextAnalysisViewModel(
         limit = analysisRepository.getCount().toInt(),
         loadMoreImmediately = true
     ) { offset ->
+        // Analysis on the device is quick, so only the text is kept and analysed again
         analysisRepository.get(
             offset = offset.toLong(),
             limit = 10
-        ).map {
-            val nodeList = parseIchiranResponseUseCase(
-                Json.Default.decodeFromString(it.annotatedTextJson)
-            )
-            createAnalysisResultUseCase(
-                text = it.text,
-                translation = it.translation,
-                nodeList = nodeList
-            )
-        }
+        ).map { createResult(it.text) }
     }
 
 }

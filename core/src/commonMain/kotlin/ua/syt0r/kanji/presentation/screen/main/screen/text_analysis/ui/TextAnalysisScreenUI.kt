@@ -69,6 +69,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.presentation.common.AppCheckBox
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
@@ -109,7 +111,6 @@ fun TextAnalysisScreenUI(
     screenState: State<ScreenState>,
     saveWord: (TextAnalysisNode.CardData) -> Unit,
     navigateBack: () -> Unit,
-    navigateToAccount: () -> Unit,
 ) {
 
     var showHistory = rememberSaveable { mutableStateOf(false) }
@@ -133,8 +134,7 @@ fun TextAnalysisScreenUI(
                 HorizontalDivider()
 
                 TextAnalysisInputUI(
-                    state = screenState.inputState.collectAsState(),
-                    navigateToAccount = navigateToAccount
+                    state = screenState.inputState.collectAsState()
                 )
 
             }
@@ -688,6 +688,7 @@ private fun ScreenLayout(
                         var showConfigurationDialog by remember { mutableStateOf(false) }
                         if (showConfigurationDialog) {
                             TextAnalysisConfigurationDialog(
+                                isAvailable = koinInject<JapaneseTextAnalyzer>().isAvailable,
                                 onDismissRequest = { showConfigurationDialog = false }
                             )
                         }

@@ -44,6 +44,13 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            // Both Kuromoji jars carry the same licence files
+            pickFirsts += listOf("META-INF/CONTRIBUTORS.md", "META-INF/LICENSE.md", "META-INF/NOTICE.md")
+        }
+    }
+
     flavorDimensions += "version"
 
     productFlavors {

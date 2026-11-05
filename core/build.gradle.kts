@@ -83,6 +83,7 @@ kotlin {
                 api(libs.core.ktx)
                 api(libs.appcompat)
                 implementation(libs.media3.exoplayer)
+                implementation(libs.kuromoji.ipadic)
             }
         }
         val jvmMain by getting {
@@ -90,6 +91,7 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
                 implementation(libs.ktor.server.netty)
+                implementation(libs.kuromoji.ipadic)
             }
         }
         iosMain {

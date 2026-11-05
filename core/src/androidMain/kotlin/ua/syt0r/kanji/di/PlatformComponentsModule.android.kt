@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.di
 
+import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
+import ua.syt0r.kanji.core.japanese.analysis.KuromojiTokenizer
 import android.app.ActivityManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
@@ -68,6 +70,8 @@ actual val platformComponentsModule: Module = module {
 
     single { AndroidJapaneseSpeech(androidContext(), appPreferences = get()) }
     single<JapaneseSpeech> { get<AndroidJapaneseSpeech>() }
+
+    single<JapaneseTokenizer> { KuromojiTokenizer() }
 
     single<AppDataDatabaseProvider> {
         AndroidAppDataDatabaseProvider(
