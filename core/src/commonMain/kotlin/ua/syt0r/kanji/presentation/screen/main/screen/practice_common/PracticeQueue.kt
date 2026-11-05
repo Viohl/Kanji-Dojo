@@ -48,6 +48,9 @@ interface PracticeQueue<State, Descriptor> {
      */
     fun recordPartAnswer(answer: PracticePartAnswer)
 
+    /** Forgets the most recent part answer of the current card, so it is logged afresh if given again. */
+    fun discardLastPartAnswer()
+
 }
 
 interface PracticeQueueItem<T : PracticeQueueItem<T>> {
@@ -174,6 +177,12 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             mode = answer.mode
         )
         answerTimerStartInstant = now
+    }
+
+    override fun discardLastPartAnswer() {
+        if (currentPartAnswers.isEmpty()) return
+        currentPartAnswers.removeAt(currentPartAnswers.lastIndex)
+        answerTimerStartInstant = timeUtils.now()
     }
 
     override fun immediateFinish() {

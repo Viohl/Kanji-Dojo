@@ -15,6 +15,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.De
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeFlashcardDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,6 +126,50 @@ class VocabQueueRepeatTest {
         secondState.answerCurrentPart("もん")
         assertTrue(secondState.partAnswers.value.all { it.isCorrect })
         assertEquals(setOf("Right"), secondState.partMarks.value.values.map { it.name }.toSet())
+    }
+
+    @Test
+    fun undoInsideACardTakesBackOnePartAndItsLogRow(): Unit = runBlocking {
+        queue.initialize(
+            listOf(VocabPracticeQueueItemDescriptor.ReadingPicker(1, 1, showMeaning = true))
+        )
+        val shown = review()
+        val state = shown.state as MutableVocabReviewState.Reading
+
+        fun answer(text: String, index: Int) {
+            val given = state.answerCurrentPart(text)!!
+            queue.recordPartAnswer(
+                PracticePartAnswer(given.part.text, given.answer, given.part.correctAnswer, index)
+            )
+        }
+
+        answer("しつ", 0)
+        answer("ぶん", 1) // wrong, and revealed
+        assertTrue(state.isRevealed.value)
+
+        assertTrue(state.undoLastPart())
+        queue.discardLastPartAnswer()
+        assertFalse(state.isRevealed.value)
+        assertEquals(1, state.partAnswers.value.size)
+        assertEquals(1, state.currentPartIndex.value)
+        assertEquals(mapOf(0 to VocabReadingPartMark.Right, 1 to VocabReadingPartMark.Current), state.partMarks.value)
+
+        answer("もん", 1)
+        kotlinx.coroutines.delay(520)
+        queue.submitAnswer(shown.answers.good)
+        fixture.waitUntil { fixture.historyCount() == 1L }
+
+        // Only what stands is logged: the taken-back wrong answer left no row
+        val rows = fixture.driver.queryList(
+            "SELECT part_index, chosen_answer FROM review_answer ORDER BY part_index;"
+        ) { "${it.getLong(0)}|${it.getString(1)}" }
+        assertEquals(listOf("0|しつ", "1|もん"), rows)
+    }
+
+    @Test
+    fun undoWithNothingAnsweredTakesNothingBack() {
+        val state = readingData.toReviewState(fixture.scope) as MutableVocabReviewState.Reading
+        assertFalse(state.undoLastPart())
     }
 
 }

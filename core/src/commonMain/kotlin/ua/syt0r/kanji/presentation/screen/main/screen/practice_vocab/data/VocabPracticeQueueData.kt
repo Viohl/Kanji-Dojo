@@ -300,6 +300,14 @@ sealed interface MutableVocabReviewState {
             return partAnswer
         }
 
+        /** Takes back the last answered part, which is asked again. False if none is answered. */
+        fun undoLastPart(): Boolean {
+            if (partAnswers.value.isEmpty()) return false
+            partAnswers.value = partAnswers.value.dropLast(1)
+            isAwaitingNextPart.value = false
+            return true
+        }
+
         fun continueToNextPart() {
             isAwaitingNextPart.value = false
         }

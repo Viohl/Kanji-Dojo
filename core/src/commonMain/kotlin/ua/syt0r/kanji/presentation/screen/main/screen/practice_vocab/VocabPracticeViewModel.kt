@@ -5,6 +5,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -41,8 +44,12 @@ class VocabPracticeViewModel(
     override val state: StateFlow<ScreenState>
         get() = _state
 
-    override val canUndo: StateFlow<Boolean>
-        get() = practiceQueue.canUndo
+    // Undo also steps back inside the current card, once one of its parts is answered
+    private val hasAnsweredParts = MutableStateFlow(false)
+
+    override val canUndo: StateFlow<Boolean> = combine(practiceQueue.canUndo, hasAnsweredParts) { graded, parts ->
+        graded || parts
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val _sentenceFurigana = MutableStateFlow(true)
     override val sentenceFurigana: StateFlow<Boolean> = _sentenceFurigana
@@ -138,6 +145,7 @@ class VocabPracticeViewModel(
     override fun submitReadingPickerAnswer(answer: String) {
         val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
         val partAnswer = currentState.answerCurrentPart(answer) ?: return
+        hasAnsweredParts.value = true
         if (currentState.isRevealed.value) autoPlayWord(currentState.speechText)
         practiceQueue.recordPartAnswer(
             PracticePartAnswer(
@@ -168,6 +176,13 @@ class VocabPracticeViewModel(
     }
 
     override fun undo() {
+        val reading = (_reviewState.takeIf { this::_reviewState.isInitialized }?.value?.state)
+                as? MutableVocabReviewState.Reading
+        if (reading != null && reading.undoLastPart()) {
+            practiceQueue.discardLastPartAnswer()
+            hasAnsweredParts.value = reading.partAnswers.value.isNotEmpty()
+            return
+        }
         viewModelScope.launch { practiceQueue.undo() }
     }
 
@@ -182,6 +197,8 @@ class VocabPracticeViewModel(
             }
 
             is VocabPracticeQueueState.Review -> {
+                // A card is always shown afresh, whether new, repeated or brought back by undo
+                hasAnsweredParts.value = false
                 if (::_reviewState.isInitialized.not()) {
                     _reviewState = mutableStateOf(queueState)
                 } else {
