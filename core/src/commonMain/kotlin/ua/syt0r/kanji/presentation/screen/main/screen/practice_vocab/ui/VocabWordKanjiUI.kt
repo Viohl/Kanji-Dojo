@@ -1,6 +1,5 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,10 +39,12 @@ fun VocabWordKanjiUI(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    // Surface's own onClick: with Modifier.clickable on a plain Surface, the tap
+                    // has to get past the pointer-input layer that Surface adds inside it
                     Surface(
+                        onClick = { onKanjiClick(it.character) },
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.clickable { onKanjiClick(it.character) }
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
                             text = it.character,
