@@ -11,7 +11,9 @@ import ua.syt0r.kanji.core.notes.NotesFile
 import ua.syt0r.kanji.core.notes.NotesFileEntry
 import ua.syt0r.kanji.core.notes.NotesFileFormat
 import ua.syt0r.kanji.core.notes.buildMyNotesFile
+import ua.syt0r.kanji.core.notes.claudeNoteTextHash
 import ua.syt0r.kanji.core.notes.computeClaudeNotesImport
+import ua.syt0r.kanji.core.notes.findUnreadClaudeNotes
 import ua.syt0r.kanji.core.notes.planClaudeNotesImport
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -220,6 +222,36 @@ class ClaudeNotesImportTest {
         assertEquals("1588120", NoteTarget.word(1588120, "御飯", "ごはん").key)
         assertEquals("御飯|ごはん", NoteTarget.word(null, "御飯", "ごはん").key)
         assertEquals("|ごはん", NoteTarget.word(null, null, "ごはん").key)
+    }
+
+}
+
+class UnreadClaudeNotesTest {
+
+    private val note = ItemNote(NoteTarget.letter("味"), NoteAuthor.Claude, "text", Instant.fromEpochMilliseconds(1))
+
+    @Test
+    fun aNewNoteIsUnreadUntilSeen() {
+        assertEquals(listOf(note), findUnreadClaudeNotes(listOf(note), emptyMap()))
+        assertEquals(
+            emptyList(),
+            findUnreadClaudeNotes(listOf(note), mapOf(note.target to claudeNoteTextHash("text")))
+        )
+    }
+
+    @Test
+    fun aChangedNoteIsUnreadAgainAndAChangeBackIsNot() {
+        val seen = mapOf(note.target to claudeNoteTextHash("text"))
+        val changed = note.copy(text = "text!")
+        assertEquals(listOf(changed), findUnreadClaudeNotes(listOf(changed), seen))
+        assertEquals(emptyList(), findUnreadClaudeNotes(listOf(note), seen))
+    }
+
+    @Test
+    fun theHashIsStableAndTellsTextsApart() {
+        assertEquals("af63dc4c8601ec8c", claudeNoteTextHash("a"))
+        assertEquals("cbf29ce484222325", claudeNoteTextHash(""))
+        assertTrue(claudeNoteTextHash("味") != claudeNoteTextHash("未"))
     }
 
 }

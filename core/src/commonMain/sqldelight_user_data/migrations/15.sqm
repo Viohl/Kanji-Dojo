@@ -12,3 +12,12 @@ CREATE TABLE item_flag (
     resolved_at INTEGER,       -- epoch milliseconds, null while open
     reply TEXT
 );
+
+-- Which version of each of Claude's notes has been on screen, by a hash of its text.
+
+CREATE TABLE claude_note_seen (
+    item_type TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    text_hash TEXT NOT NULL,
+    PRIMARY KEY (item_type, item_key)
+);

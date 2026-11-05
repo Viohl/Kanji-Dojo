@@ -646,6 +646,9 @@ interface FlagStrings {
 }
 
 interface NotesStrings {
+    val newFromClaude: (count: Int) -> String
+    val newFromClaudeTitle: String
+    val newFromClaudeEmpty: String
     val sectionTitle: String
     val myNoteLabel: String
     val myNoteHint: String

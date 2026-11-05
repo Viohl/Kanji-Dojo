@@ -357,6 +357,20 @@ ORDER BY item_type, item_key;
 deleteItemNotesByAuthor:
 DELETE FROM item_note WHERE author = :author;
 
+CREATE TABLE IF NOT EXISTS claude_note_seen (
+    item_type TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    text_hash TEXT NOT NULL,
+    PRIMARY KEY (item_type, item_key)
+);
+
+getClaudeNotesSeen:
+SELECT * FROM claude_note_seen;
+
+upsertClaudeNoteSeen:
+INSERT OR REPLACE INTO claude_note_seen(item_type, item_key, text_hash)
+VALUES (?, ?, ?);
+
 
 ------- ITEM FLAGS -------
 

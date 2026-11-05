@@ -23,6 +23,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackTopic
 import ua.syt0r.kanji.presentation.screen.main.screen.home.HomeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
+import ua.syt0r.kanji.presentation.screen.main.screen.new_from_claude.NewFromClaudeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
@@ -202,6 +203,18 @@ interface MainDestination {
     }
 
     @Serializable
+    object NewFromClaude : MainDestination {
+
+        override val analyticsName: String = "new_from_claude"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            NewFromClaudeScreen(mainNavigationState = state)
+        }
+
+    }
+
+    @Serializable
     object Backup : MainDestination {
 
         override val analyticsName: String = "backup"
@@ -372,6 +385,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.DailyLimit.configuration(),
     MainDestination.Sync.configuration(),
     MainDestination.TextAnalysis.configuration(),
+    MainDestination.NewFromClaude.configuration(),
     MainDestination.VocabCard::class.configuration(),
     MainDestination.DeckPicker::class.configuration(),
     MainDestination.DeckDetails::class.configuration(),

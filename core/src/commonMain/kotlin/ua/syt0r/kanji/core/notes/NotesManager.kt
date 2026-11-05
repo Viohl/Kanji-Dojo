@@ -39,6 +39,15 @@ interface NotesManager {
 
     fun observeNotes(target: NoteTarget): Flow<ItemNotes>
 
+    /** Claude's notes I haven't seen in their current form, as they change. */
+    fun observeUnreadClaudeNotes(): Flow<List<UnreadClaudeNote>>
+
+    /** This text of Claude's note has been on screen. */
+    fun markClaudeNoteSeen(target: NoteTarget, text: String)
+
+    /** For a note on a word the dictionary doesn't have, which no screen can ever show. */
+    fun markUnopenableNoteSeen(note: UnreadClaudeNote)
+
     /** Saves (or deletes, when blank) my note in the background; never blocked by file export. */
     fun saveMyNote(target: NoteTarget, text: String)
 
@@ -115,11 +124,81 @@ class DefaultNotesManager(
             .onStart { emit(Unit) }
             .map {
                 val notes = repository.getNotes(target)
+                val claude = notes.find { it.author == NoteAuthor.Claude }
                 ItemNotes(
                     mine = notes.find { it.author == NoteAuthor.Me },
-                    claude = notes.find { it.author == NoteAuthor.Claude }
+                    claude = claude,
+                    claudeIsUnread = claude != null && findUnreadClaudeNotes(
+                        claudeNotes = listOf(claude),
+                        seenHashes = repository.getClaudeNotesSeen()
+                    ).isNotEmpty()
                 )
             }
+    }
+
+    override fun observeUnreadClaudeNotes(): Flow<List<UnreadClaudeNote>> {
+        return repository.changesFlow
+            .onStart { emit(Unit) }
+            .map {
+                val unread = findUnreadClaudeNotes(
+                    claudeNotes = repository.getAllByAuthor(NoteAuthor.Claude),
+                    seenHashes = repository.getClaudeNotesSeen()
+                )
+                describeUnreadNotes(unread.map { it.target })
+            }
+    }
+
+    override fun markClaudeNoteSeen(target: NoteTarget, text: String) {
+        coroutineScope.launch {
+            runCatching { repository.setClaudeNoteSeen(target, claudeNoteTextHash(text)) }
+                .onFailure { Logger.e("Failed to mark note on $target as seen: ${it.message}") }
+        }
+    }
+
+    override fun markUnopenableNoteSeen(note: UnreadClaudeNote) {
+        coroutineScope.launch {
+            val text = repository.getNotes(note.target)
+                .find { it.author == NoteAuthor.Claude }
+                ?.text
+                ?: return@launch
+            markClaudeNoteSeen(note.target, text)
+        }
+    }
+
+    private suspend fun describeUnreadNotes(targets: List<NoteTarget>): List<UnreadClaudeNote> {
+        if (targets.none { it.type == NoteItemType.Word }) return targets.map { UnreadClaudeNote(it) }
+
+        val deckWords = runCatching { vocabPracticeRepository.getAllCards() }
+            .getOrDefault(emptyList())
+            .filter { it.data.dictionaryId != null }
+            .associateBy { it.data.dictionaryId.toString() }
+
+        return targets.map { target ->
+            val separatorIndex = target.key.indexOf('|')
+            when {
+                target.type == NoteItemType.Letter -> UnreadClaudeNote(target)
+
+                separatorIndex != -1 -> {
+                    val kanji = target.key.substring(0, separatorIndex).takeIf { it.isNotEmpty() }
+                    val kana = target.key.substring(separatorIndex + 1)
+                    val isKnown = runCatching {
+                        appDataRepository.findWords(null, kanji, kana).isNotEmpty()
+                    }.getOrDefault(false)
+                    UnreadClaudeNote(target, null, kanji, kana, isKnown)
+                }
+
+                else -> {
+                    val wordId = target.key.toLongOrNull()
+                    val deckWord = deckWords[target.key]?.data
+                    val reading = if (deckWord != null || wordId == null) null else runCatching {
+                        appDataRepository.findWords(wordId, null, null).firstOrNull()?.reading
+                    }.getOrNull()
+                    val kanji = deckWord?.kanjiReading ?: reading?.kanjiReading
+                    val kana = deckWord?.kanaReading ?: reading?.kanaReading
+                    UnreadClaudeNote(target, wordId, kanji, kana, wordId != null && kana != null)
+                }
+            }
+        }
     }
 
     override fun saveMyNote(target: NoteTarget, text: String) {

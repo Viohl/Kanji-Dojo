@@ -109,6 +109,8 @@ interface ItemNoteRepository : ObservableRepository {
     suspend fun delete(target: NoteTarget, author: NoteAuthor)
     suspend fun getAllByAuthor(author: NoteAuthor): List<ItemNote>
     suspend fun deleteAllByAuthor(author: NoteAuthor)
+    suspend fun getClaudeNotesSeen(): Map<NoteTarget, String>
+    suspend fun setClaudeNoteSeen(target: NoteTarget, textHash: String)
 
     /** Applies deletes then upserts in a single transaction. */
     suspend fun applyChanges(upserts: List<ItemNote>, deletes: List<Pair<NoteTarget, NoteAuthor>>)

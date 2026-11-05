@@ -47,7 +47,8 @@ private fun Preview() {
                 navigateToVocabPractice = {},
                 downloadsClick = {},
                 socialClick = {},
-                textAnalysisClick = {}
+                textAnalysisClick = {},
+                newFromClaudeClick = {}
             )
         }
     }

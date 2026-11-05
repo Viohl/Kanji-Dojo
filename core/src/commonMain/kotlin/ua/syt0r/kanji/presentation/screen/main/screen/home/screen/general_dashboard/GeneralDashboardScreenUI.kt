@@ -51,6 +51,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,9 +66,11 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableColumn
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.launchOnInvoke
+import ua.syt0r.kanji.core.notes.NotesManager
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.dialog_apply
@@ -93,6 +96,7 @@ import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.copyCentered
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
@@ -118,7 +122,8 @@ fun GeneralDashboardScreenUI(
     navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
     downloadsClick: () -> Unit,
     socialClick: (SocialButton) -> Unit,
-    textAnalysisClick: () -> Unit
+    textAnalysisClick: () -> Unit,
+    newFromClaudeClick: () -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -139,6 +144,8 @@ fun GeneralDashboardScreenUI(
 
 
         Header(screenState)
+
+        NewFromClaudeRow(onClick = newFromClaudeClick)
 
         ScreenDivider()
 
@@ -182,6 +189,24 @@ fun GeneralDashboardScreenUI(
 
     }
 
+}
+
+/** Only there when something is new. */
+@Composable
+private fun NewFromClaudeRow(
+    onClick: () -> Unit,
+    notesManager: NotesManager = koinInject()
+) {
+    val count by produceState(initialValue = 0) {
+        notesManager.observeUnreadClaudeNotes().collect { value = it.size }
+    }
+    if (count == 0) return
+
+    AppListItem(
+        onClick = onClick,
+        headlineContent = { Text(resolveString { notes.newFromClaude(count) }) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+    )
 }
 
 @Composable

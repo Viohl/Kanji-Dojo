@@ -671,6 +671,9 @@ object JapaneseFlagStrings : FlagStrings {
 }
 
 object JapaneseNotesStrings : NotesStrings {
+    override val newFromClaude: (Int) -> String = { "Claudeからの新着: $it" }
+    override val newFromClaudeTitle: String = "Claudeからの新着"
+    override val newFromClaudeEmpty: String = "新着はありません"
     override val sectionTitle: String = "メモ"
     override val myNoteLabel: String = "自分のメモ"
     override val myNoteHint: String = "メモを追加"

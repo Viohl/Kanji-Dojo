@@ -53,9 +53,36 @@ data class ItemNote(
 /** Both notes on a single item; either may be absent. */
 data class ItemNotes(
     val mine: ItemNote?,
-    val claude: ItemNote?
+    val claude: ItemNote?,
+    /** Claude's note is new, or has changed since it was last on screen. */
+    val claudeIsUnread: Boolean = false
 ) {
     companion object {
         val Empty = ItemNotes(null, null)
     }
 }
+
+/** An item whose note from Claude hasn't been seen, with what's needed to name and open it. */
+data class UnreadClaudeNote(
+    val target: NoteTarget,
+    val wordId: Long? = null,
+    val kanjiReading: String? = null,
+    val kanaReading: String? = null,
+    /** False for a word the dictionary doesn't have, so that has no info screen to show the note. */
+    val canOpen: Boolean = true
+)
+
+/** FNV-1a over the text's UTF-16 units: small, and the same on every platform and run. */
+fun claudeNoteTextHash(text: String): String {
+    var hash = -3750763034362895579L
+    text.forEach { char ->
+        hash = (hash xor char.code.toLong()) * 1099511628211L
+    }
+    return hash.toULong().toString(16)
+}
+
+/** Claude's notes that are new or whose text differs from what was last seen. */
+fun findUnreadClaudeNotes(
+    claudeNotes: List<ItemNote>,
+    seenHashes: Map<NoteTarget, String>
+): List<ItemNote> = claudeNotes.filter { seenHashes[it.target] != claudeNoteTextHash(it.text) }

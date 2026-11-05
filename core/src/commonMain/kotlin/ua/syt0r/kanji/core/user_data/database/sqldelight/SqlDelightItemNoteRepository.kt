@@ -35,6 +35,16 @@ class SqlDelightItemNoteRepository(
         deleteItemNotesByAuthor(author.value)
     }
 
+    override suspend fun getClaudeNotesSeen(): Map<NoteTarget, String> = readTransaction {
+        getClaudeNotesSeen().executeAsList().mapNotNull { row ->
+            NoteItemType.fromValue(row.item_type)?.let { NoteTarget(it, row.item_key) to row.text_hash }
+        }.toMap()
+    }
+
+    override suspend fun setClaudeNoteSeen(target: NoteTarget, textHash: String) = writeTransaction {
+        upsertClaudeNoteSeen(target.type.value, target.key, textHash)
+    }
+
     override suspend fun applyChanges(
         upserts: List<ItemNote>,
         deletes: List<Pair<NoteTarget, NoteAuthor>>

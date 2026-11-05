@@ -235,7 +235,7 @@ class UserDataMigrationTest {
     fun recountReplaysHistoryAndChangesOnlyLapses() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         UserDataDatabase.Schema.create(driver)
-        driver.execAll("DROP TABLE item_flag;", "PRAGMA user_version = 13;")
+        driver.execAll("DROP TABLE item_flag;", "DROP TABLE claude_note_seen;", "PRAGMA user_version = 13;")
 
         // Inflated lapses, as the old scheduler left them; grades are 1 Again .. 4 Easy
         driver.insertCard("twoLapses", 0, lapses = 9)
@@ -321,6 +321,7 @@ class UserDataMigrationTest {
         UserDataDatabase.Schema.create(driver)
         driver.execAll(
             "DROP TABLE item_flag;",
+            "DROP TABLE claude_note_seen;",
             "PRAGMA user_version = 15;",
             "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);"
         )
@@ -357,6 +358,12 @@ class UserDataMigrationTest {
         queries.deleteItemFlag("id-2")
         assertEquals(listOf("id-1"), queries.getAllItemFlags().executeAsList().map { it.id })
         execAll("DELETE FROM item_flag;")
+
+        assertEquals(0, queryLong("SELECT COUNT(*) FROM claude_note_seen;"))
+        queries.upsertClaudeNoteSeen("letter", "味", "abc")
+        queries.upsertClaudeNoteSeen("letter", "味", "def")
+        assertEquals(listOf("def"), queries.getClaudeNotesSeen().executeAsList().map { it.text_hash })
+        execAll("DELETE FROM claude_note_seen;")
     }
 
     private fun SqlDriver.assertAnswersArePickedFirstParts() {

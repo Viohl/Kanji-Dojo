@@ -1,14 +1,18 @@
 package ua.syt0r.kanji.presentation.common.ui
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EditNote
@@ -33,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -46,6 +52,7 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 
 private const val CollapsedNoteMaxLines = 2
 private const val AutosaveDelayMillis = 2000L
+private const val SeenAfterMillis = 1500L
 
 @Composable
 fun rememberItemNotes(
@@ -95,8 +102,9 @@ fun ItemNotesPracticeSection(
         }
 
         notes.claude?.let {
-            NoteLabel(strings.claudeLabel)
-            CollapsibleNoteText(text = it.text, resetKey = target)
+            ClaudeNoteBlock(it.text, target, notes.claudeIsUnread, notesManager, strings.claudeLabel) {
+                CollapsibleNoteText(text = it.text, resetKey = target)
+            }
         }
 
         Row(
@@ -137,8 +145,12 @@ fun LetterNotesSummary(
             CollapsibleNoteText(text = it.text, resetKey = target)
         }
         notes.claude?.let {
-            NoteLabel("$character · ${strings.claudeLabel}")
-            CollapsibleNoteText(text = it.text, resetKey = target)
+            ClaudeNoteBlock(
+                it.text, target, notes.claudeIsUnread, notesManager,
+                "$character · ${strings.claudeLabel}"
+            ) {
+                CollapsibleNoteText(text = it.text, resetKey = target)
+            }
         }
     }
 }
@@ -230,12 +242,13 @@ fun ItemNotesInfoSection(
         )
 
         notes?.claude?.let {
-            NoteLabel(strings.claudeLabel)
-            SelectionContainer {
-                Text(
-                    text = it.text,
-                    style = MaterialTheme.typography.bodyLarge
-                )
+            ClaudeNoteBlock(it.text, target, notes.claudeIsUnread, notesManager, strings.claudeLabel) {
+                SelectionContainer {
+                    Text(
+                        text = it.text,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
             }
         }
 
@@ -270,6 +283,53 @@ fun MyNoteEditDialog(
             TextButton(onClick = { onSave(text) }) { Text(strings.dialogSave) }
         }
     )
+}
+
+/**
+ * Claude's note with its label and, until it has been on screen for a moment in this form, a small
+ * dot. Off-screen items of a list can be composed ahead of time, so it checks it's really visible.
+ */
+@Composable
+private fun ClaudeNoteBlock(
+    text: String,
+    target: NoteTarget,
+    isUnread: Boolean,
+    notesManager: NotesManager,
+    label: String,
+    content: @Composable () -> Unit
+) {
+    var isOnScreen by remember { mutableStateOf(false) }
+
+    LaunchedEffect(target, text, isUnread, isOnScreen) {
+        if (isUnread && isOnScreen) {
+            delay(SeenAfterMillis)
+            notesManager.markClaudeNoteSeen(target, text)
+        }
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.onGloballyPositioned {
+            isOnScreen = it.boundsInWindow().height > 0f
+        }
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NoteLabel(label)
+            if (isUnread) {
+                val dotColor = MaterialTheme.colorScheme.primary
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dotColor)
+                )
+            }
+        }
+        content()
+    }
 }
 
 @Composable
