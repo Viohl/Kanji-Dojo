@@ -20,6 +20,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeFlashcardDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeSummaryItemUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
@@ -37,6 +38,7 @@ class DefaultVocabPracticeQueue(
     private val getFlashcardReviewStateUseCase: GetVocabPracticeFlashcardDataUseCase,
     private val getReadingReviewStateUseCase: GetVocabPracticeReadingDataUseCase,
     private val getWritingReviewStateUseCase: GetVocabPracticeWritingDataUseCase,
+    private val getQuizReviewStateUseCase: GetVocabPracticeQuizDataUseCase,
     private val getSummaryItemUseCase: GetVocabPracticeSummaryItemUseCase,
     reviewHistoryRepository: ReviewHistoryRepository,
     analyticsManager: AnalyticsManager,
@@ -72,6 +74,11 @@ class DefaultVocabPracticeQueue(
 
                     is VocabPracticeQueueItemDescriptor.Writing -> {
                         getWritingReviewStateUseCase(this@toQueueItem)
+                    }
+
+                    is VocabPracticeQueueItemDescriptor.MeaningQuiz,
+                    is VocabPracticeQueueItemDescriptor.ReverseQuiz -> {
+                        getQuizReviewStateUseCase(this@toQueueItem)
                     }
                 }
             }

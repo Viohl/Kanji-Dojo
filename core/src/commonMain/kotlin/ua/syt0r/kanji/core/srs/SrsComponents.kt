@@ -29,7 +29,9 @@ enum class VocabPracticeType(
 
     Flashcard(SrsPracticeType.VocabFlashcard),
     ReadingPicker(SrsPracticeType.VocabReadingPicker),
-    Writing(SrsPracticeType.VocabWriting);
+    Writing(SrsPracticeType.VocabWriting),
+    MeaningQuiz(SrsPracticeType.VocabMeaningQuiz),
+    ReverseQuiz(SrsPracticeType.VocabReverseQuiz);
 
     fun toSrsKey(wordId: Long) = SrsCardKey(wordId.toString(), srsPracticeType.value)
 
@@ -51,7 +53,9 @@ enum class SrsPracticeType(val value: Long) {
 
     VocabFlashcard(10),
     VocabReadingPicker(11),
-    VocabWriting(12);
+    VocabWriting(12),
+    VocabMeaningQuiz(13),
+    VocabReverseQuiz(14);
 
 }
 

@@ -80,6 +80,7 @@ object EnglishStrings : Strings {
     override val infoExtras: InfoExtrasStrings = EnglishInfoExtrasStrings
     override val typeface: TypefaceStrings = EnglishTypefaceStrings
     override val pitchAccent: PitchAccentStrings = EnglishPitchAccentStrings
+    override val vocabQuiz: VocabQuizStrings = EnglishVocabQuizStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"
@@ -284,6 +285,8 @@ object EnglishStatsStrings : StatsStrings {
             SrsPracticeType.VocabFlashcard -> "Words: flashcard"
             SrsPracticeType.VocabReadingPicker -> "Words: reading picker"
             SrsPracticeType.VocabWriting -> "Words: writing"
+            SrsPracticeType.VocabMeaningQuiz -> "Words: meaning quiz"
+            SrsPracticeType.VocabReverseQuiz -> "Words: reverse quiz"
         }
     }
     override val sessionDetails: String = "Details"
@@ -1057,6 +1060,8 @@ object EnglishInfoExtrasStrings : InfoExtrasStrings {
             SrsPracticeType.VocabFlashcard -> "Flashcard"
             SrsPracticeType.VocabReadingPicker -> "Reading picker"
             SrsPracticeType.VocabWriting -> "Writing"
+            SrsPracticeType.VocabMeaningQuiz -> "Meaning quiz"
+            SrsPracticeType.VocabReverseQuiz -> "Reverse quiz"
         }
     }
     override val status: (FsrsCardStatus) -> String = {

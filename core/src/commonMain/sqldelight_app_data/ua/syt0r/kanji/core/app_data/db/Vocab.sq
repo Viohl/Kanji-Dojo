@@ -295,6 +295,29 @@ FROM grouped
 ORDER BY priority IS NULL, priority
 LIMIT :offset, :limit;
 
+-- Entries with a kana element read exactly :kana, the most common first
+getEntriesReadAs:
+SELECT entry_id
+FROM vocab_kana_element
+WHERE reading = :kana
+GROUP BY entry_id
+ORDER BY MIN(priority IS NULL), MIN(priority), entry_id
+LIMIT :limit;
+
+-- Common entries with a sense of one of the given parts of speech (as explained in vocab_entity)
+getRandomEntriesWithPartOfSpeech:
+SELECT DISTINCT sense.entry_id
+FROM vocab_sense AS sense
+JOIN vocab_sense_part_of_speech AS pos ON pos.sense_id = sense.id
+JOIN vocab_entity AS entity ON entity.name = pos.part_of_speech
+WHERE entity.explanation IN :explanations
+  AND EXISTS (
+      SELECT 1 FROM vocab_kana_element AS kana
+      WHERE kana.entry_id = sense.entry_id AND kana.priority IS NOT NULL
+  )
+ORDER BY RANDOM()
+LIMIT :limit;
+
 findVocabElementsByIdOrReading:
 WITH
     kanji AS (SELECT entry_id, element_id, reading, 0 AS isKana

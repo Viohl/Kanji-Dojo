@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
 import ua.syt0r.kanji.core.srs.SrsCardRepository
+import ua.syt0r.kanji.core.srs.VocabDeckSettingsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesNewCardsOrder
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
@@ -16,7 +17,8 @@ interface GetVocabPracticeQueueDataUseCase {
 }
 
 class DefaultGetVocabPracticeQueueDataUseCase(
-    private val srsCardRepository: SrsCardRepository
+    private val srsCardRepository: SrsCardRepository,
+    private val deckSettingsManager: VocabDeckSettingsManager
 ) : GetVocabPracticeQueueDataUseCase {
 
     override suspend fun invoke(
@@ -24,6 +26,7 @@ class DefaultGetVocabPracticeQueueDataUseCase(
         configuratedState: ScreenState.Configuration
     ): List<VocabPracticeQueueItemDescriptor> {
         val typedDeckIds = configuratedState.readingPicker.updatedTypedDeckIds()
+        val deckSettings = deckSettingsManager.getAll()
         return configuration.cards
             .let {
                 val srsCardCache = srsCardRepository.getAll()
@@ -83,6 +86,21 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                             cardId = wordId,
                             deckId = deckId,
                             showKanaReading = configuratedState.writing.showKanaReading.value
+                        )
+                    }
+
+                    ScreenVocabPracticeType.MeaningQuiz -> {
+                        VocabPracticeQueueItemDescriptor.MeaningQuiz(
+                            cardId = wordId,
+                            deckId = deckId,
+                            showFurigana = deckSettings[deckId]?.meaningQuizFurigana ?: false
+                        )
+                    }
+
+                    ScreenVocabPracticeType.ReverseQuiz -> {
+                        VocabPracticeQueueItemDescriptor.ReverseQuiz(
+                            cardId = wordId,
+                            deckId = deckId
                         )
                     }
                 }

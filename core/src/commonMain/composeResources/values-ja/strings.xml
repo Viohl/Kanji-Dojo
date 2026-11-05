@@ -5,6 +5,8 @@
     <string name="practice_type_writing">書き取り</string>
     <string name="practice_type_flashcard">フラッシュカード</string>
     <string name="practice_type_reading_picker">読み取りピッカー</string>
+    <string name="practice_type_meaning_quiz">意味クイズ</string>
+    <string name="practice_type_reverse_quiz">逆引きクイズ</string>
 
     <string name="srs_status_new">未習</string>
     <string name="srs_status_due">復習</string>

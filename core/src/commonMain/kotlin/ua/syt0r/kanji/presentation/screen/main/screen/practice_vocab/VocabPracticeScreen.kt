@@ -33,6 +33,8 @@ fun VocabPracticeScreen(
         onReadingPickerAnswerSelected = { viewModel.submitReadingPickerAnswer(it) },
         onReadingDontKnow = { viewModel.submitReadingDontKnow() },
         onReadingNextPart = { viewModel.continueToNextReadingPart() },
+        onQuizAnswerSelected = { viewModel.submitQuizAnswer(it) },
+        onQuizDontKnow = { viewModel.submitQuizDontKnow() },
         onNext = { viewModel.next(it) },
         onInfoClick = { mainNavigationState.navigate(MainDestination.Info(it.vocabReference)) },
         onKanjiClick = {

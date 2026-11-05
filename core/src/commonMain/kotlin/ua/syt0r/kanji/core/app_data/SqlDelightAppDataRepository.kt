@@ -539,6 +539,28 @@ class SqlDelightAppDataRepository(
         getKanaReadingsOfKanjiElement(kanjiReading).executeAsList()
     }
 
+    override suspend fun getWordsReadAs(kana: String, limit: Int): List<JapaneseWord> = vocabQuery {
+        getEntriesReadAs(kana, limit.toLong()).executeAsList()
+            .mapNotNull { getWord(id = it, kanaReading = kana, kanjiReading = null) }
+    }
+
+    override suspend fun getRandomWordsWithPartOfSpeech(
+        partOfSpeech: List<String>,
+        limit: Int
+    ): List<JapaneseWord> = vocabQuery {
+        if (partOfSpeech.isEmpty()) return@vocabQuery emptyList()
+        getRandomEntriesWithPartOfSpeech(partOfSpeech, limit.toLong()).executeAsList()
+            .mapNotNull { id ->
+                val element = findVocabElementsByIdOrReading(id, "", "").executeAsList().firstOrNull()
+                    ?: return@mapNotNull null
+                getWord(
+                    id = id,
+                    kanaReading = element.reading.takeIf { element.isKana == 1L },
+                    kanjiReading = element.reading.takeIf { element.isKana == 0L }
+                )
+            }
+    }
+
     override suspend fun getAlignedFurigana(
         kanjiReading: String,
         kanaReading: String

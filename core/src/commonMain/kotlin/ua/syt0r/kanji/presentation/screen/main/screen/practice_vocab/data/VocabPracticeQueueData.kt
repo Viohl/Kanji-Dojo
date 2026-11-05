@@ -91,6 +91,21 @@ sealed interface VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Writing
     }
 
+    data class MeaningQuiz(
+        override val cardId: Long,
+        override val deckId: Long,
+        val showFurigana: Boolean
+    ) : VocabPracticeQueueItemDescriptor {
+        override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.MeaningQuiz
+    }
+
+    data class ReverseQuiz(
+        override val cardId: Long,
+        override val deckId: Long
+    ) : VocabPracticeQueueItemDescriptor {
+        override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReverseQuiz
+    }
+
 }
 
 data class CharacterWriterData(
@@ -149,6 +164,39 @@ sealed interface VocabPracticeItemData {
             meaning = meaning,
             showMeaning = showMeaning,
             answerByTyping = answerByTyping,
+            exampleSentence = exampleSentence,
+            speechText = speechText,
+            kanji = kanji,
+            vocabReference = vocabReference
+        )
+    }
+
+    data class Quiz(
+        val kind: VocabQuizKind,
+        val promptReading: FuriganaString,
+        val promptKanaReading: String,
+        val options: List<String>,
+        val correctOption: String,
+        /** What the answer is tested on: the word as written. */
+        val testedWord: String,
+        val revealedReading: FuriganaString,
+        val meaning: String,
+        val exampleSentence: VocabExampleSentence?,
+        val speechText: String,
+        val kanji: List<VocabWordKanji>,
+        val vocabReference: InfoScreenData.Vocab
+    ) : VocabPracticeItemData {
+        override fun toReviewState(
+            coroutineScope: CoroutineScope
+        ) = MutableVocabReviewState.Quiz(
+            kind = kind,
+            promptReading = promptReading,
+            promptKanaReading = promptKanaReading,
+            options = options.shuffled(),
+            correctOption = correctOption,
+            testedWord = testedWord,
+            revealedReading = revealedReading,
+            meaning = meaning,
             exampleSentence = exampleSentence,
             speechText = speechText,
             kanji = kanji,
@@ -320,6 +368,48 @@ sealed interface MutableVocabReviewState {
 
         fun continueToNextPart() {
             isAwaitingNextPart.value = false
+        }
+
+    }
+
+    class Quiz(
+        override val kind: VocabQuizKind,
+        override val promptReading: FuriganaString,
+        override val promptKanaReading: String,
+        override val options: List<String>,
+        override val correctOption: String,
+        val testedWord: String,
+        override val revealedReading: FuriganaString,
+        override val meaning: String,
+        override val exampleSentence: VocabExampleSentence?,
+        override val speechText: String,
+        override val kanji: List<VocabWordKanji>,
+        override val vocabReference: InfoScreenData.Vocab
+    ) : MutableVocabReviewState, VocabReviewState.Quiz {
+
+        override val asImmutable: VocabReviewState.Quiz = this
+        override val summaryReading: FuriganaString = revealedReading
+
+        override val answer = mutableStateOf<VocabQuizAnswer?>(null)
+        override val isRevealed = derivedStateOf { answer.value != null }
+
+        /** Answers the question. Null if it is already answered. */
+        fun pick(option: String): VocabQuizAnswer? {
+            if (answer.value != null) return null
+            return VocabQuizAnswer(option, option == correctOption).also { answer.value = it }
+        }
+
+        /** Counts the question as wrong, without an answer. */
+        fun pickDontKnow(): VocabQuizAnswer? {
+            if (answer.value != null) return null
+            return VocabQuizAnswer(null, false).also { answer.value = it }
+        }
+
+        /** Takes the answer back, so the question is asked again. False if it is not answered. */
+        fun undoAnswer(): Boolean {
+            if (answer.value == null) return false
+            answer.value = null
+            return true
         }
 
     }

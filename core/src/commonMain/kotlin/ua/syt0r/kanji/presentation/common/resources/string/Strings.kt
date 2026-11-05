@@ -94,6 +94,7 @@ interface Strings {
     val infoExtras: InfoExtrasStrings
     val typeface: TypefaceStrings
     val pitchAccent: PitchAccentStrings
+    val vocabQuiz: VocabQuizStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String

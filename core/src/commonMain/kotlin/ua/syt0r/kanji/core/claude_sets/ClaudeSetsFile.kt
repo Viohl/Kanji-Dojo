@@ -118,7 +118,9 @@ fun matchPracticeSetItems(
             NoteItemType.Word -> when (practiceType) {
                 SrsPracticeType.VocabFlashcard,
                 SrsPracticeType.VocabReadingPicker,
-                SrsPracticeType.VocabWriting -> vocabCards
+                SrsPracticeType.VocabWriting,
+                SrsPracticeType.VocabMeaningQuiz,
+                SrsPracticeType.VocabReverseQuiz -> vocabCards
                     .filter { it.matchesWordKey(item.key) }
                     .map { MatchedSetCard(practiceType, it.cardId, null, it.deckId) }
 

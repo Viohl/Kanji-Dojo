@@ -18,6 +18,10 @@ fun Module.applySrsDefinitions() {
         )
     }
 
+    single<VocabDeckSettingsManager> {
+        DefaultVocabDeckSettingsManager(appPreferences = get())
+    }
+
     single<LetterSrsManager> {
         DefaultLetterSrsManager(
             dailyLimitManager = get(),

@@ -147,6 +147,13 @@ class AppPreferences(
         affectSync = true
     )
 
+    override val vocabDeckSettingsJson: SuspendedProperty<String> = createProperty(
+        type = StringSuspendedPropertyType,
+        key = "vocab_deck_settings",
+        initialValue = { "" },
+        affectSync = true
+    )
+
     override val reminderEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "reminder_enabled",

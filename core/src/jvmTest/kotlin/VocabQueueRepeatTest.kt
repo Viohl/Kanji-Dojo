@@ -14,6 +14,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPart
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeSummaryItemUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeFlashcardDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
@@ -73,6 +74,11 @@ class VocabQueueRepeatTest {
             getWritingReviewStateUseCase = object : GetVocabPracticeWritingDataUseCase {
                 override suspend fun invoke(
                     descriptor: VocabPracticeQueueItemDescriptor.Writing
+                ) = error("Not used")
+            },
+            getQuizReviewStateUseCase = object : GetVocabPracticeQuizDataUseCase {
+                override suspend fun invoke(
+                    descriptor: VocabPracticeQueueItemDescriptor
                 ) = error("Not used")
             },
             getSummaryItemUseCase = DefaultGetVocabPracticeSummaryItemUseCase(),

@@ -65,6 +65,15 @@ interface AppDataRepository {
     /** Every kana reading the dictionary has for this written form, across all its entries. */
     suspend fun getWordReadings(kanjiReading: String): List<String>
 
+    /** Words read exactly [kana] (one per dictionary entry), most common first. */
+    suspend fun getWordsReadAs(kana: String, limit: Int): List<JapaneseWord>
+
+    /**
+     * Common words with a sense of one of [partOfSpeech] (as in [JapaneseWord.partOfSpeechList]),
+     * in random order.
+     */
+    suspend fun getRandomWordsWithPartOfSpeech(partOfSpeech: List<String>, limit: Int): List<JapaneseWord>
+
     /** Furigana worked out from the kanji's readings, for a word the dictionary has none for. */
     suspend fun getAlignedFurigana(kanjiReading: String, kanaReading: String): FuriganaString
 

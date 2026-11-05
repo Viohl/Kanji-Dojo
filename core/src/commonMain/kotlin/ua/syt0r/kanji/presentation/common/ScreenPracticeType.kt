@@ -58,6 +58,16 @@ enum class ScreenVocabPracticeType(
         dataType = VocabPracticeType.Writing,
         preferencesType = PreferencesVocabPracticeType.Writing,
         titleResolver = { vocabPracticeTypeWriting }
+    ),
+    MeaningQuiz(
+        dataType = VocabPracticeType.MeaningQuiz,
+        preferencesType = PreferencesVocabPracticeType.MeaningQuiz,
+        titleResolver = { vocabQuiz.meaningQuizTitle }
+    ),
+    ReverseQuiz(
+        dataType = VocabPracticeType.ReverseQuiz,
+        preferencesType = PreferencesVocabPracticeType.ReverseQuiz,
+        titleResolver = { vocabQuiz.reverseQuizTitle }
     );
 
     companion object {

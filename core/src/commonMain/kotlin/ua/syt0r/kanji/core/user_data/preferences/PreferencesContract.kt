@@ -39,6 +39,9 @@ interface PreferencesContract {
         val dailyLimitEnabled: SuspendedProperty<Boolean>
         val dailyLimitConfigurationJson: SuspendedProperty<String>
 
+        /** Settings of each vocab deck, as JSON; see VocabDeckSettingsManager. */
+        val vocabDeckSettingsJson: SuspendedProperty<String>
+
         val reminderEnabled: SuspendedProperty<Boolean>
         val reminderTime: SuspendedProperty<LocalTime>
 
@@ -110,7 +113,7 @@ enum class PreferencesLetterSortOption { AddOrder, Frequency, Name, ReviewTime }
 enum class PreferencesDeckDetailsLetterLayout { Character, Groups }
 enum class PreferencesTheme { System, Light, Dark, Amoled }
 enum class PreferencesLetterPracticeWritingInputMode { Stroke, Character }
-enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }
+enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing, MeaningQuiz, ReverseQuiz }
 enum class PreferencesDefaultHomeTab { GeneralDashboard, Letters, Vocab }
 
 @Serializable

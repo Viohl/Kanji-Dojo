@@ -9,7 +9,9 @@ import ua.syt0r.kanji.core.srs.PracticeType
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.discord
 import ua.syt0r.kanji.practice_type_flashcard
+import ua.syt0r.kanji.practice_type_meaning_quiz
 import ua.syt0r.kanji.practice_type_reading_picker
+import ua.syt0r.kanji.practice_type_reverse_quiz
 import ua.syt0r.kanji.practice_type_writing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCard
 import ua.syt0r.kanji.social_discord
@@ -72,6 +74,16 @@ enum class StudyTarget(
         Res.string.study_category_vocab,
         Res.string.practice_type_reading_picker,
         VocabPracticeType.ReadingPicker
+    ),
+    VocabMeaningQuiz(
+        Res.string.study_category_vocab,
+        Res.string.practice_type_meaning_quiz,
+        VocabPracticeType.MeaningQuiz
+    ),
+    VocabReverseQuiz(
+        Res.string.study_category_vocab,
+        Res.string.practice_type_reverse_quiz,
+        VocabPracticeType.ReverseQuiz
     )
 
 }

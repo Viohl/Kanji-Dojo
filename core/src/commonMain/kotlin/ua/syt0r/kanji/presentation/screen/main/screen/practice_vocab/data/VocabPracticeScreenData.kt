@@ -132,6 +132,26 @@ sealed interface VocabReviewState {
         val selectedAnswer: State<SelectedReadingAnswer?>
     }
 
+    interface Quiz : VocabReviewState {
+        val kind: VocabQuizKind
+
+        /** The word as the meaning quiz asks about it; the reverse quiz shows [meaning] instead. */
+        val promptReading: FuriganaString
+        val promptKanaReading: String
+
+        /** The word with its furigana, shown once answered. */
+        val revealedReading: FuriganaString
+        val options: List<String>
+        val correctOption: String
+        val answer: State<VocabQuizAnswer?>
+        val isRevealed: State<Boolean>
+
+        /** Only for showing once [isRevealed]. */
+        val exampleSentence: VocabExampleSentence?
+        val speechText: String
+        val kanji: List<VocabWordKanji>
+    }
+
     interface Writing : VocabReviewState {
         val charactersData: List<VocabCharacterWritingData>
         val selected: MutableState<VocabCharacterWritingData>
@@ -155,6 +175,14 @@ sealed interface VocabCharacterWritingData {
     ) : VocabCharacterWritingData
 
 }
+
+enum class VocabQuizKind { Meaning, Reverse }
+
+/** What was picked in a quiz; null when "Don't know" was. */
+data class VocabQuizAnswer(
+    val picked: String?,
+    val isCorrect: Boolean
+)
 
 /** One annotated part of a word, asked about on its own. */
 data class VocabReadingPart(

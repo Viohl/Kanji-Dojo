@@ -64,7 +64,9 @@ private fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetCa
 
         SrsPracticeType.VocabFlashcard,
         SrsPracticeType.VocabReadingPicker,
-        SrsPracticeType.VocabWriting -> {
+        SrsPracticeType.VocabWriting,
+        SrsPracticeType.VocabMeaningQuiz,
+        SrsPracticeType.VocabReverseQuiz -> {
             val screenType = ScreenVocabPracticeType.entries.first { it.dataType.srsPracticeType == type }
             SetPracticeOption(
                 titleResolver = screenType.titleResolver,

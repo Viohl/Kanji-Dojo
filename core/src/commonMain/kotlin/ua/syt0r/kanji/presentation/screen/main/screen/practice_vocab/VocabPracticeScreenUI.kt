@@ -42,6 +42,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.Typing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeFlashcardUI
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeQuizUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeReadingPickerUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeWritingUI
 
@@ -57,6 +58,8 @@ fun VocabPracticeScreenUI(
     onReadingPickerAnswerSelected: (String) -> Unit,
     onReadingDontKnow: () -> Unit,
     onReadingNextPart: () -> Unit,
+    onQuizAnswerSelected: (String) -> Unit,
+    onQuizDontKnow: () -> Unit,
     onNext: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
@@ -125,6 +128,8 @@ fun VocabPracticeScreenUI(
                         onAnswerSelected = onReadingPickerAnswerSelected,
                         onReadingDontKnow = onReadingDontKnow,
                         onReadingNextPart = onReadingNextPart,
+                        onQuizAnswerSelected = onQuizAnswerSelected,
+                        onQuizDontKnow = onQuizDontKnow,
                         onNextClick = onNext,
                         onInfoClick = onInfoClick,
                         onFeedbackClick = onFeedback,
@@ -232,6 +237,10 @@ private fun ScreenConfiguration(
                 }
             }
 
+            // Their settings belong to each deck
+            ScreenVocabPracticeType.MeaningQuiz,
+            ScreenVocabPracticeType.ReverseQuiz -> Unit
+
             ScreenVocabPracticeType.Writing -> {
                 var showKanaReading by screenState.writing.showKanaReading
                 PracticeConfigurationOption(
@@ -254,6 +263,8 @@ private fun ScreenReview(
     onAnswerSelected: (String) -> Unit,
     onReadingDontKnow: () -> Unit,
     onReadingNextPart: () -> Unit,
+    onQuizAnswerSelected: (String) -> Unit,
+    onQuizDontKnow: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit,
@@ -292,6 +303,20 @@ private fun ScreenReview(
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
                     onFeedbackClick = onFeedbackClick,
+                    showSentenceFurigana = showSentenceFurigana,
+                    onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
+                    onKanjiClick = onKanjiClick
+                )
+            }
+
+            is VocabReviewState.Quiz -> {
+                VocabPracticeQuizUI(
+                    reviewState = currentState,
+                    answers = reviewState.answers,
+                    onAnswerSelected = onQuizAnswerSelected,
+                    onDontKnowClick = onQuizDontKnow,
+                    onNextClick = onNextClick,
+                    onInfoClick = { onInfoClick(currentState) },
                     showSentenceFurigana = showSentenceFurigana,
                     onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
                     onKanjiClick = onKanjiClick

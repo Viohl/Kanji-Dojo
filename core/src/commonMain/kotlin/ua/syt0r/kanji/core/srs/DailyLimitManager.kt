@@ -41,6 +41,16 @@ data class DailyLimitConfiguration(
         .associateWith { DefaultPracticeLimit }
 )
 
+/**
+ * A configuration saved before a practice type existed has no limit for it: it gets the default.
+ */
+internal fun DailyLimitConfiguration.withEveryPracticeType() = copy(
+    letterSeparatedLimit = LetterPracticeType.values()
+        .associateWith { letterSeparatedLimit[it] ?: DefaultPracticeLimit },
+    vocabSeparatedLimit = VocabPracticeType.values()
+        .associateWith { vocabSeparatedLimit[it] ?: DefaultPracticeLimit }
+)
+
 class DefaultDailyLimitManager(
     private val appPreferences: PreferencesContract.AppPreferences
 ) : DailyLimitManager {
@@ -61,7 +71,7 @@ class DefaultDailyLimitManager(
             .getOrElse { null }
             ?: DailyLimitConfiguration()
 
-        return configuration
+        return configuration.withEveryPracticeType()
     }
 
     override suspend fun update(isEnabled: Boolean, configuration: DailyLimitConfiguration) {

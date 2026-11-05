@@ -22,6 +22,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePa
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabQuizAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
@@ -174,6 +175,34 @@ class VocabPracticeViewModel(
         )
     }
 
+    override fun submitQuizAnswer(answer: String) {
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Quiz ?: return
+        recordQuizAnswer(currentState, currentState.pick(answer))
+    }
+
+    override fun submitQuizDontKnow() {
+        val currentState = _reviewState.value.state as? MutableVocabReviewState.Quiz ?: return
+        recordQuizAnswer(currentState, currentState.pickDontKnow())
+    }
+
+    private fun recordQuizAnswer(
+        currentState: MutableVocabReviewState.Quiz,
+        answer: VocabQuizAnswer?
+    ) {
+        answer ?: return
+        hasAnsweredParts.value = true
+        autoPlayWord(currentState.speechText)
+        practiceQueue.recordPartAnswer(
+            PracticePartAnswer(
+                testedPart = currentState.testedWord,
+                chosenAnswer = answer.picked,
+                correctAnswer = currentState.correctOption,
+                partIndex = 0,
+                mode = ReviewAnswerMode.Pick
+            )
+        )
+    }
+
     /** Only called once the card is answered, so the sound never gives the answer away. */
     private fun autoPlayWord(text: String) {
         if (!speech.isAvailable.value) return
@@ -194,11 +223,17 @@ class VocabPracticeViewModel(
     }
 
     override fun undo() {
-        val reading = (_reviewState.takeIf { this::_reviewState.isInitialized }?.value?.state)
-                as? MutableVocabReviewState.Reading
+        val currentCard = _reviewState.takeIf { this::_reviewState.isInitialized }?.value?.state
+        val reading = currentCard as? MutableVocabReviewState.Reading
         if (!gradePending && reading != null && reading.undoLastPart()) {
             practiceQueue.discardLastPartAnswer()
             hasAnsweredParts.value = reading.partAnswers.value.isNotEmpty()
+            return
+        }
+        val quiz = currentCard as? MutableVocabReviewState.Quiz
+        if (!gradePending && quiz != null && quiz.undoAnswer()) {
+            practiceQueue.discardLastPartAnswer()
+            hasAnsweredParts.value = false
             return
         }
         viewModelScope.launch { practiceQueue.undo() }

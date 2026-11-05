@@ -5,6 +5,8 @@
     <string name="practice_type_writing">Writing</string>
     <string name="practice_type_flashcard">Flashcards</string>
     <string name="practice_type_reading_picker">Reading Picker</string>
+    <string name="practice_type_meaning_quiz">Meaning quiz</string>
+    <string name="practice_type_reverse_quiz">Reverse quiz</string>
 
     <string name="srs_status_new">New</string>
     <string name="srs_status_due">Due</string>

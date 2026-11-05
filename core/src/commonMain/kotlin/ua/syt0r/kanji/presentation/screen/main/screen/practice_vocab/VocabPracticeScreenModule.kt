@@ -1,7 +1,13 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.vocab_quiz.AppDataQuizDictionary
+import ua.syt0r.kanji.core.vocab_quiz.DeckQuizUserWords
+import ua.syt0r.kanji.core.vocab_quiz.MeaningQuizDistractors
+import ua.syt0r.kanji.core.vocab_quiz.ReverseQuizDistractors
 import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQuizDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeFlashcardDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQueueDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeReadingDataUseCase
@@ -25,7 +31,8 @@ val vocabPracticeScreenModule = module {
 
     factory<GetVocabPracticeQueueDataUseCase> {
         DefaultGetVocabPracticeQueueDataUseCase(
-            srsCardRepository = get()
+            srsCardRepository = get(),
+            deckSettingsManager = get()
         )
     }
 
@@ -49,6 +56,18 @@ val vocabPracticeScreenModule = module {
     }
 
 
+    factory<GetVocabPracticeQuizDataUseCase> {
+        val dictionary = AppDataQuizDictionary(get())
+        val userWords = DeckQuizUserWords(vocabCardResolver = get(), reviewHistoryRepository = get())
+        DefaultGetVocabPracticeQuizDataUseCase(
+            vocabCardResolver = get(),
+            meaningDistractors = MeaningQuizDistractors(dictionary, userWords),
+            reverseDistractors = ReverseQuizDistractors(dictionary, userWords, get()),
+            appDataRepository = get(),
+            tokenizer = get()
+        )
+    }
+
     factory<VocabPracticeQueue> {
         DefaultVocabPracticeQueue(
             coroutineScope = it.component1(),
@@ -58,6 +77,7 @@ val vocabPracticeScreenModule = module {
             getFlashcardReviewStateUseCase = get(),
             getReadingReviewStateUseCase = get(),
             getWritingReviewStateUseCase = get(),
+            getQuizReviewStateUseCase = get(),
             getSummaryItemUseCase = get(),
             reviewHistoryRepository = get(),
             analyticsManager = get(),

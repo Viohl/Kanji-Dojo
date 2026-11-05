@@ -17,14 +17,21 @@ data class ResolvedVocabCard(
     val furigana: FuriganaString?,
     val meaning: String,
     val pos: List<String>,
-    val card: SavedVocabCard
+    val card: SavedVocabCard,
+    /** The separate glosses of [meaning], first first. */
+    val glosses: List<String> = emptyList()
 )
 
 data class ResolvedVocabDictionaryData(
     val furigana: FuriganaString?,
     val meaning: String?,
-    val pos: List<String>?
+    val pos: List<String>?,
+    val glosses: List<String>? = null
 )
+
+/** A meaning the user wrote, or imported with a deck, as separate glosses. */
+internal fun splitCustomMeaning(meaning: String): List<String> =
+    meaning.split(Regex("[;；]\\s*|,\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
 
 fun ResolvedVocabCard.toInfoScreenData() =
     InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading)
@@ -63,7 +70,12 @@ class VocabCardResolver(
                 ?: dicData?.meaning
                 ?: getString(Res.string.vocab_card_missing_meaning),
             pos = dicData?.pos ?: emptyList(),
-            card = vocabCard
+            card = vocabCard,
+            glosses = vocabCard.data.meaning?.let { splitCustomMeaning(it) }
+                ?: dicData?.glosses?.takeIf { it.isNotEmpty() }
+                ?: dicData?.meaning?.let { listOf(it) }
+                // No meaning at all: the placeholder text is not a gloss
+                ?: emptyList()
         )
     }
 
@@ -77,7 +89,8 @@ class VocabCardResolver(
             return ResolvedVocabDictionaryData(
                 furigana = word.reading.furigana,
                 meaning = word.combinedGlossary(),
-                pos = word.partOfSpeechList
+                pos = word.partOfSpeechList,
+                glosses = word.glossary
             )
         }
 
@@ -86,7 +99,8 @@ class VocabCardResolver(
             return ResolvedVocabDictionaryData(
                 furigana = null,
                 meaning = detailedWord.senseList.asSequence().flatMap { it.glossary }.firstOrNull(),
-                pos = detailedWord.senseList.asSequence().flatMap { it.partOfSpeechList }.toList()
+                pos = detailedWord.senseList.asSequence().flatMap { it.partOfSpeechList }.toList(),
+                glosses = detailedWord.senseList.firstOrNull()?.glossary
             )
         }
 
