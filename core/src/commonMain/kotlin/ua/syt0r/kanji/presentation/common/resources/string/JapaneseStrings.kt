@@ -65,6 +65,7 @@ object JapaneseStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
     override val notes: NotesStrings = JapaneseNotesStrings
+    override val deckLists: DeckListStrings = JapaneseDeckListStrings
     override val claudeSets: ClaudeSetsStrings = JapaneseClaudeSetsStrings
     override val flags: FlagStrings = JapaneseFlagStrings
     override val speech: SpeechStrings = JapaneseSpeechStrings
@@ -859,4 +860,29 @@ object JapaneseClaudeSetsStrings : ClaudeSetsStrings {
     override val addDialogAdd: String = "追加"
     override val addDialogCancel: String = "キャンセル"
     override val addDialogDone: (Int) -> String = { "${it}語を追加しました" }
+}
+
+object JapaneseDeckListStrings : DeckListStrings {
+    override val importMenuItem: String = "リストを取り込む"
+    override val shareMenuItem: String = "リストを共有"
+    override val saveMenuItem: String = "リストをファイルに保存"
+    override val menuContentDescription: String = "その他"
+    override val importTitle: String = "リストを取り込む"
+    override val importWordsHint: String = "1行に1語。表記、必要ならタブかカンマに続けてかなの読み。"
+    override val importLettersHint: String = "1行に1文字。"
+    override val importPlaceholder: String = "ここにリストを貼り付け"
+    override val openFile: String = "テキスト／CSVファイルを開く"
+    override val check: String = "リストを確認"
+    override val nothingFound: String = "リストが空です"
+    override val matchedTitle: (Int) -> String = { "見つかった（$it）" }
+    override val ambiguousTitle: (Int) -> String = { "読みを選択（$it）" }
+    override val ambiguousHint: String = "選ぶまで追加されません"
+    override val unmatchedTitle: (Int) -> String = { "見つからない（$it）" }
+    override val newLettersTitle: (Int) -> String = { "追加する（$it）" }
+    override val alreadyInDeck: String = "すでにこのデッキにあります"
+    override val addButton: (Int) -> String = { "${it}件をデッキに追加" }
+    override val added: (Int) -> String = { "${it}件を追加しました" }
+    override val backToInput: String = "リストを編集"
+    override val exportFileName: (String) -> String = { "$it.txt" }
+    override val exportEmpty: String = "デッキが空です"
 }

@@ -3,6 +3,10 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_details
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import org.koin.compose.koinInject
+import ua.syt0r.kanji.core.deck_lists.DeckListFormat
+import ua.syt0r.kanji.core.user_data.database.LetterPracticeRepository
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -16,6 +20,8 @@ fun DeckDetailsScreen(
     configuration: DeckDetailsScreenConfiguration,
     mainNavigationState: MainNavigationState,
     viewModel: DeckDetailsScreenContract.ViewModel = getMultiplatformViewModel(),
+    vocabRepository: VocabPracticeRepository = koinInject(),
+    letterRepository: LetterPracticeRepository = koinInject(),
 ) {
 
     LaunchedEffect(Unit) {
@@ -59,6 +65,18 @@ fun DeckDetailsScreen(
         startMultiselectReview = {
             val reviewConfiguration = viewModel.getMultiselectPracticeConfiguration()
             mainNavigationState.navigate(reviewConfiguration)
+        },
+        importList = { mainNavigationState.navigate(MainDestination.DeckListImport(configuration)) },
+        loadListText = {
+            when (configuration) {
+                is DeckDetailsScreenConfiguration.VocabDeck -> DeckListFormat.formatWordList(
+                    vocabRepository.getAllCards().filter { it.deckId == configuration.deckId }
+                )
+
+                is DeckDetailsScreenConfiguration.LetterDeck -> DeckListFormat.formatLetterList(
+                    letterRepository.getDeckCharacters(configuration.deckId)
+                )
+            }
         }
     )
 

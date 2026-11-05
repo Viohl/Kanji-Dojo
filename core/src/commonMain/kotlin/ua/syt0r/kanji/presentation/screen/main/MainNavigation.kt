@@ -24,6 +24,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.HomeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.claude_suggestion.ClaudeSuggestionScreen
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_list_import.DeckListImportScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.new_from_claude.NewFromClaudeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.note_search.NoteSearchScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
@@ -231,6 +232,20 @@ interface MainDestination {
     }
 
     @Serializable
+    data class DeckListImport(
+        val configuration: DeckDetailsScreenConfiguration
+    ) : MainDestination {
+
+        override val analyticsName: String = "deck_list_import"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            DeckListImportScreen(configuration = configuration, mainNavigationState = state)
+        }
+
+    }
+
+    @Serializable
     data class NoteSearch(
         val query: String
     ) : MainDestination {
@@ -418,6 +433,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.NewFromClaude.configuration(),
     MainDestination.VocabCard::class.configuration(),
     MainDestination.ClaudeSuggestion::class.configuration(),
+    MainDestination.DeckListImport::class.configuration(),
     MainDestination.NoteSearch::class.configuration(),
     MainDestination.DeckPicker::class.configuration(),
     MainDestination.DeckDetails::class.configuration(),

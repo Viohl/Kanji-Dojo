@@ -82,6 +82,7 @@ interface Strings {
 
     val info: InfoScreenStrings
     val notes: NotesStrings
+    val deckLists: DeckListStrings
     val claudeSets: ClaudeSetsStrings
     val flags: FlagStrings
     val speech: SpeechStrings
@@ -723,4 +724,29 @@ interface ClaudeSetsStrings {
     val addDialogAdd: String
     val addDialogCancel: String
     val addDialogDone: (count: Int) -> String
+}
+
+interface DeckListStrings {
+    val importMenuItem: String
+    val shareMenuItem: String
+    val saveMenuItem: String
+    val menuContentDescription: String
+    val importTitle: String
+    val importWordsHint: String
+    val importLettersHint: String
+    val importPlaceholder: String
+    val openFile: String
+    val check: String
+    val nothingFound: String
+    val matchedTitle: (count: Int) -> String
+    val ambiguousTitle: (count: Int) -> String
+    val ambiguousHint: String
+    val unmatchedTitle: (count: Int) -> String
+    val newLettersTitle: (count: Int) -> String
+    val alreadyInDeck: String
+    val addButton: (count: Int) -> String
+    val added: (count: Int) -> String
+    val backToInput: String
+    val exportFileName: (deckTitle: String) -> String
+    val exportEmpty: String
 }

@@ -59,6 +59,7 @@ import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
 import ua.syt0r.kanji.presentation.common.resources.icon.RadioButtonChecked
+import ua.syt0r.kanji.presentation.common.rememberTextFileLauncher
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
@@ -75,6 +76,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetail
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsLayoutDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsSortDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsToolbar
+import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckListMenu
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui.DeckDetailsVocabUI
 
 @Composable
@@ -86,6 +88,9 @@ fun DeckDetailsScreenUI(
     navigateToCardDetails: (DeckDetailsListItem.Vocab) -> Unit,
     startGroupReview: (DeckDetailsListItem.Group) -> Unit,
     startMultiselectReview: () -> Unit,
+    importList: () -> Unit,
+    /** The deck as a list, one word or character per line. */
+    loadListText: suspend () -> String,
 ) {
 
     var shouldShowVisibilityDialog by remember { mutableStateOf(false) }
@@ -109,6 +114,28 @@ fun DeckDetailsScreenUI(
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val practiceSharer = rememberPracticeSharer(snackbarHostState)
+    val textFileLauncher = rememberTextFileLauncher()
+    val listStrings = resolveString { deckLists }
+    val listMenu = DeckListMenu(
+        onImport = importList,
+        onShare = {
+            coroutineScope.launch {
+                val text = loadListText()
+                if (text.isBlank()) snackbarHostState.showSnackbar(listStrings.exportEmpty)
+                else practiceSharer.share(text)
+            }
+        },
+        onSave = if (!textFileLauncher.isSupported) null else {
+            {
+                coroutineScope.launch {
+                    val text = loadListText()
+                    val title = (state.value as? ScreenState.Loaded)?.title ?: "deck"
+                    if (text.isBlank()) snackbarHostState.showSnackbar(listStrings.exportEmpty)
+                    else textFileLauncher.save(listStrings.exportFileName(title), text)
+                }
+            }
+        }
+    )
     val bottomSheetState = rememberModalBottomSheetState(ModalBottomSheetValue.Hidden)
 
     if (bottomSheetState.isVisible) {
@@ -140,7 +167,8 @@ fun DeckDetailsScreenUI(
                     upButtonClick = navigateUp,
                     onVisibilityButtonClick = { shouldShowVisibilityDialog = true },
                     editButtonClick = navigateToDeckEdit,
-                    shareButtonClick = { practiceSharer.share(it) }
+                    shareButtonClick = { practiceSharer.share(it) },
+                    listMenu = listMenu
                 )
             },
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }

@@ -68,6 +68,7 @@ object EnglishStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
     override val notes: NotesStrings = EnglishNotesStrings
+    override val deckLists: DeckListStrings = EnglishDeckListStrings
     override val claudeSets: ClaudeSetsStrings = EnglishClaudeSetsStrings
     override val flags: FlagStrings = EnglishFlagStrings
     override val speech: SpeechStrings = EnglishSpeechStrings
@@ -917,4 +918,30 @@ object EnglishClaudeSetsStrings : ClaudeSetsStrings {
     override val addDialogAdd: String = "Add"
     override val addDialogCancel: String = "Cancel"
     override val addDialogDone: (Int) -> String = { if (it == 1) "Added 1 word" else "Added $it words" }
+}
+
+object EnglishDeckListStrings : DeckListStrings {
+    override val importMenuItem: String = "Import a list"
+    override val shareMenuItem: String = "Share the list"
+    override val saveMenuItem: String = "Save the list to a file"
+    override val menuContentDescription: String = "More"
+    override val importTitle: String = "Import a list"
+    override val importWordsHint: String =
+        "One word per line: the written form, then optionally a tab or comma and the kana reading."
+    override val importLettersHint: String = "One character per line."
+    override val importPlaceholder: String = "Paste the list here"
+    override val openFile: String = "Open a text or CSV file"
+    override val check: String = "Check the list"
+    override val nothingFound: String = "There is nothing in the list"
+    override val matchedTitle: (Int) -> String = { "Found ($it)" }
+    override val ambiguousTitle: (Int) -> String = { "Choose the reading ($it)" }
+    override val ambiguousHint: String = "Nothing is added for these until you choose"
+    override val unmatchedTitle: (Int) -> String = { "Not found ($it)" }
+    override val newLettersTitle: (Int) -> String = { "To add ($it)" }
+    override val alreadyInDeck: String = "Already in this deck"
+    override val addButton: (Int) -> String = { "Add $it to the deck" }
+    override val added: (Int) -> String = { if (it == 1) "Added 1 item" else "Added $it items" }
+    override val backToInput: String = "Edit the list"
+    override val exportFileName: (String) -> String = { "$it.txt" }
+    override val exportEmpty: String = "The deck is empty"
 }
