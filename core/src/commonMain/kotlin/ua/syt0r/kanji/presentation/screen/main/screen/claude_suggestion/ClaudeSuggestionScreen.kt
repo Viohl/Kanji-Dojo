@@ -81,14 +81,15 @@ fun ClaudeSuggestionScreen(
     }
 
     var selectedKeys by remember { mutableStateOf(emptySet<String>()) }
-    var showAddDialog by remember { mutableStateOf(false) }
+    // The words the dialog was opened for; they stay while it confirms, after the ticks are cleared
+    var dialogWords by remember { mutableStateOf<List<ResolvedSuggestedWord>?>(null) }
     val loaded = state as? SuggestionState.Loaded
 
-    if (showAddDialog && loaded != null) {
+    dialogWords?.let { words ->
         AddWordsToDeckDialog(
-            words = loaded.words.filter { it.source.key in selectedKeys && it.canAdd },
+            words = words,
             resolver = resolver,
-            onDismissRequest = { showAddDialog = false },
+            onDismissRequest = { dialogWords = null },
             onAdded = {
                 selectedKeys = emptySet()
                 reloadCount++
@@ -120,7 +121,9 @@ fun ClaudeSuggestionScreen(
         bottomBar = {
             if (loaded != null) {
                 Button(
-                    onClick = { showAddDialog = true },
+                    onClick = {
+                        dialogWords = loaded.words.filter { it.source.key in selectedKeys && it.canAdd }
+                    },
                     enabled = selectedKeys.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(16.dp)
                 ) { Text(strings.suggestionAddSelected(selectedKeys.size)) }

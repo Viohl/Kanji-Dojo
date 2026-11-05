@@ -77,6 +77,7 @@ object ClaudeSetsFileFormat {
             // The first of a repeated id wins
             practiceSets = file.practiceSets.distinctBy { it.id },
             suggestions = file.suggestions.distinctBy { it.id }
+                .map { suggestion -> suggestion.copy(words = suggestion.words.distinctBy { it.key }) }
         )
     }
 

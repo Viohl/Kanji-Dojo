@@ -86,7 +86,17 @@ object DeckListFormat {
     fun parseLetterList(content: String): List<String> {
         return content.removePrefix("﻿")
             .filterNot { it.isWhitespace() || it == ',' || it == '、' || it == '"' }
-            .map { it.toString() }
+            .let { text ->
+                // Whole characters, so one outside the BMP isn't split into two surrogates
+                val letters = mutableListOf<String>()
+                var index = 0
+                while (index < text.length) {
+                    val length = if (text[index].isHighSurrogate() && index + 1 < text.length) 2 else 1
+                    letters.add(text.substring(index, index + length))
+                    index += length
+                }
+                letters
+            }
             .distinct()
     }
 
