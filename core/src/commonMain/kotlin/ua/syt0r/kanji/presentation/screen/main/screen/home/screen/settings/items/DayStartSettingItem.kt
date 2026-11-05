@@ -17,9 +17,11 @@ import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
+import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.time.getDayStart
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.common.CommonTimeFormat
@@ -53,6 +55,12 @@ class DayStartSettingItem(
 
     override suspend fun prepare(coroutineScope: CoroutineScope) {
         configuration = mutableStateOf(DisplayableDayStart.from(appPreferences.getDayStart()))
+
+        // The value can change while this item is alive, such as when restoring a backup
+        appPreferences.dailyResetTime.onModified
+            .map { DisplayableDayStart.from(StudyDay.normaliseDayStart(it)) }
+            .onEach { configuration.value = it }
+            .launchIn(coroutineScope)
 
         snapshotFlow { configuration.value }
             .drop(1)

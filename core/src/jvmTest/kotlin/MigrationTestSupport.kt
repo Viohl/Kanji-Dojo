@@ -96,6 +96,9 @@ fun <T> SqlDriver.queryList(sql: String, row: (app.cash.sqldelight.db.SqlCursor)
 
 fun SqlDriver.queryLong(sql: String): Long = queryList(sql) { it.getLong(0)!! }.single()
 
+fun SqlDriver.hasTable(name: String): Boolean =
+    queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '$name';") > 0
+
 fun SqlDriver.userVersion(): Long = queryLong("PRAGMA user_version;")
 
 /** The structure of every app table, ignoring how the `CREATE TABLE` text happens to be written. */
@@ -206,6 +209,9 @@ fun copyDatabaseToTemp(source: File): File {
         }
     } else {
         source.copyTo(target)
+        // A file taken from a live install can have recent writes still in its write-ahead log
+        File(source.path + "-wal").takeIf { it.isFile }
+            ?.copyTo(File(target.path + "-wal"))
     }
     return target
 }

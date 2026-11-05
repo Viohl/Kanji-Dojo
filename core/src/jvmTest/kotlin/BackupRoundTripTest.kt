@@ -1,3 +1,4 @@
+import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.copyTo
@@ -5,25 +6,86 @@ import io.ktor.utils.io.streams.asByteWriteChannel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import ua.syt0r.kanji.core.backup.BackupInfo
+import ua.syt0r.kanji.core.backup.BackupRestoreCompletionNotifier
+import ua.syt0r.kanji.core.backup.DefaultBackupManager
 import ua.syt0r.kanji.core.backup.JvmBackupArchiveHandler
 import ua.syt0r.kanji.core.file.PlatformFile
+import ua.syt0r.kanji.core.user_data.database.DatabaseConnection
+import ua.syt0r.kanji.core.user_data.database.DefaultUserDataDatabaseManager
+import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
+import ua.syt0r.kanji.core.user_data.database.use_case.UpdateLocalDataTimestampUseCase
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesBackupManager
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
-/** Goes through the real zip handler, the part of a backup that touches the database file. */
+/**
+ * Backup and restore through the real manager and zip handler, connecting the way
+ * `JvmUserDataDatabasePlatformHandler` does but on a temporary file. The Android driver and zip
+ * handler can't run on the JVM, so that path needs checking on a device.
+ */
 class BackupRoundTripTest {
 
     private lateinit var directory: File
+    private lateinit var databaseFile: File
+
+    private lateinit var manager: DefaultUserDataDatabaseManager
+    private lateinit var backupManager: DefaultBackupManager
 
     @BeforeTest
     fun setup() {
         ensureTestKoinStarted()
         directory = Files.createTempDirectory("kd-backup-test").toFile()
+        databaseFile = File(directory, "user_data.sqlite")
+
+        manager = DefaultUserDataDatabaseManager(
+            databasePlatformHandler = object : UserDataDatabaseContract.PlatformHandler {
+                override suspend fun newConnection(): DatabaseConnection {
+                    val driver = openDriver(databaseFile)
+                    if (driver.userVersion() == 0L) {
+                        UserDataDatabase.Schema.create(driver)
+                    } else {
+                        UserDataDatabase.Schema.migrate(
+                            driver,
+                            driver.userVersion(),
+                            UserDataDatabase.Schema.version,
+                            *realMigrationHooks()
+                        )
+                    }
+                    return DatabaseConnection(driver, UserDataDatabase(driver))
+                }
+
+                override fun getDatabaseAsFile() = PlatformFile(databaseFile)
+
+                override suspend fun replaceDatabaseFile(content: ByteReadChannel) {
+                    databaseFile.outputStream().use {
+                        val channel = it.asByteWriteChannel()
+                        content.copyTo(channel)
+                        channel.flushAndClose()
+                    }
+                }
+            },
+            updateLocalDataTimestampUseCase = object : UpdateLocalDataTimestampUseCase {
+                override suspend fun invoke() = Unit
+            }
+        )
+
+        backupManager = DefaultBackupManager(
+            userDataDatabaseManager = manager,
+            preferencesBackupManager = object : PreferencesBackupManager {
+                override suspend fun exportPreferences() = JsonObject(emptyMap())
+                override suspend fun importPreferences(jsonObject: JsonObject) = Unit
+            },
+            archiveHandler = JvmBackupArchiveHandler(),
+            restoreCompletionNotifier = object : BackupRestoreCompletionNotifier {
+                override suspend fun notify() = Unit
+            }
+        )
     }
 
     @AfterTest
@@ -31,57 +93,43 @@ class BackupRoundTripTest {
         directory.deleteRecursively()
     }
 
-    private fun backupAndRestore(database: File, version: Long): File = runBlocking {
-        val handler = JvmBackupArchiveHandler()
-        val zip = File(directory, "backup.zip")
-        handler.writeBackupZip(
-            backupInfo = BackupInfo(version, 0, "database.sqlite"),
-            preferences = JsonObject(emptyMap()),
-            database = PlatformFile(database),
-            output = PlatformFile(zip)
-        )
+    private fun openDriver(file: File): SqlDriver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
 
-        val restored = File(directory, "restored.sqlite")
-        handler.readBackupZip(PlatformFile(zip)) { data ->
-            restored.outputStream().use {
-                val channel = it.asByteWriteChannel()
-                (data.databaseReadChannel as ByteReadChannel).copyTo(channel)
-                channel.flushAndClose()
-            }
-        }
-        restored
-    }
-
-    @Test
-    fun reviewAnswerSurvivesBackupAndRestore() {
-        val database = File(directory, "user_data.sqlite")
-        JdbcSqliteDriver("jdbc:sqlite:${database.absolutePath}").use { driver ->
-            UserDataDatabase.Schema.create(driver)
-            UserDataDatabase(driver).userDataQueries
-                .upsertReviewAnswer(1000, "12", 11, "食", "た", "しょく", 1500)
-        }
-
-        val restored = backupAndRestore(database, UserDataDatabase.Schema.version)
-
-        JdbcSqliteDriver("jdbc:sqlite:${restored.absolutePath}").use { driver ->
-            assertEquals(UserDataDatabase.Schema.version, driver.userVersion())
-            assertEquals(
-                listOf("1000|12|11|食|た|しょく|1500"),
-                driver.queryList("SELECT * FROM review_answer;") { cursor ->
-                    (0..6).joinToString("|") { cursor.getString(it).orEmpty() }
-                }
-            )
+    private fun answerRows(): List<String> = openDriver(databaseFile).use { driver ->
+        driver.queryList("SELECT * FROM review_answer;") { cursor ->
+            (0..6).joinToString("|") { cursor.getString(it).orEmpty() }
         }
     }
 
     @Test
-    fun olderBackupUpgradesOnRestore() {
-        val database = File(directory, "user_data.sqlite")
-        JdbcSqliteDriver("jdbc:sqlite:${database.absolutePath}").use { driver ->
-            UserDataDatabase.Schema.create(driver)
+    fun reviewAnswerSurvivesBackupAndRestore(): Unit = runBlocking {
+        val zip = PlatformFile(File(directory, "backup.zip"))
+        manager.writeTransaction { upsertReviewAnswer(1000, "12", 11, "食", "た", "しょく", 1500) }
+
+        backupManager.backupTo(zip)
+        assertEquals(UserDataDatabase.Schema.version, backupManager.readInfoFrom(zip).databaseVersion)
+
+        // Changes after the backup must be gone once it's restored
+        manager.writeTransaction {
+            upsertReviewAnswer(2000, "13", 11, "飯", "めし", "はん", 900)
+        }
+
+        backupManager.restoreFrom(zip)
+
+        assertEquals(listOf("1000|12|11|食|た|しょく|1500"), answerRows())
+    }
+
+    @Test
+    fun olderBackupUpgradesOnRestore(): Unit = runBlocking {
+        // A true v13 database, built by the migrations themselves
+        val oldFile = File(directory, "old.sqlite")
+        openDriver(oldFile).use { driver ->
+            driver.execAll(*V1_SCHEMA.toTypedArray())
+            driver.execAll("PRAGMA user_version = 1;")
+            UserDataDatabase.Schema.migrate(driver, 1, 13, *realMigrationHooks())
+            assertEquals(13, driver.userVersion())
+            assertFalse(driver.hasTable("review_answer"))
             driver.execAll(
-                "DROP TABLE review_answer;",
-                "PRAGMA user_version = 13;",
                 """
                 INSERT INTO fsrs_card(key, practice_type, status, stability, difficulty, lapses, repeats, last_review, interval)
                 VALUES ('日', 0, 2, 12.5, 4.25, 9, 6, 123456, 86400000);
@@ -89,20 +137,21 @@ class BackupRoundTripTest {
             )
         }
 
-        val restored = backupAndRestore(database, 13)
+        val zip = PlatformFile(File(directory, "old-backup.zip"))
+        JvmBackupArchiveHandler().writeBackupZip(
+            backupInfo = BackupInfo(13, 0, "database.sqlite"),
+            preferences = JsonObject(emptyMap()),
+            database = PlatformFile(oldFile),
+            output = zip
+        )
 
-        // What the platform handlers do when connecting to the restored file
-        JdbcSqliteDriver("jdbc:sqlite:${restored.absolutePath}").use { driver ->
-            UserDataDatabase.Schema.migrate(
-                driver,
-                driver.userVersion(),
-                UserDataDatabase.Schema.version,
-                *realMigrationHooks()
-            )
-            assertEquals(UserDataDatabase.Schema.version, driver.userVersion())
-            assertEquals(0, driver.queryLong("SELECT COUNT(*) FROM review_answer;"))
-            assertEquals(0, driver.queryLong("SELECT lapses FROM fsrs_card;"))
-        }
+        backupManager.restoreFrom(zip)
+
+        assertEquals(0, manager.readTransaction { getFsrsCards().executeAsOne().lapses })
+        assertEquals(emptyList(), answerRows())
+        manager.writeTransaction { upsertReviewAnswer(1000, "日", 0, "日", "ひ", "にち", 700) }
+        assertEquals(1, answerRows().size)
+        assertEquals(UserDataDatabase.Schema.version, openDriver(databaseFile).use { it.userVersion() })
     }
 
 }

@@ -110,7 +110,8 @@ fresh install. New migrations are covered automatically; add data assertions for
 
 Real-data check: point `KD_TEST_DB` at a user database file or a backup `.zip`. The test copies it
 to a temporary directory, upgrades the copy and runs the data assertions. The original is never
-modified (the test checks its hash). If the variable is unset, the check is skipped with a message.
+modified (the test checks its hash). If the variable is unset, or the database is older than v11
+(the hook after v10 needs the dictionary), the check is skipped with a message.
 
 ```
 KD_TEST_DB=/path/to/kanji-dojo-backup.zip ./gradlew :core:jvmTest

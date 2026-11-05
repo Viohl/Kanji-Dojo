@@ -172,6 +172,12 @@ class UserDataMigrationTest {
             JdbcSqliteDriver("jdbc:sqlite:${copy.absolutePath}").use { driver ->
                 val startVersion = driver.userVersion()
                 assertTrue(startVersion in 1..currentVersion, "Unexpected version $startVersion")
+                // The hook after version 10 needs the real dictionary, which tests don't have
+                val message = "$KD_TEST_DB_VARIABLE is v$startVersion, and this check supports " +
+                        "v$OLDEST_REAL_DATA_VERSION or later"
+                if (startVersion < OLDEST_REAL_DATA_VERSION) println("[$KD_TEST_DB_VARIABLE] $message")
+                assumeTrue(startVersion >= OLDEST_REAL_DATA_VERSION) { message }
+
                 val before = RealDataSnapshot.takeFrom(driver)
 
                 UserDataDatabase.Schema.migrate(
@@ -187,8 +193,11 @@ class UserDataMigrationTest {
                 val after = RealDataSnapshot.takeFrom(driver)
                 assertEquals(before.reviewHistory, after.reviewHistory)
                 assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
-                driver.assertLapsesMatchHistory()
-                assertEquals(0, driver.queryLong("SELECT COUNT(*) FROM review_answer;"))
+                assertEquals(before.reviewAnswers, after.reviewAnswers)
+                driver.assertNoMoreLapsesThanAgains()
+                // Only straight after the recount: later lapses come from the card's stored status,
+                // which a replay can't always reproduce for cards with incomplete early history
+                if (startVersion < RECOUNT_VERSION) driver.assertLapsesMatchReplay()
                 println(
                     "[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: " +
                             "${after.reviewHistory.size} reviews, ${after.cardsWithoutLapses.size} cards, " +
@@ -246,7 +255,8 @@ class UserDataMigrationTest {
         val after = RealDataSnapshot.takeFrom(driver)
         assertEquals(before.cardsWithoutLapses, after.cardsWithoutLapses)
         assertEquals(before.reviewHistory, after.reviewHistory)
-        driver.assertLapsesMatchHistory()
+        driver.assertNoMoreLapsesThanAgains()
+        driver.assertLapsesMatchReplay()
     }
 
     private fun SqlDriver.insertCard(key: String, practiceType: Long, lapses: Long) = execAll(
@@ -269,26 +279,31 @@ class UserDataMigrationTest {
         """
     )
 
-    /**
-     * No card has more lapses than Again grades, and each count equals replaying its history
-     * through the real scheduler, which checks the hook's status machine against the app's.
-     */
-    private fun SqlDriver.assertLapsesMatchHistory() {
-        val history = queryList(
-            "SELECT key, practice_type, timestamp, grade FROM review_history ORDER BY timestamp;"
-        ) {
-            Triple(it.getString(0)!! to it.getLong(1)!!, it.getLong(2)!!, it.getLong(3)!!.toInt())
-        }.groupBy({ it.first }, { it.second to it.third })
+    private fun SqlDriver.reviewsByCard(): Map<Pair<String, Long>, List<Pair<Long, Int>>> = queryList(
+        "SELECT key, practice_type, timestamp, grade FROM review_history ORDER BY timestamp;"
+    ) {
+        Triple(it.getString(0)!! to it.getLong(1)!!, it.getLong(2)!!, it.getLong(3)!!.toInt())
+    }.groupBy({ it.first }, { it.second to it.third })
 
-        val scheduler = DefaultFsrsScheduler(Fsrs5())
-        queryList("SELECT key, practice_type, lapses FROM fsrs_card;") {
-            Triple(it.getString(0)!! to it.getLong(1)!!, it.getLong(2)!!.toInt(), Unit)
-        }.forEach { (card, lapses, _) ->
-            val reviews = history[card].orEmpty()
-            val agains = reviews.count { (_, grade) -> grade == FsrsReviewRating.Again.grade }
+    private fun SqlDriver.cardLapses(): List<Pair<Pair<String, Long>, Int>> = queryList(
+        "SELECT key, practice_type, lapses FROM fsrs_card;"
+    ) { (it.getString(0)!! to it.getLong(1)!!) to it.getLong(2)!!.toInt() }
+
+    private fun SqlDriver.assertNoMoreLapsesThanAgains() {
+        val reviews = reviewsByCard()
+        cardLapses().forEach { (card, lapses) ->
+            val agains = reviews[card].orEmpty()
+                .count { (_, grade) -> grade == FsrsReviewRating.Again.grade }
             assertTrue(lapses <= agains, "$card has $lapses lapses but $agains Again grades")
+        }
+    }
 
-            val replayed = reviews.fold(scheduler.newCard()) { fsrsCard, (timestamp, grade) ->
+    /** Checks the hook's status machine against the app's real scheduler. */
+    private fun SqlDriver.assertLapsesMatchReplay() {
+        val reviews = reviewsByCard()
+        val scheduler = DefaultFsrsScheduler(Fsrs5())
+        cardLapses().forEach { (card, lapses) ->
+            val replayed = reviews[card].orEmpty().fold(scheduler.newCard()) { fsrsCard, (timestamp, grade) ->
                 val answers = scheduler.schedule(fsrsCard, Instant.fromEpochMilliseconds(timestamp))
                 when (grade) {
                     FsrsReviewRating.Again.grade -> answers.again
@@ -305,6 +320,7 @@ class UserDataMigrationTest {
     private class RealDataSnapshot(
         val reviewHistory: List<String>,
         val cardsWithoutLapses: List<String>,
+        val reviewAnswers: List<String>,
         val totalLapses: Long,
     ) {
         companion object {
@@ -324,6 +340,14 @@ class UserDataMigrationTest {
                     (0..5).joinToString("|") { cursor.getString(it).orEmpty() } +
                             "|${cursor.getDouble(6)}|${cursor.getDouble(7)}"
                 },
+                // Empty before the upgrade that adds the table
+                reviewAnswers = if (driver.hasTable("review_answer")) {
+                    driver.queryList("SELECT * FROM review_answer ORDER BY timestamp, key, practice_type;") { cursor ->
+                        (0..6).joinToString("|") { cursor.getString(it).orEmpty() }
+                    }
+                } else {
+                    emptyList()
+                },
                 totalLapses = driver.queryLong("SELECT IFNULL(SUM(lapses), 0) FROM fsrs_card;")
             )
         }
@@ -331,6 +355,8 @@ class UserDataMigrationTest {
 
     private companion object {
         const val WORD_ID = 1000L
+        const val OLDEST_REAL_DATA_VERSION = 11L
+        const val RECOUNT_VERSION = 14L
         const val KD_TEST_DB_VARIABLE = "KD_TEST_DB"
     }
 
