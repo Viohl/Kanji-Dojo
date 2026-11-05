@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.ReadingDiffCharacter
 import ua.syt0r.kanji.core.japanese.diffTypedReading
+import ua.syt0r.kanji.core.japanese.romajiToHiragana
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
@@ -318,7 +319,8 @@ private fun TypedAnswerSection(
 private fun TypedAnswerField(onSubmit: (String) -> Unit, onDontKnowClick: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
-    val submit = { if (text.isNotBlank()) onSubmit(text) }
+    // A trailing n is only turned into ん on submitting, as it may still become na, ni...
+    val submit = { if (text.isNotBlank()) onSubmit(romajiToHiragana(text)) }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -327,7 +329,7 @@ private fun TypedAnswerField(onSubmit: (String) -> Unit, onDontKnowClick: () -> 
     ) {
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it },
+            onValueChange = { text = romajiToHiragana(it, isFinal = false) },
             singleLine = true,
             label = { Text(resolveString { vocabPractice.readingTypingFieldHint }) },
             keyboardOptions = KeyboardOptions(
