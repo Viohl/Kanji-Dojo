@@ -54,7 +54,11 @@ class VocabCardResolver(
             dictionaryId = vocabCard.data.dictionaryId,
             kanjiReading = kanjiReading,
             kanaReading = kanaReading,
-            furigana = kanjiReading?.let { dicData?.furigana },
+            furigana = kanjiReading?.let {
+                dicData?.furigana
+                    ?: appDataRepository.getAlignedFurigana(it, kanaReading)
+                        .takeIf { aligned -> aligned.compounds.any { c -> c.annotation != null } }
+            },
             meaning = vocabCard.data.meaning
                 ?: dicData?.meaning
                 ?: getString(Res.string.vocab_card_missing_meaning),

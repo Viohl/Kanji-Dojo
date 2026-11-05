@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.core.app_data
 
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import ua.syt0r.kanji.core.app_data.data.CharacterRadical
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
@@ -17,11 +18,20 @@ import ua.syt0r.kanji.core.app_data.data.VocabReadingInfo
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
 import ua.syt0r.kanji.core.appdata.db.LettersQueries
 import ua.syt0r.kanji.core.appdata.db.VocabQueries
+import ua.syt0r.kanji.core.japanese.CachingReadingAligner
+import ua.syt0r.kanji.core.japanese.hasCharactersToRead
 import ua.syt0r.kanji.core.logger.Logger
 
 class SqlDelightAppDataRepository(
     private val deferredDatabase: Deferred<AppDataDatabase>
 ) : AppDataRepository {
+
+    // Only runs after the database has been awaited, by a query or getAlignedFurigana
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val readingAligner = CachingReadingAligner { kanji ->
+        deferredDatabase.getCompleted().lettersQueries.getKanjiReadings(kanji).executeAsList()
+            .map { it.reading }
+    }
 
     private suspend fun <T> lettersQuery(
         transactionScope: LettersQueries.() -> T
@@ -148,9 +158,7 @@ class SqlDelightAppDataRepository(
                     reading = VocabReading(
                         kanjiReading = entry.kanji,
                         kanaReading = entry.kana,
-                        furigana = entry.kanji?.let { searchFurigana(entry.kanji, entry.kana) }
-                            ?.executeAsOneOrNull()
-                            ?.parseAsFurigana()
+                        furigana = entry.kanji?.let { resolveFurigana(it, entry.kana) }
                     ),
                     glossary = sense.glossary,
                     partOfSpeechList = emptyList()
@@ -379,7 +387,7 @@ class SqlDelightAppDataRepository(
                     elementId = kanjiElement.element_id,
                     kanji = kanji,
                     kana = kana,
-                    furigana = searchFurigana(kanji, kana).executeAsOneOrNull()?.parseAsFurigana(),
+                    furigana = resolveFurigana(kanji, kana),
                     info = kanjiReadingInfo.plus(kanaReading.info),
                     noKanji = kanaReading.noKanji
                 )
@@ -454,6 +462,24 @@ class SqlDelightAppDataRepository(
         }
         Logger.d("Word not found, id[$id], kanaReading[$kanaReading], kanjiReading[$kanjiReading]")
         return null
+    }
+
+    override suspend fun getAlignedFurigana(
+        kanjiReading: String,
+        kanaReading: String
+    ): FuriganaString {
+        deferredDatabase.await()
+        return readingAligner.align(kanjiReading, kanaReading)
+    }
+
+    /** The dictionary's furigana, or furigana worked out if it has none with an annotated part. */
+    private fun VocabQueries.resolveFurigana(kanji: String, kana: String): FuriganaString? {
+        val dictionaryFurigana = searchFurigana(kanji, kana).executeAsOneOrNull()?.parseAsFurigana()
+        return when {
+            dictionaryFurigana?.compounds?.any { it.annotation != null } == true -> dictionaryFurigana
+            kanji.hasCharactersToRead() -> readingAligner.align(kanji, kana)
+            else -> dictionaryFurigana
+        }
     }
 
     private fun String.parseAsFurigana(): FuriganaString = FuriganaDBEntityCreator

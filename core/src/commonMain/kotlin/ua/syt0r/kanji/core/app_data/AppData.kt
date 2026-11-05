@@ -45,6 +45,10 @@ interface AppDataRepository {
     suspend fun getWordExamples(letter: String): List<JapaneseWord>
 
     suspend fun getWord(id: Long, kanjiReading: String?, kanaReading: String): JapaneseWord?
+
+    /** Furigana worked out from the kanji's readings, for a word the dictionary has none for. */
+    suspend fun getAlignedFurigana(kanjiReading: String, kanaReading: String): FuriganaString
+
     suspend fun findWords(
         id: Long?,
         kanjiReading: String?,

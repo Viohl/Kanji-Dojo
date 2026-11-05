@@ -3,6 +3,7 @@ import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
+import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
 import ua.syt0r.kanji.core.app_data.data.toFurigana
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
@@ -52,6 +53,7 @@ class VocabExampleSentenceTest {
             }
             "getSentencesWithText" -> searched
             "getWord", "getDetailedWord" -> null
+            "getAlignedFurigana" -> buildFuriganaString { append(args[0] as String, args[1] as String) }
             else -> error("Unexpected call: ${method.name}")
         }
     } as AppDataRepository

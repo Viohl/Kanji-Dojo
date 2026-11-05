@@ -2,6 +2,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
+import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
@@ -41,6 +42,7 @@ class VocabReadingDataUseCaseTest {
     private val appDataRepository = fake<AppDataRepository> {
         when (it) {
             "getCharacterReadingsOfLength" -> listOf("た", "しょく", "めし")
+            "getAlignedFurigana" -> buildFuriganaString { append("御飯", "ごはん") }
             else -> error("Unexpected call: $it")
         }
     }

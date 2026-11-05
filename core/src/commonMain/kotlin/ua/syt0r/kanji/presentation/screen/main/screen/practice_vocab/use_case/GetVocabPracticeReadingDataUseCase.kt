@@ -2,11 +2,10 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
-import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
-import ua.syt0r.kanji.core.app_data.data.formattedVocabReading
 import ua.syt0r.kanji.core.app_data.data.toFurigana
 import ua.syt0r.kanji.core.app_data.data.withEncodedText
+import ua.syt0r.kanji.core.japanese.hasCharactersToRead
 import ua.syt0r.kanji.core.toInfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeItemData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
@@ -29,7 +28,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
 
         // There's no kanji to ask the reading of, so these are meaning recall: the word in kana,
         // with the meaning hidden until revealed. Same card and scheduling, shown as a flashcard.
-        if (card.kanjiReading == null) {
+        if (card.kanjiReading == null || !card.kanjiReading.hasCharactersToRead()) {
             val reading = card.kanaReading.toFurigana()
             return VocabPracticeItemData.Flashcard(
                 reading = reading,
@@ -41,33 +40,19 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             )
         }
 
-        val revealedReading: FuriganaString
-        val hiddenReading: FuriganaString
+        // The resolver has already filled in missing furigana where it could. Whatever is left, even
+        // a word with no annotated part, is one part covering the whole reading.
+        val revealedReading = card.furigana
+            ?.takeIf { furigana -> furigana.compounds.any { it.annotation != null } }
+            ?: buildFuriganaString { append(card.kanjiReading, card.kanaReading) }
 
-        val question: String
-        val testedPart: String?
-        val correctAnswer: String
-
-        when {
-            card.furigana != null -> {
-                revealedReading = card.furigana
-                val testCompound = revealedReading.compounds
-                    .filter { it.annotation != null }
-                    .random()
-                question = testCompound.text
-                testedPart = testCompound.text
-                correctAnswer = testCompound.annotation!!
-                hiddenReading = revealedReading.withEncodedText(correctAnswer)
-            }
-
-            else -> {
-                revealedReading = formattedVocabReading(card.kanaReading, card.kanjiReading)
-                hiddenReading = buildFuriganaString { append(card.kanjiReading) }
-                question = card.kanaReading
-                testedPart = card.kanjiReading
-                correctAnswer = card.kanaReading
-            }
-        }
+        val testCompound = revealedReading.compounds
+            .filter { it.annotation != null }
+            .random()
+        val question = testCompound.text
+        val testedPart = testCompound.text
+        val correctAnswer = testCompound.annotation!!
+        val hiddenReading = revealedReading.withEncodedText(correctAnswer)
 
         val answers = listOf(correctAnswer)
             .plus(getSimilarKanjiReadings(correctAnswer))
