@@ -382,4 +382,23 @@ class PracticeQueueTest {
         }
     }
 
+
+    @Test
+    fun discardingTheCurrentCardSkipsItWithoutAReviewOrACardChange(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            assertEquals("a", currentReview().key)
+
+            queue.discardCurrent()
+            waitUntil { (queue.state.value as? TestQueueState.Review)?.key == "b" }
+
+            assertEquals(0, historyCount())
+            assertEquals(0, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
+            assertFalse(queue.canUndo.value)
+
+            grade { good }
+            assertEquals(1, historyCount())
+        }
+    }
+
 }

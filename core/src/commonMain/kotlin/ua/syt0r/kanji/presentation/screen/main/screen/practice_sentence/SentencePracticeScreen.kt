@@ -73,6 +73,7 @@ fun SentencePracticeScreen(
         onUndo = viewModel::undo,
         onReveal = viewModel::reveal,
         onNext = viewModel::next,
+        onHide = viewModel::hideCurrent,
         onInfoClick = { mainNavigationState.navigate(MainDestination.Info(it)) },
         navigateBack = { mainNavigationState.navigateBack() },
         finishPractice = viewModel::finishPractice
@@ -86,6 +87,7 @@ fun SentencePracticeScreenUI(
     onUndo: () -> Unit,
     onReveal: () -> Unit,
     onNext: (PracticeAnswer) -> Unit,
+    onHide: () -> Unit,
     onInfoClick: (InfoScreenData) -> Unit,
     navigateBack: () -> Unit,
     finishPractice: () -> Unit
@@ -151,6 +153,7 @@ fun SentencePracticeScreenUI(
                             review = review,
                             onReveal = onReveal,
                             onNext = onNext,
+                            onHide = onHide,
                             onInfoClick = onInfoClick
                         )
                     }
@@ -183,6 +186,7 @@ private fun SentenceReviewUI(
     review: SentencePracticeScreenContract.ReviewScreenState,
     onReveal: () -> Unit,
     onNext: (PracticeAnswer) -> Unit,
+    onHide: () -> Unit,
     onInfoClick: (InfoScreenData) -> Unit
 ) {
     val strings = resolveString { sentences }
@@ -280,6 +284,8 @@ private fun SentenceReviewUI(
                     }
                 }
             }
+
+            TextButton(onClick = onHide) { Text(strings.hide) }
         }
     }
 }

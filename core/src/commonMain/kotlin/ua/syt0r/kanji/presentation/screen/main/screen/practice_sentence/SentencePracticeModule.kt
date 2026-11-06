@@ -32,8 +32,10 @@ val sentencePracticeScreenModule = module {
             viewModelScope = it.component1(),
             sentenceSrsManager = get(),
             practiceQueue = get { it },
+            suspendedSentenceRepository = get(),
             practicePreferences = get(),
-            speech = get()
+            speech = get(),
+            timeUtils = get()
         )
     }
 }

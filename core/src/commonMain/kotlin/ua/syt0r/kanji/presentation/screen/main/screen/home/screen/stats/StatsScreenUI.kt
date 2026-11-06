@@ -47,7 +47,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.Stats
 @Composable
 fun StatsScreenUI(
     state: State<ScreenState>,
-    onShowLeeches: () -> Unit = {}
+    onShowLeeches: () -> Unit = {},
+    onShowSuspendedSentences: () -> Unit = {}
 ) {
 
     AnimatedContent(
@@ -62,7 +63,7 @@ fun StatsScreenUI(
             }
 
             is ScreenState.Loaded -> {
-                LoadedState(it, onShowLeeches)
+                LoadedState(it, onShowLeeches, onShowSuspendedSentences)
             }
         }
 
@@ -72,7 +73,11 @@ fun StatsScreenUI(
 }
 
 @Composable
-private fun LoadedState(screenState: ScreenState.Loaded, onShowLeeches: () -> Unit) {
+private fun LoadedState(
+    screenState: ScreenState.Loaded,
+    onShowLeeches: () -> Unit,
+    onShowSuspendedSentences: () -> Unit
+) {
     val statsData = screenState.stats
     val strings = resolveString { stats }
 
@@ -98,6 +103,9 @@ private fun LoadedState(screenState: ScreenState.Loaded, onShowLeeches: () -> Un
         item(span = StaggeredGridItemSpan.FullLine) { StatsAnswerTimeSection(statsData.report) }
         item(span = StaggeredGridItemSpan.FullLine) {
             StatsLeechesSection(statsData.report, onShowLeeches)
+        }
+        item(span = StaggeredGridItemSpan.FullLine) {
+            StatsSuspendedSentencesSection(onShowSuspendedSentences)
         }
         item(span = StaggeredGridItemSpan.FullLine) { StatsLettersSection(statsData.report) }
 

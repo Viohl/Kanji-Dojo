@@ -28,6 +28,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_list_import.DeckListI
 import ua.syt0r.kanji.presentation.screen.main.screen.new_from_claude.NewFromClaudeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.note_search.NoteSearchScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.LeechListScreen
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.SuspendedSentencesScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_sentence.SentencePracticeScreen
@@ -294,6 +295,18 @@ interface MainDestination {
     }
 
     @Serializable
+    object SuspendedSentences : MainDestination {
+
+        override val analyticsName: String = "suspended_sentences"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            SuspendedSentencesScreen(mainNavigationState = state)
+        }
+
+    }
+
+    @Serializable
     object Backup : MainDestination {
 
         override val analyticsName: String = "backup"
@@ -474,6 +487,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.DeckListImport::class.configuration(),
     MainDestination.NoteSearch::class.configuration(),
     MainDestination.LeechList.configuration(),
+    MainDestination.SuspendedSentences.configuration(),
     MainDestination.DeckPicker::class.configuration(),
     MainDestination.DeckDetails::class.configuration(),
     MainDestination.DeckEdit::class.configuration(),

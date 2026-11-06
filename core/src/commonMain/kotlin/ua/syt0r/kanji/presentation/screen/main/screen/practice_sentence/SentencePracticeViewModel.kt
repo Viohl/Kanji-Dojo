@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.sentences.SentenceSrsManager
+import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
+import ua.syt0r.kanji.core.user_data.database.SuspendedSentenceRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
@@ -28,6 +30,7 @@ interface SentencePracticeScreenContract {
         fun reveal()
         fun next(answer: PracticeAnswer)
         fun undo()
+        fun hideCurrent()
         fun finishPractice()
     }
 
@@ -58,8 +61,10 @@ class SentencePracticeViewModel(
     private val viewModelScope: CoroutineScope,
     private val sentenceSrsManager: SentenceSrsManager,
     private val practiceQueue: SentencePracticeQueue,
+    private val suspendedSentenceRepository: SuspendedSentenceRepository,
     private val practicePreferences: PreferencesContract.PracticePreferences,
-    private val speech: JapaneseSpeech
+    private val speech: JapaneseSpeech,
+    private val timeUtils: TimeUtils
 ) : SentencePracticeScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<SentencePracticeScreenContract.ScreenState>(
@@ -104,6 +109,15 @@ class SentencePracticeViewModel(
 
     override fun undo() {
         viewModelScope.launch { practiceQueue.undo() }
+    }
+
+    override fun hideCurrent() {
+        val review = reviewState?.value?.state ?: return
+        if (!review.revealed.value) return
+        viewModelScope.launch {
+            suspendedSentenceRepository.suspend(review.data.tatoebaId, timeUtils.now())
+            practiceQueue.discardCurrent()
+        }
     }
 
     override fun finishPractice() {

@@ -59,7 +59,7 @@ fun LeechListScreen(
                 else -> LazyColumn {
                     items(items, key = { "${it.key.practiceType}/${it.key.itemKey}" }) { leech ->
                         Column(
-                            Modifier.clickable {
+                            Modifier.clickable(enabled = !leech.isSentence) {
                                 mainNavigationState.navigate(MainDestination.Info(leech.toInfoData()))
                             }.padding(horizontal = 20.dp, vertical = 10.dp)
                         ) {

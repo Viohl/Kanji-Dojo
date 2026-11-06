@@ -111,6 +111,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private sealed interface QueueAction {
         data class Answer(val answer: PracticeAnswer) : QueueAction
         data object Undo : QueueAction
+        data object Discard : QueueAction
         data object SessionEnded : QueueAction
     }
 
@@ -142,6 +143,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
                 when (it) {
                     is QueueAction.Answer -> handleAnswer(it.answer)
                     QueueAction.Undo -> handleUndo()
+                    QueueAction.Discard -> handleDiscard()
                     QueueAction.SessionEnded -> handleSessionEnded()
                 }
             }
@@ -173,6 +175,14 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
     override suspend fun submitAnswer(answer: PracticeAnswer) {
         actionsChannel.send(QueueAction.Answer(answer))
+    }
+
+    /**
+     * Drops the card on screen from this session without grading it: no review, no change to its
+     * card. For a card the learner has chosen to hide for good.
+     */
+    suspend fun discardCurrent() {
+        actionsChannel.send(QueueAction.Discard)
     }
 
     override suspend fun undo() {
@@ -260,6 +270,11 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
         gradedReviews.add(GradedReview(queueBeforeGrade, summaryBeforeGrade, item, instant))
         _canUndo.value = true
+    }
+
+    private suspend fun handleDiscard() {
+        queue.removeFirstOrNull() ?: return
+        updateState()
     }
 
     private suspend fun handleUndo() {

@@ -14,7 +14,8 @@ fun StatsScreen(
 
     StatsScreenUI(
         state = viewModel.state.collectAsState(),
-        onShowLeeches = { mainNavigationState.navigate(MainDestination.LeechList) }
+        onShowLeeches = { mainNavigationState.navigate(MainDestination.LeechList) },
+        onShowSuspendedSentences = { mainNavigationState.navigate(MainDestination.SuspendedSentences) }
     )
 
 }

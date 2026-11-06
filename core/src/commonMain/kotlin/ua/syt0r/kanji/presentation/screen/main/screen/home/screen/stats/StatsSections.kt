@@ -294,3 +294,28 @@ fun StatsLettersSection(report: StatsReport) {
         }
     }
 }
+
+/** How many graded sentences are hidden, with a way to list and restore them. */
+@Composable
+fun StatsSuspendedSentencesSection(
+    onShowList: () -> Unit,
+    repository: ua.syt0r.kanji.core.user_data.database.SuspendedSentenceRepository =
+        org.koin.compose.koinInject()
+) {
+    val strings = resolveString { sentences }
+    val count by androidx.compose.runtime.produceState(0) {
+        value = repository.getAll().size
+        repository.changesFlow.collect { value = repository.getAll().size }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(strings.hiddenTitle)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.hiddenCount(count), fontWeight = FontWeight.Bold)
+                if (count > 0) {
+                    TextButton(onClick = onShowList) { Text(strings.hiddenListTitle) }
+                }
+            }
+        }
+    }
+}
