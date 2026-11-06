@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import ua.syt0r.kanji.core.notes.NotesFileFormat
+import ua.syt0r.kanji.core.srs.SrsPracticeType
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
@@ -48,12 +49,16 @@ data class SessionExportData(
     val answers: List<ReviewAnswerRow>,
     val cards: List<SessionExportCard>,
     /** By the card's key, which for a word card is its deck entry's ID. */
-    val words: Map<String, SessionExportWord>
+    val words: Map<String, SessionExportWord>,
+    /** The text of each graded sentence reviewed, by its tatoeba_id as text. */
+    val sentences: Map<String, String> = emptyMap()
 )
 
 private val vocabPracticeTypes = VocabPracticeType.entries.map { it.srsPracticeType.value }.toSet()
 
 private fun isWordCard(practiceType: Long) = practiceType in vocabPracticeTypes
+
+private fun isSentenceCard(practiceType: Long) = practiceType == SrsPracticeType.SentenceReading.value
 
 /** The session file's lines, in the order the folder contract gives them. */
 fun buildSessionFileContent(
@@ -85,6 +90,7 @@ fun buildSessionFileContent(
                     put("mistakes", review.mistakes)
                     put("deck_id", review.deckId)
                     if (isWordCard(review.practiceType)) putWord(data.words[review.key])
+                    if (isSentenceCard(review.practiceType)) put("sentence", data.sentences[review.key])
                 }
             )
         }

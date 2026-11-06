@@ -380,9 +380,12 @@ class SqlDelightAppDataRepository(
         }
     }
 
-    override suspend fun getSentence(tatoebaId: Long): StoredSentence? = vocabQuery {
+    override suspend fun getSentence(tatoebaId: Long): SentenceWithId? = vocabQuery {
         getSentenceById(tatoebaId).executeAsOneOrNull()?.let {
-            StoredSentence(it.tatoeba_id, it.sentence, it.translation, it.score, it.furigana)
+            SentenceWithId(
+                it.tatoeba_id,
+                Sentence(it.sentence, it.translation, it.furigana.parseAsFurigana())
+            )
         }
     }
 

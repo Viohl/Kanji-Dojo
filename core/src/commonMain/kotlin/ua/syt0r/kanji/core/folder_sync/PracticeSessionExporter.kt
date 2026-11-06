@@ -14,6 +14,7 @@ import ua.syt0r.kanji.BuildConfig
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.notes.NotesFolderAccess
 import ua.syt0r.kanji.core.srs.SrsCardKey
+import ua.syt0r.kanji.core.srs.SrsPracticeType
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
@@ -79,6 +80,8 @@ class DefaultPracticeSessionExporter(
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val fsrsCardRepository: FsrsCardRepository,
     private val vocabPracticeRepository: VocabPracticeRepository,
+    /** The text of a graded sentence, by its tatoeba_id. */
+    private val sentenceText: suspend (Long) -> String? = { null },
     private val clock: Clock = Clock.System,
     private val randomHex: () -> String = { Random.nextInt(0x10000).toString(16).padStart(4, '0') },
     coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -201,6 +204,12 @@ class DefaultPracticeSessionExporter(
             )
         }
 
+        val sentences = reviews
+            .filter { it.practiceType == SrsPracticeType.SentenceReading.value }
+            .map { it.key }.distinct()
+            .mapNotNull { key -> key.toLongOrNull()?.let { sentenceText(it) }?.let { key to it } }
+            .toMap()
+
         val cards = reviews.map { SrsCardKey(it.key, it.practiceType) }
             .distinct()
             .mapNotNull { key ->
@@ -228,7 +237,8 @@ class DefaultPracticeSessionExporter(
                 reviews = reviews,
                 answers = answers,
                 cards = cards,
-                words = words
+                words = words,
+                sentences = sentences
             )
         )
         val fileName = session.fileName!!

@@ -18,6 +18,9 @@ sealed interface PracticeLink {
     /** A due-only review across all decks; [target] null is the first practice type with any due. */
     data class Due(val target: StudyTarget?) : PracticeLink
 
+    /** Today's graded sentences. */
+    data object Sentences : PracticeLink
+
     /** A deck's practice, in the practice type its dashboard is set to. */
     data class Deck(val isLetterDeck: Boolean, val deckId: Long) : PracticeLink
 
@@ -29,9 +32,11 @@ object PracticeLinks {
     const val Prefix = "kanji-dojo://practice/"
     private const val DuePath = Prefix + "due"
     private const val DeckPath = Prefix + "deck"
+    private const val SentencesPath = Prefix + "sentences"
 
     fun toUri(link: PracticeLink): String = when (link) {
         is PracticeLink.Due -> link.target?.let { "$DuePath?target=${it.name}" } ?: DuePath
+        PracticeLink.Sentences -> SentencesPath
         is PracticeLink.Deck -> {
             "$DeckPath?kind=${if (link.isLetterDeck) "letter" else "vocab"}&id=${link.deckId}"
         }
@@ -51,6 +56,8 @@ object PracticeLinks {
                 // An unknown target is a broken link, not "any"
                 if (name != null && target == null) null else PracticeLink.Due(target)
             }
+
+            SentencesPath -> PracticeLink.Sentences
 
             DeckPath -> {
                 val isLetter = when (params["kind"]) {
@@ -78,6 +85,8 @@ class PracticeLinkResolver(
         return when (val link = PracticeLinks.parse(uri) ?: return null) {
             is PracticeLink.Due -> resolveDue(link.target)
             is PracticeLink.Deck -> resolveDeck(link)
+            PracticeLink.Sentences ->
+                MainDestination.SentencePractice.takeIf { provider.sentencePlan().let { it.dueCount + it.newCount > 0 } }
         }
     }
 

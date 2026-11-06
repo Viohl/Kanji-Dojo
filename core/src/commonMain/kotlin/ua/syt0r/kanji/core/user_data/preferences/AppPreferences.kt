@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.user_data.preferences
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.folder_sync.PendingSessionExports
+import ua.syt0r.kanji.core.sentences.SentenceNewPerDay
 import ua.syt0r.kanji.core.srs.RecentlyLearnt
 import ua.syt0r.kanji.core.time.StudyDay
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
@@ -233,6 +234,12 @@ class AppPreferences(
         type = IntSuspendedPropertyType,
         key = "recently_learnt_days",
         initialValue = { RecentlyLearnt.DefaultDays }
+    )
+
+    override val sentenceNewPerDay: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "sentence_new_per_day",
+        initialValue = { SentenceNewPerDay.Default }
     )
 
     override val dailyReviewTarget: SuspendedProperty<Int> = createProperty(

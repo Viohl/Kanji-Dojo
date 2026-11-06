@@ -74,6 +74,9 @@ interface PreferencesContract {
         /** How many study days back "Recently learnt" goes: 3, 7 or 14 */
         val recentlyLearntDays: SuspendedProperty<Int>
 
+        /** New graded sentences introduced per study day, 0 to 30 */
+        val sentenceNewPerDay: SuspendedProperty<Int>
+
         /** Informational only: reviews per study day to aim for, shown on the dashboard and widget */
         val dailyReviewTarget: SuspendedProperty<Int>
     }

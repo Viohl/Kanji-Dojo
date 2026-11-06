@@ -42,6 +42,8 @@ data class LeechItem(
     val lapses: Int,
     val agains30Days: Int
 ) {
+    val isSentence: Boolean get() = key.practiceType == SrsPracticeType.SentenceReading.value
+
     val isLetter: Boolean get() = key.practiceType == SrsPracticeType.LetterWriting.value ||
             key.practiceType == SrsPracticeType.LetterReading.value
 }
@@ -99,6 +101,11 @@ class StatsReportProvider(
         val isLetter = key.practiceType == SrsPracticeType.LetterWriting.value ||
                 key.practiceType == SrsPracticeType.LetterReading.value
         if (isLetter) return key.itemKey
+        if (key.practiceType == SrsPracticeType.SentenceReading.value) {
+            return key.itemKey.toLongOrNull()
+                ?.let { runCatching { appDataRepository.getSentence(it) }.getOrNull() }
+                ?.sentence?.value ?: key.itemKey
+        }
         val itemKey = key.itemKey
         if ('|' in itemKey) return itemKey.substringBefore('|').ifEmpty { itemKey.substringAfter('|') }
         return itemKey.toLongOrNull()?.let { id ->

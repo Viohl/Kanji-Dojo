@@ -1,0 +1,95 @@
+package ua.syt0r.kanji.presentation.screen.main.screen.practice_sentence
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.async
+import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
+import ua.syt0r.kanji.core.srs.SrsCardKey
+import ua.syt0r.kanji.core.srs.SrsCardRepository
+import ua.syt0r.kanji.core.srs.SrsPracticeType
+import ua.syt0r.kanji.core.srs.SrsScheduler
+import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueue
+
+/** The sentence session's queue; items are tatoeba ids. */
+interface SentencePracticeQueue : PracticeQueue<SentenceQueueState, Long> {
+}
+
+/** Review history rows need a deck; sentences have none. */
+const val SentenceDeckId = 0L
+
+class DefaultSentencePracticeQueue(
+    private val coroutineScope: CoroutineScope,
+    timeUtils: TimeUtils,
+    srsCardRepository: SrsCardRepository,
+    srsScheduler: SrsScheduler,
+    private val getDataUseCase: GetSentencePracticeDataUseCase,
+    reviewHistoryRepository: ReviewHistoryRepository,
+    analyticsManager: AnalyticsManager,
+    sessionRecorder: PracticeSessionRecorder
+) : BasePracticeQueue<SentenceQueueState, Long, SentenceQueueItem, SentenceSummaryItem>(
+    practiceScope = coroutineScope,
+    timeUtils = timeUtils,
+    srsScheduler = srsScheduler,
+    srsCardRepository = srsCardRepository,
+    reviewHistoryRepository = reviewHistoryRepository,
+    analyticsManager = analyticsManager,
+    sessionRecorder = sessionRecorder
+), SentencePracticeQueue {
+
+    override suspend fun Long.toQueueItem(): SentenceQueueItem {
+        val tatoebaId = this
+        val key = SrsCardKey(tatoebaId.toString(), SrsPracticeType.SentenceReading.value)
+        return SentenceQueueItem(
+            tatoebaId = tatoebaId,
+            srsCardKey = key,
+            srsCard = srsCardRepository.get(key) ?: srsScheduler.newCard(),
+            deckId = SentenceDeckId,
+            repeats = 0,
+            totalMistakes = 0,
+            data = coroutineScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+                getDataUseCase(tatoebaId)
+            }
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun createSummaryItem(
+        queueItem: SentenceQueueItem,
+        totalReviews: Deferred<Int>
+    ): SentenceSummaryItem {
+        val data = queueItem.data.getCompleted()
+        return SentenceSummaryItem(
+            text = data.text,
+            translation = data.translation,
+            totalReviews = totalReviews,
+            nextInterval = queueItem.srsCard.interval
+        )
+    }
+
+    override fun getLoadingState(): SentenceQueueState = SentenceQueueState.Loading
+
+    override suspend fun getReviewState(
+        item: SentenceQueueItem,
+        answers: PracticeAnswers
+    ): SentenceQueueState = SentenceQueueState.Review(
+        state = SentenceReviewState(item.data.await()),
+        progress = getProgress(),
+        answers = answers
+    )
+
+    override fun getSummaryState(): SentenceQueueState = SentenceQueueState.Summary(
+        sessionStart = practiceStartInstant,
+        duration = timeUtils.now() - practiceStartInstant,
+        items = summaryItems.values.toList()
+    )
+
+}

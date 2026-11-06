@@ -112,7 +112,7 @@ private fun DueWidgetContent(
             .padding(8.dp)
             .clickable(openApp)
     ) {
-        if (summary == null || summary.types.isEmpty()) {
+        if (summary == null || (summary.types.isEmpty() && summary.sentences == null)) {
             Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = nothingDue,
@@ -127,11 +127,27 @@ private fun DueWidgetContent(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            summary.types.take(DueWidgetLayout.typesThatFit(size.width)).forEach { due ->
+            val fit = DueWidgetLayout.typesThatFit(size.width)
+            // Graded sentences take a cell like a practice type does, and keep it when there are many
+            val sentences = summary.sentences
+            summary.types.take(if (sentences != null) fit - 1 else fit).forEach { due ->
                 TypeCell(
                     count = due.dueCount,
                     label = labels.getValue(due.target),
                     action = actionStartActivity(practiceIntent(context, due.target)),
+                    modifier = GlanceModifier.defaultWeight()
+                )
+            }
+            if (sentences != null) {
+                TypeCell(
+                    count = sentences.dueCount + sentences.newCount,
+                    label = strings.sentences.widgetLabel,
+                    action = actionStartActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(PracticeLinks.toUri(PracticeLink.Sentences))
+                        ).setPackage(context.packageName)
+                    ),
                     modifier = GlanceModifier.defaultWeight()
                 )
             }

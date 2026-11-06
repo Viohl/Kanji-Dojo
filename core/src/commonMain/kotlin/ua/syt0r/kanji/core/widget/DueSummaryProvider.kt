@@ -2,6 +2,8 @@ package ua.syt0r.kanji.core.widget
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
+import ua.syt0r.kanji.core.sentences.SentencePlan
+import ua.syt0r.kanji.core.sentences.SentenceSrsManager
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.PracticeType
@@ -25,6 +27,8 @@ data class TypeDue(val target: StudyTarget, val dueCount: Int)
 /** What the home-screen widget shows. */
 data class DueSummary(
     val types: List<TypeDue>,
+    /** Graded sentences due and new today; null when there is neither. */
+    val sentences: SentencePlan?,
     val reviewsToday: Int,
     val dailyTarget: Int,
     val currentStreak: Int
@@ -38,7 +42,8 @@ class DueSummaryProvider(
     private val vocabSrsManager: VocabSrsManager,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
+    private val sentenceSrsManager: SentenceSrsManager
 ) {
 
     suspend fun load(): DueSummary {
@@ -60,11 +65,16 @@ class DueSummaryProvider(
 
         return DueSummary(
             types = types,
+            sentences = sentencePlan().takeIf { it.dueCount + it.newCount > 0 },
             reviewsToday = reviewsToday,
             dailyTarget = appPreferences.getDailyReviewTarget(),
             currentStreak = DueSummaryLogic.currentStreakLength(streaks, today)
         )
     }
+
+    /** Today's graded sentences; empty if they can't be worked out. */
+    suspend fun sentencePlan(): SentencePlan =
+        runCatching { sentenceSrsManager.getPlan() }.getOrDefault(SentencePlan(emptyList(), emptyList()))
 
     /**
      * The practice types in use: those enabled on the dashboard, in its order. Until any is

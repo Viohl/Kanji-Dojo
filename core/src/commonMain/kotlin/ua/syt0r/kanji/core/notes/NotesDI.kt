@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.core.notes
 
+import ua.syt0r.kanji.core.app_data.AppDataRepository
 import org.koin.core.module.Module
 import ua.syt0r.kanji.core.claude_sets.ClaudeSetsManager
 import ua.syt0r.kanji.core.claude_sets.DefaultClaudeSetsManager
@@ -63,7 +64,8 @@ fun Module.addNotesDefinitions() {
             folderAccess = get(),
             reviewHistoryRepository = get(),
             fsrsCardRepository = get(),
-            vocabPracticeRepository = get()
+            vocabPracticeRepository = get(),
+            sentenceText = { id -> get<AppDataRepository>().getSentence(id)?.sentence?.value }
         )
     }
 
@@ -76,6 +78,7 @@ fun Module.addNotesDefinitions() {
 
     single {
         DueSummaryProvider(
+            sentenceSrsManager = get(),
             letterSrsManager = get(),
             vocabSrsManager = get(),
             appPreferences = get(),

@@ -9,6 +9,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.PitchAccentSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DayStartSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyTargetSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.SentenceNewPerDaySettingItem
 
 val defaultSettingItemsQualifier = qualifier("default_setting_items")
 val settingItemsQualifier = qualifier("setting_items")
@@ -29,6 +30,7 @@ val settingsScreenModule = module {
             DefaultHomeTabSettingItem(appPreferences = get()),
             DayStartSettingItem(appPreferences = get()),
             DailyTargetSettingItem(appPreferences = get()),
+            SentenceNewPerDaySettingItem(appPreferences = get()),
             VaryTypefaceSettingItem(practicePreferences = get()),
             PitchAccentSettingItem(practicePreferences = get())
         )

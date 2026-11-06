@@ -112,7 +112,7 @@ interface AppDataRepository {
     /** Every bundled sentence, as stored (furigana still encoded). */
     suspend fun getAllSentences(): List<StoredSentence>
 
-    suspend fun getSentence(tatoebaId: Long): StoredSentence?
+    suspend fun getSentence(tatoebaId: Long): SentenceWithId?
 
     /**
      * Dictionary entries with a written form or a kana reading from the given sets, by that form;
@@ -168,6 +168,8 @@ class EntryIdsByForm(
     val byKanji: Map<String, List<Long>>,
     val byKana: Map<String, List<Long>>
 )
+
+class SentenceWithId(val tatoebaId: Long, val sentence: Sentence)
 
 /** A sentence row of the dictionary; [furigana] is in its stored encoding. */
 data class StoredSentence(

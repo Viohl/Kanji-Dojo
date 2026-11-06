@@ -24,4 +24,17 @@ fun Module.applySentenceDefinitions() {
         )
     }
 
+    single {
+        SentenceSrsManager(
+            candidates = get<SentenceCandidateProvider>()::getCandidates,
+            candidateChanges = get<SentenceCandidateProvider>().changesFlow,
+            srsCardRepository = get(),
+            reviewHistoryRepository = get(),
+            suspendedSentenceRepository = get(),
+            dailyLimitManager = get(),
+            appPreferences = get(),
+            timeUtils = get()
+        )
+    }
+
 }

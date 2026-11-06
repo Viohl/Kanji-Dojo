@@ -65,21 +65,18 @@ class TokenizerSentenceAnalyzer(
             .filter { it.isContentWord && !isGrammarWord(it) }
     }
 
-    private companion object {
+}
 
-        /** Words that are grammar though the tokeniser calls them verbs, adjectives or nouns. */
-        val FunctionWords = setOf("する", "いる", "ある", "なる", "くる", "ない")
+/** Words that are grammar though the tokeniser calls them verbs, adjectives or nouns. */
+private val FunctionWords = setOf("する", "いる", "ある", "なる", "くる", "ない")
 
-        val GrammarClasses = setOf(
-            WordClass.Pronoun, WordClass.Adnominal, WordClass.Conjunction,
-            WordClass.Suffix, WordClass.Prefix
-        )
+private val GrammarClasses = setOf(
+    WordClass.Pronoun, WordClass.Adnominal, WordClass.Conjunction,
+    WordClass.Suffix, WordClass.Prefix
+)
 
-        fun isGrammarWord(word: AnalysedWord): Boolean {
-            if (word.baseForm.any { it.isKanji() }) return false
-            return word.wordClass in GrammarClasses || word.baseForm in FunctionWords
-        }
-
-    }
-
+/** Particles and auxiliaries are not content words; neither are kana-only grammar words. */
+fun isGrammarWord(word: AnalysedWord): Boolean {
+    if (word.baseForm.any { it.isKanji() }) return false
+    return word.wordClass in GrammarClasses || word.baseForm in FunctionWords
 }

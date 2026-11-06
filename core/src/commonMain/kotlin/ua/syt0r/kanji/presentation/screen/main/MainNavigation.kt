@@ -30,6 +30,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.note_search.NoteSearchScre
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.LeechListScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_sentence.SentencePracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContract
@@ -192,6 +193,19 @@ interface MainDestination {
                 configuration = configuration,
                 mainNavigationState = state
             )
+        }
+
+    }
+
+    /** Graded sentences: today's due and new ones. */
+    @Serializable
+    object SentencePractice : MainDestination {
+
+        override val analyticsName: String = "sentence_practice"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            SentencePracticeScreen(mainNavigationState = state)
         }
 
     }
@@ -467,5 +481,6 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.Info::class.configuration(),
     MainDestination.LetterPractice::class.configuration(),
     MainDestination.VocabPractice::class.configuration(),
+    MainDestination.SentencePractice.configuration(),
     MainDestination.Account::class.configuration(),
 )

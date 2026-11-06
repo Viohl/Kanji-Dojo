@@ -8,6 +8,7 @@ interface SentenceStrings {
     val dashboardTitle: String
     val dashboardSummary: (due: Int, new: Int) -> String
     val dashboardNothing: String
+    val widgetLabel: String
 
     val screenTitle: String
     val prompt: String
@@ -36,6 +37,7 @@ object EnglishSentenceStrings : SentenceStrings {
     override val dashboardTitle: String = "From graded sentences"
     override val dashboardSummary: (Int, Int) -> String = { due, new -> "$due due, $new new" }
     override val dashboardNothing: String = "No sentences at your level today"
+    override val widgetLabel: String = "Sentences"
 
     override val screenTitle: String = "Graded sentences"
     override val prompt: String = "Read the sentence, aloud or silently, then reveal it"
@@ -64,6 +66,7 @@ object JapaneseSentenceStrings : SentenceStrings {
     override val dashboardTitle: String = "レベル別の例文から"
     override val dashboardSummary: (Int, Int) -> String = { due, new -> "復習${due}件、新規${new}件" }
     override val dashboardNothing: String = "今日のレベルに合う例文はありません"
+    override val widgetLabel: String = "例文"
 
     override val screenTitle: String = "レベル別の例文"
     override val prompt: String = "例文を声に出して、または黙読してから表示してください"
