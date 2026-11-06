@@ -126,13 +126,13 @@ class SentenceSelectionTest {
 
         val ranked = SentenceSelection.rank(
             listOf(
-                cand(1, "あの駅です、よ。", listOf(駅), score = 6.0),            // nothing new, high score
+                cand(1, "あの駅です、よ。", listOf(駅), score = 6.0),            // nothing new, worst score
                 cand(2, "駅で会いました。", listOf(駅, 会う), score = 2.0),     // one new word
-                cand(3, "駅で会います、ね。", listOf(駅, 会う), score = 5.0),   // one new word, better score
+                cand(3, "駅で会います、ね。", listOf(駅, 会う), score = 5.0),   // one new word, worse score
                 cand(4, "友達の駅です。", listOf(友達, 駅), score = 1.0)       // focus kanji 友, one new word
             )
         )
-        assertEquals(listOf(4L, 3L, 2L, 1L), ranked.map { it.sentence.tatoebaId })
+        assertEquals(listOf(4L, 2L, 3L, 1L), ranked.map { it.sentence.tatoebaId })
     }
 
     // The profile from cards

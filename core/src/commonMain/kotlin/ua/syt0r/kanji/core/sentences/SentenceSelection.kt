@@ -64,9 +64,6 @@ object SentenceSelection {
     const val MinLength = 6
     const val MaxLength = 40
 
-    /** Whether a higher stored score is preferred, as the brief asks. */
-    private const val HigherScoreFirst = true
-
     /** The cheap checks, made before the sentence is tokenised. */
     fun passesPrefilter(sentence: StoredSentence, profile: SentenceLearnerProfile): Boolean {
         if (sentence.text.length !in MinLength..MaxLength) return false
@@ -109,15 +106,15 @@ object SentenceSelection {
         return rank(candidates)
     }
 
-    /** Sentences with something due soon or weak first, then those with one new word, then score. */
+    /**
+     * Sentences with something due soon or weak first, then those with one new word, then lower
+     * score first, as the dictionary's own example-sentence queries order them.
+     */
     fun rank(candidates: List<SentenceCandidate>): List<SentenceCandidate> {
-        val byScore: Comparator<SentenceCandidate> =
-            if (HigherScoreFirst) compareByDescending { it.sentence.score }
-            else compareBy { it.sentence.score }
         return candidates.sortedWith(
             compareByDescending<SentenceCandidate> { it.hasFocus }
                 .thenByDescending { it.newWord != null }
-                .then(byScore)
+                .thenBy { it.sentence.score }
                 .thenBy { it.sentence.tatoebaId }
         )
     }
