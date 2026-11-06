@@ -111,7 +111,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private sealed interface QueueAction {
         data class Answer(val answer: PracticeAnswer) : QueueAction
         data object Undo : QueueAction
-        data object Discard : QueueAction
+        data class Discard(val key: SrsCardKey) : QueueAction
         data object SessionEnded : QueueAction
     }
 
@@ -143,7 +143,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
                 when (it) {
                     is QueueAction.Answer -> handleAnswer(it.answer)
                     QueueAction.Undo -> handleUndo()
-                    QueueAction.Discard -> handleDiscard()
+                    is QueueAction.Discard -> handleDiscard(it.key)
                     QueueAction.SessionEnded -> handleSessionEnded()
                 }
             }
@@ -181,8 +181,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
      * Drops the card on screen from this session without grading it: no review, no change to its
      * card. For a card the learner has chosen to hide for good.
      */
-    suspend fun discardCurrent() {
-        actionsChannel.send(QueueAction.Discard)
+    suspend fun discardCurrent(key: SrsCardKey) {
+        actionsChannel.send(QueueAction.Discard(key))
     }
 
     override suspend fun undo() {
@@ -272,8 +272,22 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         _canUndo.value = true
     }
 
-    private suspend fun handleDiscard() {
-        queue.removeFirstOrNull() ?: return
+    private suspend fun handleDiscard(key: SrsCardKey) {
+        // Only if that card is still the one on screen: a second tap or a grade in between
+        // must not take the next card with it
+        if (queue.firstOrNull()?.srsCardKey != key) return
+        queue.removeFirst()
+        // Undo must not bring it back
+        val remaining = gradedReviews.map {
+            GradedReview(
+                queueBeforeGrade = it.queueBeforeGrade.filter { item -> item.srsCardKey != key },
+                summaryBeforeGrade = it.summaryBeforeGrade - key,
+                item = it.item,
+                reviewTimestamp = it.reviewTimestamp
+            )
+        }
+        gradedReviews.clear()
+        gradedReviews.addAll(remaining)
         updateState()
     }
 

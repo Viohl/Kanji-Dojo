@@ -53,7 +53,8 @@ class StatsReportProvider(
     private val srsCardRepository: SrsCardRepository,
     private val appDataRepository: AppDataRepository,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
+    private val suspendedSentenceRepository: ua.syt0r.kanji.core.user_data.database.SuspendedSentenceRepository? = null
 ) {
 
     private class Snapshot(
@@ -70,7 +71,12 @@ class StatsReportProvider(
         val today = now.toStudyDate(dayStart)
         val reviews = reviewHistoryRepository
             .getReviews(Instant.fromEpochMilliseconds(0), now + 1.days)
-        return Snapshot(now, today, dayStart, reviews, srsCardRepository.getAll())
+        // Hidden sentences are never shown again, so they are not due or overdue either
+        val hidden = suspendedSentenceRepository?.getAll()?.map { it.first.toString() }?.toSet().orEmpty()
+        val cards = srsCardRepository.getAll().filterKeys {
+            it.practiceType != SrsPracticeType.SentenceReading.value || it.itemKey !in hidden
+        }
+        return Snapshot(now, today, dayStart, reviews, cards)
     }
 
     suspend fun report(): StatsReport {

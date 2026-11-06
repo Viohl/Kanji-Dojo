@@ -31,7 +31,8 @@ val statsScreenModule = module {
             srsCardRepository = get(),
             appDataRepository = get(),
             appPreferences = get(),
-            timeUtils = get()
+            timeUtils = get(),
+            suspendedSentenceRepository = get()
         )
     }
 

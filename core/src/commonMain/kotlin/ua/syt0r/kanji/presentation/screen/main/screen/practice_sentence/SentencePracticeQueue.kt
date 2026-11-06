@@ -21,8 +21,8 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQu
 
 /** The sentence session's queue; items are tatoeba ids. */
 interface SentencePracticeQueue : PracticeQueue<SentenceQueueState, Long> {
-    /** Drops the sentence on screen without grading it. */
-    suspend fun discardCurrent()
+    /** Drops the sentence on screen without grading it, if it is still the one on screen. */
+    suspend fun discardCurrent(tatoebaId: Long)
 }
 
 /** Review history rows need a deck; sentences have none. */
@@ -46,6 +46,9 @@ class DefaultSentencePracticeQueue(
     analyticsManager = analyticsManager,
     sessionRecorder = sessionRecorder
 ), SentencePracticeQueue {
+
+    override suspend fun discardCurrent(tatoebaId: Long) =
+        discardCurrent(SrsCardKey(tatoebaId.toString(), SrsPracticeType.SentenceReading.value))
 
     override suspend fun Long.toQueueItem(): SentenceQueueItem {
         val tatoebaId = this

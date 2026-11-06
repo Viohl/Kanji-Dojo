@@ -74,6 +74,7 @@ class SentencePracticeViewModel(
     override val canUndo: StateFlow<Boolean> = practiceQueue.canUndo
 
     private var started = false
+    private val hiding = mutableSetOf<Long>()
     private var reviewState: androidx.compose.runtime.MutableState<SentenceQueueState.Review>? = null
 
     override fun initialize() {
@@ -113,10 +114,11 @@ class SentencePracticeViewModel(
 
     override fun hideCurrent() {
         val review = reviewState?.value?.state ?: return
-        if (!review.revealed.value) return
+        if (!review.revealed.value || !hiding.add(review.data.tatoebaId)) return
         viewModelScope.launch {
             suspendedSentenceRepository.suspend(review.data.tatoebaId, timeUtils.now())
-            practiceQueue.discardCurrent()
+            practiceQueue.discardCurrent(review.data.tatoebaId)
+            hiding.remove(review.data.tatoebaId)
         }
     }
 

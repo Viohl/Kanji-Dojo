@@ -389,7 +389,7 @@ class PracticeQueueTest {
             queue.initialize(listOf("a", "b"))
             assertEquals("a", currentReview().key)
 
-            queue.discardCurrent()
+            queue.discardCurrent(SrsCardKey("a", 11L))
             waitUntil { (queue.state.value as? TestQueueState.Review)?.key == "b" }
 
             assertEquals(0, historyCount())
@@ -398,6 +398,31 @@ class PracticeQueueTest {
 
             grade { good }
             assertEquals(1, historyCount())
+        }
+    }
+
+
+    @Test
+    fun aDiscardIsNotUndoneByUndoAndAStaleDiscardChangesNothing(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b", "c"))
+            currentReview()
+            grade { easy }
+            waitUntil { (queue.state.value as? TestQueueState.Review)?.key == "b" }
+
+            // A discard for a card that isn't on screen does nothing
+            queue.discardCurrent(SrsCardKey("c", 11L))
+            delay(100)
+            assertEquals("b", (queue.state.value as TestQueueState.Review).key)
+
+            queue.discardCurrent(SrsCardKey("b", 11L))
+            waitUntil { (queue.state.value as? TestQueueState.Review)?.key == "c" }
+
+            queue.undo()
+            waitUntil { (queue.state.value as? TestQueueState.Review)?.key == "a" }
+            // The undone grade is back on screen; the hidden card does not come with it
+            grade { easy }
+            assertEquals("c", (queue.state.value as TestQueueState.Review).key)
         }
     }
 
