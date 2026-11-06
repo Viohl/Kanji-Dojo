@@ -74,9 +74,7 @@ fun RecentlyLearntSection(
     var showDialog by remember { mutableStateOf(false) }
 
     // A sentence card isn't practised from here, so it is left out of the options and the count
-    val options = current.cards.mapNotNull { (type, cards) ->
-        cards.toPracticeOption(type)?.let { type to it }
-    }
+    val options = recentlyLearntOptions(current.cards)
     val total = options.sumOf { it.second.count }
 
     if (showDialog) {
@@ -131,6 +129,13 @@ fun RecentlyLearntSection(
         },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
     )
+}
+
+/** One option per practice type that can be practised from here; any other type is left out. */
+internal fun recentlyLearntOptions(
+    cards: Map<SrsPracticeType, List<RecentlyLearntCard>>
+): List<Pair<SrsPracticeType, SetPracticeOption>> = cards.mapNotNull { (type, typeCards) ->
+    typeCards.toPracticeOption(type)?.let { type to it }
 }
 
 private fun List<RecentlyLearntCard>.toPracticeOption(type: SrsPracticeType): SetPracticeOption? {

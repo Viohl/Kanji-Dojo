@@ -135,6 +135,21 @@ class RecentlyLearntTest {
     }
 
     @Test
+    fun cardsOfEveryPracticeTypeAreSafeAndSentencesAreLeftOut() = runBlocking {
+        SrsPracticeType.entries.forEach { type ->
+            val key = when (type) {
+                SrsPracticeType.LetterWriting, SrsPracticeType.LetterReading -> "飲"
+                SrsPracticeType.SentenceReading -> "123456"
+                else -> "7"
+            }
+            fixture.reviewHistoryRepository.addReview(review(key, type, now - 1.hours))
+        }
+        val cards = manager().getCards(7)
+        assertEquals(false, SrsPracticeType.SentenceReading in cards.keys)
+        assertEquals(true, SrsPracticeType.LetterReading in cards.keys)
+    }
+
+    @Test
     fun aShorterWindowOffersFewerCards() = runBlocking {
         fixture.reviewHistoryRepository.addReview(review("飲", SrsPracticeType.LetterReading, now - 6.days))
         fixture.reviewHistoryRepository.addReview(review("食", SrsPracticeType.LetterReading, now - 1.hours))
