@@ -226,8 +226,8 @@ fun VocabPracticeQuizUI(
             onClick = {
                 // A stray second tap can land after the next card has loaded, when nothing is answered
                 if (!reviewState.isRevealed.value) return@ExpandablePracticeAnswerButtonsRow
-                val mistakes = if (reviewState.answer.value?.isCorrect == true) 0 else 1
-                onNextClick(it.copy(mistakes = mistakes))
+                // Wrong picks are logged as answers; "mistakes" is shown as stroke mistakes in session details
+                onNextClick(it)
             },
             modifier = Modifier.width(IntrinsicSize.Max)
         )
