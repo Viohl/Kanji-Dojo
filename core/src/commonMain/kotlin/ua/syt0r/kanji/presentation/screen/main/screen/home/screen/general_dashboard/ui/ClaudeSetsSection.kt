@@ -43,10 +43,11 @@ fun PracticeSetSummary.toPracticeOptions(): List<SetPracticeOption> {
     return matches.cards.groupBy { it.practiceType }
         .toList()
         .sortedBy { it.first.value }
-        .map { (type, cards) -> createPracticeOption(type, cards) }
+        .mapNotNull { (type, cards) -> createPracticeOption(type, cards) }
 }
 
-internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetCard>): SetPracticeOption {
+/** Null for a sentence card, which no set or recent list can practise; the caller leaves it out. */
+internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetCard>): SetPracticeOption? {
     return when (type) {
         SrsPracticeType.LetterWriting, SrsPracticeType.LetterReading -> {
             val screenType = ScreenLetterPracticeType.entries.first { it.dataType.srsPracticeType == type }
@@ -66,9 +67,6 @@ internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetC
         SrsPracticeType.VocabReadingPicker,
         SrsPracticeType.VocabWriting,
         SrsPracticeType.VocabMeaningQuiz,
-        // Claude's sets and recent learning never hold sentences
-        SrsPracticeType.SentenceReading -> error("Sentences are not part of sets")
-
         SrsPracticeType.VocabReverseQuiz -> {
             val screenType = ScreenVocabPracticeType.entries.first { it.dataType.srsPracticeType == type }
             SetPracticeOption(
@@ -82,6 +80,8 @@ internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetC
                 )
             )
         }
+
+        SrsPracticeType.SentenceReading -> null
     }
 }
 

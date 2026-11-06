@@ -73,8 +73,11 @@ fun RecentlyLearntSection(
     val scope = rememberCoroutineScope()
     var showDialog by remember { mutableStateOf(false) }
 
-    val options = current.cards.map { (type, cards) -> type to cards.toPracticeOption(type) }
-    val total = current.cards.values.sumOf { it.size }
+    // A sentence card isn't practised from here, so it is left out of the options and the count
+    val options = current.cards.mapNotNull { (type, cards) ->
+        cards.toPracticeOption(type)?.let { type to it }
+    }
+    val total = options.sumOf { it.second.count }
 
     if (showDialog) {
         MultiplatformDialog(
@@ -130,7 +133,7 @@ fun RecentlyLearntSection(
     )
 }
 
-private fun List<RecentlyLearntCard>.toPracticeOption(type: SrsPracticeType): SetPracticeOption {
+private fun List<RecentlyLearntCard>.toPracticeOption(type: SrsPracticeType): SetPracticeOption? {
     return createPracticeOption(
         type = type,
         cards = map {
