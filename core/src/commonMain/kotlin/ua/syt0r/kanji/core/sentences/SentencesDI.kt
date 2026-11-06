@@ -20,6 +20,7 @@ fun Module.applySentenceDefinitions() {
             suspendedSentenceRepository = get(),
             reviewHistoryRepository = get(),
             timeUtils = get(),
+            appPreferences = get(),
             coroutineScope = CoroutineScope(Dispatchers.IO)
         )
     }

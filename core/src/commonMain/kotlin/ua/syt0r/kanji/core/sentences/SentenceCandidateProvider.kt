@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.StoredSentence
 import ua.syt0r.kanji.core.japanese.isKanji
@@ -23,6 +24,9 @@ import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import ua.syt0r.kanji.core.srs.fsrs.FsrsReviewRating
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.time.getDayStart
+import ua.syt0r.kanji.core.time.toStudyDate
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.core.user_data.database.SuspendedSentenceRepository
@@ -118,12 +122,14 @@ class SentenceCandidateProvider(
     private val suspendedSentenceRepository: SuspendedSentenceRepository,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val timeUtils: TimeUtils,
+    private val appPreferences: PreferencesContract.AppPreferences,
     coroutineScope: CoroutineScope
 ) {
 
     private val mutex = Mutex()
     private var cache: List<SentenceCandidate>? = null
     private var version = 0
+    private var cacheStudyDate: LocalDate? = null
 
     private var allSentences: List<StoredSentence>? = null
 
@@ -146,9 +152,17 @@ class SentenceCandidateProvider(
 
     suspend fun getCandidates(): List<SentenceCandidate> = withContext(Dispatchers.Default) {
         mutex.withLock {
+            // Which sentences are due soon depends on the day, so a new study day starts afresh
+            val today = timeUtils.now().toStudyDate(appPreferences.getDayStart())
+            if (cacheStudyDate != today) cache = null
             cache?.let { return@withLock it }
             val startVersion = version
-            compute().also { if (startVersion == version) cache = it }
+            compute().also {
+                if (startVersion == version) {
+                    cache = it
+                    cacheStudyDate = today
+                }
+            }
         }
     }
 
