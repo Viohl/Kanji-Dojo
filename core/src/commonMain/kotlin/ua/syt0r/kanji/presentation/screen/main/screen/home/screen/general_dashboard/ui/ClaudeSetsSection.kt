@@ -66,6 +66,9 @@ internal fun createPracticeOption(type: SrsPracticeType, cards: List<MatchedSetC
         SrsPracticeType.VocabReadingPicker,
         SrsPracticeType.VocabWriting,
         SrsPracticeType.VocabMeaningQuiz,
+        // Claude's sets and recent learning never hold sentences
+        SrsPracticeType.SentenceReading -> error("Sentences are not part of sets")
+
         SrsPracticeType.VocabReverseQuiz -> {
             val screenType = ScreenVocabPracticeType.entries.first { it.dataType.srsPracticeType == type }
             SetPracticeOption(

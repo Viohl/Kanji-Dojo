@@ -1,0 +1,9 @@
+PRAGMA user_version = 17;
+
+-- Graded sentences (practice type 20) the user has hidden for good. No FSRS change; the sentence is
+-- simply never offered again until it is restored.
+
+CREATE TABLE suspended_sentence (
+    tatoeba_id INTEGER PRIMARY KEY NOT NULL,
+    suspended_at INTEGER NOT NULL  -- epoch milliseconds
+);

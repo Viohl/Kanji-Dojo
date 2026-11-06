@@ -378,6 +378,21 @@ FROM Senses
          LEFT JOIN GroupedPos ON Senses.id = GroupedPos.sense_id
          LEFT JOIN Informations ON Senses.id = Informations.sense_id;
 
+getEntryIdsByKanjiReadings:
+SELECT entry_id, reading FROM vocab_kanji_element WHERE reading IN :readings;
+
+getEntryIdsByKanaReadings:
+SELECT entry_id, reading FROM vocab_kana_element WHERE reading IN :readings;
+
+getAllSentences:
+SELECT tatoeba_id, sentence, translation, score, furigana
+FROM sentence;
+
+getSentenceById:
+SELECT tatoeba_id, sentence, translation, score, furigana
+FROM sentence
+WHERE tatoeba_id = :id;
+
 getSentencesWithTextCount:
 SELECT COUNT(*)
 FROM sentence

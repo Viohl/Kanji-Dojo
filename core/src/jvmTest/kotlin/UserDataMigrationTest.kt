@@ -235,7 +235,12 @@ class UserDataMigrationTest {
     fun recountReplaysHistoryAndChangesOnlyLapses() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         UserDataDatabase.Schema.create(driver)
-        driver.execAll("DROP TABLE item_flag;", "DROP TABLE claude_note_seen;", "PRAGMA user_version = 13;")
+        driver.execAll(
+            "DROP TABLE item_flag;",
+            "DROP TABLE claude_note_seen;",
+            "DROP TABLE suspended_sentence;",
+            "PRAGMA user_version = 13;"
+        )
 
         // Inflated lapses, as the old scheduler left them; grades are 1 Again .. 4 Easy
         driver.insertCard("twoLapses", 0, lapses = 9)
@@ -322,6 +327,7 @@ class UserDataMigrationTest {
         driver.execAll(
             "DROP TABLE item_flag;",
             "DROP TABLE claude_note_seen;",
+            "DROP TABLE suspended_sentence;",
             "PRAGMA user_version = 15;",
             "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);"
         )
@@ -330,12 +336,32 @@ class UserDataMigrationTest {
 
         UserDataDatabase.Schema.migrate(driver, 15, currentVersion, *realMigrationHooks())
 
-        assertEquals(16, driver.userVersion())
+        assertEquals(17, driver.userVersion())
         assertEquals(freshSchemaShape(), driver.schemaShape())
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM letter_deck;"))
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM review_history;"))
         driver.assertFlagTableRoundTrips()
+    }
+
+    @Test
+    fun suspendedSentenceTableIsAddedByTheStepFrom16() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        UserDataDatabase.Schema.create(driver)
+        driver.execAll("DROP TABLE suspended_sentence;", "PRAGMA user_version = 16;")
+        driver.insertCard("日", 0, lapses = 1)
+
+        UserDataDatabase.Schema.migrate(driver, 16, currentVersion, *realMigrationHooks())
+
+        assertEquals(17, driver.userVersion())
+        assertEquals(freshSchemaShape(), driver.schemaShape())
+        assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
+        val queries = UserDataDatabase(driver).userDataQueries
+        queries.suspendSentence(123, 5)
+        queries.suspendSentence(456, 9)
+        assertEquals(listOf(456L, 123L), queries.getSuspendedSentences().executeAsList().map { it.tatoeba_id })
+        queries.restoreSentence(456)
+        assertEquals(listOf(123L), queries.getSuspendedSentences().executeAsList().map { it.tatoeba_id })
     }
 
     /** A new table, empty after any upgrade, whose queries work on the upgraded schema. */

@@ -7,6 +7,7 @@ import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightItemFlagRepos
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightItemNoteRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightLetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightReviewHistoryRepository
+import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightSuspendedSentenceRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightTextAnalysisRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightVocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.use_case.DefaultUpdateLocalDataTimestampUseCase
@@ -80,6 +81,10 @@ fun Module.addUserDataDatabaseDefinitions() {
         SqlDelightItemNoteRepository(
             databaseManager = get()
         )
+    }
+
+    single<SuspendedSentenceRepository> {
+        SqlDelightSuspendedSentenceRepository(databaseManager = get())
     }
 
 }

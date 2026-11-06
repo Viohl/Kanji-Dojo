@@ -79,6 +79,7 @@ object JapaneseStrings : Strings {
     override val pitchAccent: PitchAccentStrings = JapanesePitchAccentStrings
     override val vocabQuiz: VocabQuizStrings = JapaneseVocabQuizStrings
     override val recentlyLearnt: RecentlyLearntStrings = JapaneseRecentlyLearntStrings
+    override val sentences: SentenceStrings = JapaneseSentenceStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
@@ -279,6 +280,7 @@ object JapaneseStatsStrings : StatsStrings {
             SrsPracticeType.VocabWriting -> "単語: 書き"
             SrsPracticeType.VocabMeaningQuiz -> "単語: 意味クイズ"
             SrsPracticeType.VocabReverseQuiz -> "単語: 逆引きクイズ"
+            SrsPracticeType.SentenceReading -> JapaneseSentenceStrings.typeLabel
         }
     }
     override val sessionDetails: String = "詳細"
@@ -1004,6 +1006,7 @@ object JapaneseInfoExtrasStrings : InfoExtrasStrings {
             SrsPracticeType.VocabWriting -> "書き"
             SrsPracticeType.VocabMeaningQuiz -> "意味クイズ"
             SrsPracticeType.VocabReverseQuiz -> "逆引きクイズ"
+            SrsPracticeType.SentenceReading -> JapaneseSentenceStrings.practiceTypeName
         }
     }
     override val status: (FsrsCardStatus) -> String = {

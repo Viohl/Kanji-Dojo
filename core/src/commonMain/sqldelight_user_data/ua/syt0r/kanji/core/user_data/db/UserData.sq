@@ -1,4 +1,4 @@
-PRAGMA user_version = 16;
+PRAGMA user_version = 17;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -449,3 +449,20 @@ ORDER BY created_at;
 
 getAllItemFlags:
 SELECT * FROM item_flag;
+
+
+------- SUSPENDED SENTENCES -------
+
+CREATE TABLE IF NOT EXISTS suspended_sentence (
+    tatoeba_id INTEGER PRIMARY KEY NOT NULL,
+    suspended_at INTEGER NOT NULL  -- epoch milliseconds
+);
+
+getSuspendedSentences:
+SELECT tatoeba_id, suspended_at FROM suspended_sentence ORDER BY suspended_at DESC;
+
+suspendSentence:
+INSERT OR REPLACE INTO suspended_sentence(tatoeba_id, suspended_at) VALUES (?, ?);
+
+restoreSentence:
+DELETE FROM suspended_sentence WHERE tatoeba_id = ?;

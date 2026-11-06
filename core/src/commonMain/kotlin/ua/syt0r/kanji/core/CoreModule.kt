@@ -26,6 +26,7 @@ import ua.syt0r.kanji.core.japanese.DefaultCharacterClassifier
 import ua.syt0r.kanji.core.japanese.DefaultLookalikeKanjiSource
 import ua.syt0r.kanji.core.japanese.LookalikeKanjiSource
 import ua.syt0r.kanji.Res
+import ua.syt0r.kanji.core.sentences.applySentenceDefinitions
 import ua.syt0r.kanji.core.srs.applySrsDefinitions
 import ua.syt0r.kanji.core.sync.addSyncDefinitions
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
@@ -45,6 +46,7 @@ import ua.syt0r.kanji.core.user_data.preferences.UserPreferencesMigrationManager
 val coreModule = module {
 
     applySrsDefinitions()
+    applySentenceDefinitions()
     addNetworkClientsDefinitions()
     addSyncDefinitions()
     addAccountDefinitions()

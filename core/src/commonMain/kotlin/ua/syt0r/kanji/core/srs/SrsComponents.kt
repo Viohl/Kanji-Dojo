@@ -55,7 +55,10 @@ enum class SrsPracticeType(val value: Long) {
     VocabReadingPicker(11),
     VocabWriting(12),
     VocabMeaningQuiz(13),
-    VocabReverseQuiz(14);
+    VocabReverseQuiz(14),
+
+    /** Graded sentences: cards keyed by tatoeba_id as text. */
+    SentenceReading(20);
 
 }
 

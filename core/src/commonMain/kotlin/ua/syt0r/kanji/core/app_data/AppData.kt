@@ -109,6 +109,17 @@ interface AppDataRepository {
 
     suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup>
 
+    /** Every bundled sentence, as stored (furigana still encoded). */
+    suspend fun getAllSentences(): List<StoredSentence>
+
+    suspend fun getSentence(tatoebaId: Long): StoredSentence?
+
+    /**
+     * Dictionary entries with a written form or a kana reading from the given sets, by that form;
+     * one query for many forms, which the per-word lookups can't match for speed.
+     */
+    suspend fun findEntryIdsByForms(kanji: Set<String>, kana: Set<String>): EntryIdsByForm
+
 }
 
 data class LookalikeCandidate(
@@ -152,6 +163,20 @@ class VocabSenseGroup(
     }
 
 }
+
+class EntryIdsByForm(
+    val byKanji: Map<String, List<Long>>,
+    val byKana: Map<String, List<Long>>
+)
+
+/** A sentence row of the dictionary; [furigana] is in its stored encoding. */
+data class StoredSentence(
+    val tatoebaId: Long,
+    val text: String,
+    val translation: String,
+    val score: Double,
+    val furigana: String
+)
 
 data class Sentence(
     val value: String,

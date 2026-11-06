@@ -374,6 +374,31 @@ class SqlDelightAppDataRepository(
         }
     }
 
+    override suspend fun getAllSentences(): List<StoredSentence> = vocabQuery {
+        getAllSentences().executeAsList().map {
+            StoredSentence(it.tatoeba_id, it.sentence, it.translation, it.score, it.furigana)
+        }
+    }
+
+    override suspend fun getSentence(tatoebaId: Long): StoredSentence? = vocabQuery {
+        getSentenceById(tatoebaId).executeAsOneOrNull()?.let {
+            StoredSentence(it.tatoeba_id, it.sentence, it.translation, it.score, it.furigana)
+        }
+    }
+
+    override suspend fun findEntryIdsByForms(kanji: Set<String>, kana: Set<String>): EntryIdsByForm = vocabQuery {
+        fun Set<String>.lookup(query: (List<String>) -> List<Pair<Long, String>>) =
+            chunked(300).flatMap(query).groupBy({ it.second }, { it.first }).mapValues { it.value.distinct().sorted() }
+        EntryIdsByForm(
+            byKanji = kanji.lookup { chunk ->
+                getEntryIdsByKanjiReadings(chunk).executeAsList().map { it.entry_id to it.reading }
+            },
+            byKana = kana.lookup { chunk ->
+                getEntryIdsByKanaReadings(chunk).executeAsList().map { it.entry_id to it.reading }
+            }
+        )
+    }
+
     override suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup> = vocabQuery {
         idList.asSequence()
             .chunked(100)

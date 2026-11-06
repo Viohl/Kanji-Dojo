@@ -129,3 +129,12 @@ interface ItemNoteRepository : ObservableRepository {
     /** Applies deletes then upserts in a single transaction. */
     suspend fun applyChanges(upserts: List<ItemNote>, deletes: List<Pair<NoteTarget, NoteAuthor>>)
 }
+
+
+/** Graded sentences hidden for good; the sentences themselves live in the dictionary. */
+interface SuspendedSentenceRepository : ObservableRepository {
+    /** Tatoeba ids with when each was hidden (epoch milliseconds), latest first. */
+    suspend fun getAll(): List<Pair<Long, Long>>
+    suspend fun suspend(tatoebaId: Long, at: Instant)
+    suspend fun restore(tatoebaId: Long)
+}
