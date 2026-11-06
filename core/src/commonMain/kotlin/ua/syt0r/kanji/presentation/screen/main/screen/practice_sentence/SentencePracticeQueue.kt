@@ -9,6 +9,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
+import ua.syt0r.kanji.core.sentences.SentenceWord
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsPracticeType
@@ -23,6 +24,9 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQu
 interface SentencePracticeQueue : PracticeQueue<SentenceQueueState, Long> {
     /** Drops the sentence on screen without grading it, if it is still the one on screen. */
     suspend fun discardCurrent(tatoebaId: Long)
+
+    /** The new word selection counted for each new sentence; set before [initialize]. */
+    fun setNewWords(newWords: Map<Long, SentenceWord>)
 }
 
 /** Review history rows need a deck; sentences have none. */
@@ -47,6 +51,12 @@ class DefaultSentencePracticeQueue(
     sessionRecorder = sessionRecorder
 ), SentencePracticeQueue {
 
+    private var newWords: Map<Long, SentenceWord> = emptyMap()
+
+    override fun setNewWords(newWords: Map<Long, SentenceWord>) {
+        this.newWords = newWords
+    }
+
     override suspend fun discardCurrent(tatoebaId: Long) =
         discardCurrent(SrsCardKey(tatoebaId.toString(), SrsPracticeType.SentenceReading.value))
 
@@ -61,7 +71,7 @@ class DefaultSentencePracticeQueue(
             repeats = 0,
             totalMistakes = 0,
             data = coroutineScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
-                getDataUseCase(tatoebaId)
+                getDataUseCase(tatoebaId, newWords[tatoebaId])
             }
         )
     }

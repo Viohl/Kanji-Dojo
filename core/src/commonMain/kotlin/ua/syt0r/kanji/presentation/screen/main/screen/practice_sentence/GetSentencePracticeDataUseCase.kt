@@ -6,30 +6,27 @@ import ua.syt0r.kanji.core.app_data.data.withoutAnnotations
 import ua.syt0r.kanji.core.japanese.analysis.AnalysedSegment
 import ua.syt0r.kanji.core.japanese.analysis.JapaneseTextAnalyzer
 import ua.syt0r.kanji.core.japanese.analysis.JapaneseTokenizer
-import ua.syt0r.kanji.core.japanese.isKanji
+import ua.syt0r.kanji.core.sentences.SentenceWord
 import ua.syt0r.kanji.core.sentences.isGrammarWord
-import ua.syt0r.kanji.core.sentences.wordFormKey
 import ua.syt0r.kanji.core.tts.spokenSentence
-import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.findWordRange
 
-/** Loads a sentence for practice: its text, furigana, translation, its words and its new word. */
+/**
+ * Loads a sentence for practice: its text, furigana, translation, its words and its new word. The
+ * new word is the one selection counted ([countedNewWord], kept with the candidate); a sentence
+ * that came without one, such as a due review, shows none.
+ */
 class GetSentencePracticeDataUseCase(
     private val appDataRepository: AppDataRepository,
     private val textAnalyzer: JapaneseTextAnalyzer,
-    private val vocabPracticeRepository: VocabPracticeRepository,
     private val tokenizer: JapaneseTokenizer
 ) {
 
-    suspend operator fun invoke(tatoebaId: Long): SentencePracticeItemData {
+    suspend operator fun invoke(tatoebaId: Long, countedNewWord: SentenceWord? = null): SentencePracticeItemData {
         val stored = appDataRepository.getSentence(tatoebaId)
             ?: error("Sentence $tatoebaId is not in the dictionary")
         val sentence = stored.sentence
-        val deckCards = vocabPracticeRepository.getAllCards()
-        val deckIds = deckCards.mapNotNull { it.data.dictionaryId }.toSet()
-        val deckForms = deckCards.map { wordFormKey(it.data.kanjiReading, it.data.kanaReading) }.toSet()
-
         val words = textAnalyzer.analyze(sentence.value).segments
             .filterIsInstance<AnalysedSegment.Word>()
             .filter { it.word.isContentWord && !isGrammarWord(it.word) }
@@ -44,13 +41,10 @@ class GetSentencePracticeDataUseCase(
             )
         }.distinctBy { it.reference.id }
 
-        val newSegment = words.firstOrNull { segment ->
-            val match = segment.match
-            val covered = (match != null && match.id in deckIds) || wordFormKey(
-                match?.reading?.kanjiReading ?: segment.word.baseForm.takeIf { w -> w.any { it.isKanji() } },
-                match?.reading?.kanaReading ?: segment.word.baseReading
-            ) in deckForms
-            !covered
+        // The same tokeniser made both, so the counted word is found by its surface and base form
+        val newSegment = countedNewWord?.let { counted ->
+            words.firstOrNull { it.word.surface == counted.surface && it.word.baseForm == counted.baseForm }
+                ?: words.firstOrNull { it.word.baseForm == counted.baseForm }
         }
 
         val sentenceFurigana = sentence.furigana

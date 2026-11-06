@@ -87,6 +87,9 @@ class SentencePracticeViewModel(
                 _state.value = SentencePracticeScreenContract.ScreenState.Empty
                 return@launch
             }
+            practiceQueue.setNewWords(
+                plan.newSentences.mapNotNull { c -> c.newWord?.let { c.sentence.tatoebaId to it } }.toMap()
+            )
             practiceQueue.initialize(ids)
             practiceQueue.state.onEach { apply(it) }.launchIn(viewModelScope)
         }
