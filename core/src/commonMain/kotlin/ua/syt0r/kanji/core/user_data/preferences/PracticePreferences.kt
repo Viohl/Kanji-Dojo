@@ -115,6 +115,12 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val expandNotesByDefault: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "expand_notes_by_default",
+        initialValue = { false }
+    )
+
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "show_pitch_accent",

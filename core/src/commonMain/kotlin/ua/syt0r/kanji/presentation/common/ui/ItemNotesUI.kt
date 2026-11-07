@@ -46,10 +46,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.runBlocking
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.notes.ItemNotes
 import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.core.notes.NotesManager
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 
@@ -378,7 +380,11 @@ private fun CollapsibleNoteText(
     resetKey: Any
 ) {
     val strings = resolveString { notes }
-    var expanded by remember(resetKey, text) { mutableStateOf(false) }
+    val preferences = koinInject<PreferencesContract.PracticePreferences>()
+    // Read before the first frame so a note never flashes collapsed; a hand toggle then sticks
+    // until the card, screen or text changes
+    val expandByDefault = remember { runBlocking { preferences.expandNotesByDefault.get() } }
+    var expanded by remember(resetKey, text) { mutableStateOf(expandByDefault) }
     var isOverflowing by remember(resetKey, text) { mutableStateOf(false) }
     val canToggle = isOverflowing || expanded
 

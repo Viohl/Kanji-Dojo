@@ -761,6 +761,8 @@ object JapaneseNotesStrings : NotesStrings {
     override val dialogCancel: String = "キャンセル"
     override val showMore: String = "もっと見る"
     override val showLess: String = "閉じる"
+    override val expandByDefaultTitle: String = "メモを最初から全文表示"
+    override val expandByDefaultMessage: String = "すべてのメモを全文で表示し、リンクで折りたたみます"
     override val folderTitle: String = "メモフォルダ"
     override val folderNotSet: String = "未設定。フォルダを選択すると、Claudeのメモを読み込み、自分のメモを書き出します"
     override val lastImport: (String?) -> String = {

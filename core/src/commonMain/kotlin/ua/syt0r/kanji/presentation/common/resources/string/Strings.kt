@@ -722,6 +722,8 @@ interface NotesStrings {
     val dialogCancel: String
     val showMore: String
     val showLess: String
+    val expandByDefaultTitle: String
+    val expandByDefaultMessage: String
     val folderTitle: String
     val folderNotSet: String
     val lastImport: (formattedTime: String?) -> String

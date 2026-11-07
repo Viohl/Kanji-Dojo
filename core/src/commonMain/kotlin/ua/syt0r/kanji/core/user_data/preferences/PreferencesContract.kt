@@ -109,6 +109,9 @@ interface PreferencesContract {
         val varyCardTypeface: SuspendedProperty<Boolean>
         val showPitchAccent: SuspendedProperty<Boolean>
 
+        /** Shows notes in full instead of collapsing long ones to two lines. */
+        val expandNotesByDefault: SuspendedProperty<Boolean>
+
     }
 
 }

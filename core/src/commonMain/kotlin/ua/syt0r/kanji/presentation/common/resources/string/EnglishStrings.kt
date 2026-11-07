@@ -816,6 +816,8 @@ object EnglishNotesStrings : NotesStrings {
     override val dialogCancel: String = "Cancel"
     override val showMore: String = "Show more"
     override val showLess: String = "Show less"
+    override val expandByDefaultTitle: String = "Expand notes by default"
+    override val expandByDefaultMessage: String = "Shows every note in full, with a link to collapse it"
     override val folderTitle: String = "Notes folder"
     override val folderNotSet: String = "Not set. Choose a folder to import Claude's notes and export yours"
     override val lastImport: (String?) -> String = {
