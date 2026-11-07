@@ -55,6 +55,12 @@ interface PracticeQueue<State, Descriptor> {
 
 }
 
+/**
+ * Thrown by an item's data loading when the item can't be shown at all. The queue drops it from the
+ * session and carries on with the next one, instead of failing the session.
+ */
+class SkippedPracticeItemException(message: String) : Exception(message)
+
 interface PracticeQueueItem<T : PracticeQueueItem<T>> {
 
     val srsCardKey: SrsCardKey
@@ -276,6 +282,10 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         // Only if that card is still the one on screen: a second tap or a grade in between
         // must not take the next card with it
         if (queue.firstOrNull()?.srsCardKey != key) return
+        dropFirstFromSession(key)
+    }
+
+    private suspend fun dropFirstFromSession(key: SrsCardKey) {
         queue.removeFirst()
         // Undo must not bring it back
         val remaining = gradedReviews.map {
@@ -337,7 +347,15 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             val time = timeUtils.now()
             val srsAnswers = srsScheduler.answers(item.srsCard, time)
 
-            item.data.await()
+            try {
+                item.data.await()
+            } catch (e: SkippedPracticeItemException) {
+                // Nothing to show for it; it never reached the learner, so undo must not bring it back
+                if (queue.firstOrNull()?.srsCardKey == item.srsCardKey) {
+                    dropFirstFromSession(item.srsCardKey)
+                }
+                return
+            }
             currentReviewStartInstant = timeUtils.now()
             answerTimerStartInstant = currentReviewStartInstant
 

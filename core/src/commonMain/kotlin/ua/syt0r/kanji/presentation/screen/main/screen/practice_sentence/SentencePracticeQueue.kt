@@ -6,6 +6,8 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
@@ -70,7 +72,11 @@ class DefaultSentencePracticeQueue(
             deckId = SentenceDeckId,
             repeats = 0,
             totalMistakes = 0,
-            data = coroutineScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            // Its own supervisor, so a skipped sentence doesn't cancel the whole session's scope
+            data = coroutineScope.async(
+                Dispatchers.IO + SupervisorJob(coroutineScope.coroutineContext[Job]),
+                start = CoroutineStart.LAZY
+            ) {
                 getDataUseCase(tatoebaId, newWords[tatoebaId])
             }
         )

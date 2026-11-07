@@ -9,7 +9,9 @@ val sentencePracticeScreenModule = module {
         GetSentencePracticeDataUseCase(
             appDataRepository = get(),
             textAnalyzer = get(),
-            tokenizer = get()
+            tokenizer = get(),
+            suspendedSentenceRepository = get(),
+            timeUtils = get()
         )
     }
 
