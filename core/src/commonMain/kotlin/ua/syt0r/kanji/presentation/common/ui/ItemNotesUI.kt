@@ -56,6 +56,7 @@ import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 
 private const val CollapsedNoteMaxLines = 2
+private val MinTouchTargetHeight = 48.dp
 private const val AutosaveDelayMillis = 2000L
 private const val SeenAfterMillis = 1500L
 
@@ -386,7 +387,8 @@ private fun CollapsibleNoteText(
     val expandByDefault = remember { runBlocking { preferences.expandNotesByDefault.get() } }
     var expanded by remember(resetKey, text) { mutableStateOf(expandByDefault) }
     var isOverflowing by remember(resetKey, text) { mutableStateOf(false) }
-    val canToggle = isOverflowing || expanded
+    // Short notes have nothing to expand, even when notes open expanded
+    val canToggle = isOverflowing
 
     Column(
         modifier = Modifier
@@ -399,14 +401,20 @@ private fun CollapsibleNoteText(
             text = text,
             maxLines = if (expanded) Int.MAX_VALUE else CollapsedNoteMaxLines,
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = { if (!expanded) isOverflowing = it.hasVisualOverflow }
+            onTextLayout = { isOverflowing = it.hasVisualOverflow || it.lineCount > CollapsedNoteMaxLines }
         )
         if (canToggle) {
-            Text(
-                text = if (expanded) strings.showLess else strings.showMore,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            // The whole width and at least 48 dp tall, so the link is easy to hit
+            Box(
+                contentAlignment = Alignment.CenterStart,
+                modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTargetHeight)
+            ) {
+                Text(
+                    text = if (expanded) strings.showLess else strings.showMore,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
