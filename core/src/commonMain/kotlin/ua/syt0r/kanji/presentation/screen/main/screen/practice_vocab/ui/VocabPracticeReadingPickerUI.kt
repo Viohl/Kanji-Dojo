@@ -75,6 +75,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.Expandable
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.SelectedReadingAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPart
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartMark
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
@@ -209,6 +210,7 @@ fun VocabPracticeReadingPickerUI(
         if (isRevealed && reviewState.partCount > 1 && partAnswers.any { !it.isCorrect }) {
             WrongPartsSection(
                 wrongAnswers = partAnswers.filterNot { it.isCorrect },
+                shownAnswer = reviewState::shownAnswer,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
         }
@@ -227,7 +229,8 @@ fun VocabPracticeReadingPickerUI(
                 Orientation.Portrait -> 2
                 Orientation.Landscape -> 4
             }
-            val answerRows = reviewState.currentPart.value.answers.chunked(maxItemsInEachRow)
+            val currentPart = reviewState.currentPart.value
+            val answerRows = currentPart.answers.chunked(maxItemsInEachRow)
 
             Column(
                 modifier = Modifier.width(IntrinsicSize.Max)
@@ -241,6 +244,7 @@ fun VocabPracticeReadingPickerUI(
                         rowAnswers.forEach { answer ->
                             ReadingAnswerButton(
                                 answer = answer,
+                                shownAnswer = reviewState.shownAnswer(currentPart, answer),
                                 selectedAnswer = selectedAnswer,
                                 enabled = !isRevealed && acceptsTaps,
                                 onClick = { onAnswerSelected(answer) },
@@ -309,7 +313,7 @@ private fun TypedAnswerSection(
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
         if (shownAnswer != null) {
-            TypedAnswerComparison(shownAnswer)
+            TypedAnswerComparison(shownAnswer, reviewState::shownAnswer)
             if (reviewState.isAwaitingNextPart.value) {
                 Button(
                     onClick = onNextPartClick,
@@ -370,8 +374,15 @@ private fun TypedAnswerField(onSubmit: (String) -> Unit, onDontKnowClick: () -> 
 }
 
 @Composable
-private fun TypedAnswerComparison(answer: VocabReadingPartAnswer) {
-    val diff = diffTypedReading(answer.answer, answer.part.correctAnswer)
+private fun TypedAnswerComparison(
+    answer: VocabReadingPartAnswer,
+    shownAnswer: (VocabReadingPart, String) -> String
+) {
+    val diff = diffTypedReading(answer.answer, answer.part.correctAnswer).let { diff ->
+        // One character for one, so the marks stay on the same characters
+        val shownCorrect = shownAnswer(answer.part, diff.correct.map { it.character }.joinToString(""))
+        diff.copy(correct = diff.correct.mapIndexed { index, it -> it.copy(character = shownCorrect[index]) })
+    }
     val errorColor = MaterialTheme.colorScheme.error
 
     fun List<ReadingDiffCharacter>.marked(prefix: String) = buildAnnotatedString {
@@ -411,6 +422,7 @@ private fun TypedAnswerComparison(answer: VocabReadingPartAnswer) {
 @Composable
 private fun WrongPartsSection(
     wrongAnswers: List<VocabReadingPartAnswer>,
+    shownAnswer: (VocabReadingPart, String) -> String,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -427,11 +439,11 @@ private fun WrongPartsSection(
                 text = resolveString {
                     if (it.dontKnow) vocabPractice.readingWrongPartDontKnowMessage(
                         it.part.text,
-                        it.part.correctAnswer
+                        shownAnswer(it.part, it.part.correctAnswer)
                     ) else vocabPractice.readingWrongPartMessage(
                         it.part.text,
-                        it.part.correctAnswer,
-                        it.answer
+                        shownAnswer(it.part, it.part.correctAnswer),
+                        shownAnswer(it.part, it.answer)
                     )
                 },
                 style = MaterialTheme.typography.bodyLarge,
@@ -444,6 +456,7 @@ private fun WrongPartsSection(
 @Composable
 private fun ReadingAnswerButton(
     answer: String,
+    shownAnswer: String,
     selectedAnswer: SelectedReadingAnswer?,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -477,6 +490,6 @@ private fun ReadingAnswerButton(
         enabled = enabled,
         modifier = modifier
     ) {
-        Text(text = answer, style = MaterialTheme.typography.titleMedium)
+        Text(text = shownAnswer, style = MaterialTheme.typography.titleMedium)
     }
 }

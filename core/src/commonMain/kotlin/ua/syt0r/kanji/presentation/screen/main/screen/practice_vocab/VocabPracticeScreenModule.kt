@@ -6,6 +6,8 @@ import ua.syt0r.kanji.core.vocab_quiz.DeckQuizUserWords
 import ua.syt0r.kanji.core.vocab_quiz.MeaningQuizDistractors
 import ua.syt0r.kanji.core.vocab_quiz.ReverseQuizDistractors
 import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultOnReadingDisplayLoader
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.OnReadingDisplayLoader
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeFlashcardDataUseCase
@@ -21,11 +23,16 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.Ge
 
 val vocabPracticeScreenModule = module {
 
+    factory<OnReadingDisplayLoader> {
+        DefaultOnReadingDisplayLoader(appDataRepository = get(), practicePreferences = get())
+    }
+
     factory<GetVocabPracticeFlashcardDataUseCase> {
         DefaultGetVocabPracticeFlashcardDataUseCase(
             vocabCardResolver = get(),
             appDataRepository = get(),
-            tokenizer = get()
+            tokenizer = get(),
+            displayLoader = get()
         )
     }
 
@@ -44,14 +51,16 @@ val vocabPracticeScreenModule = module {
             appDataRepository = get(),
             reviewHistoryRepository = get(),
             lookalikeKanjiSource = get(),
-            tokenizer = get()
+            tokenizer = get(),
+            displayLoader = get()
         )
     }
 
     factory<GetVocabPracticeWritingDataUseCase> {
         DefaultGetVocabPracticeWritingDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
+            displayLoader = get()
         )
     }
 
@@ -64,7 +73,8 @@ val vocabPracticeScreenModule = module {
             meaningDistractors = MeaningQuizDistractors(dictionary, userWords),
             reverseDistractors = ReverseQuizDistractors(dictionary, userWords, get()),
             appDataRepository = get(),
-            tokenizer = get()
+            tokenizer = get(),
+            displayLoader = get()
         )
     }
 

@@ -40,7 +40,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
     private val tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer(),
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
         VocabExampleSentenceFinder(appDataRepository, tokenizer),
-    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository)
+    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository),
+    private val displayLoader: OnReadingDisplayLoader = OnReadingDisplayLoader.AsStored
 ) : GetVocabPracticeReadingDataUseCase {
 
     override suspend fun invoke(
@@ -60,7 +61,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 speechText = card.kanaReading,
                 kanji = kanjiLoader.load(card.kanjiReading),
                 showMeaningInFront = false,
-                vocabReference = card.toInfoScreenData()
+                vocabReference = card.toInfoScreenData(),
+                display = displayLoader.load(reading)
             )
         }
 
@@ -103,7 +105,9 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             exampleSentence = exampleSentenceFinder.find(card),
             speechText = card.kanaReading,
             kanji = kanjiLoader.load(card.kanjiReading),
-            vocabReference = card.toInfoScreenData()
+            vocabReference = card.toInfoScreenData(),
+            // After the parts and their options, which never depend on it
+            display = displayLoader.load(revealedReading)
         )
     }
 

@@ -16,28 +16,28 @@ class DefaultGetVocabPracticeSummaryItemUseCase : GetVocabPracticeSummaryItemUse
     override fun invoke(item: VocabPracticeQueueItem, totalReviews: Deferred<Int>): VocabSummaryItem {
         return when (val state = item.data.getCompleted()) {
             is VocabPracticeItemData.Flashcard -> VocabSummaryItem(
-                reading = state.reading,
+                reading = state.display.furigana(state.reading),
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval
             )
 
             is VocabPracticeItemData.Reading -> VocabSummaryItem(
-                reading = state.revealedReading,
+                reading = state.display.furigana(state.revealedReading),
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval
             )
 
             is VocabPracticeItemData.Quiz -> VocabSummaryItem(
-                reading = state.revealedReading,
+                reading = state.display.furigana(state.revealedReading),
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval
             )
 
             is VocabPracticeItemData.Writing -> VocabSummaryItem(
-                reading = state.summaryReading,
+                reading = state.display.furigana(state.summaryReading),
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval

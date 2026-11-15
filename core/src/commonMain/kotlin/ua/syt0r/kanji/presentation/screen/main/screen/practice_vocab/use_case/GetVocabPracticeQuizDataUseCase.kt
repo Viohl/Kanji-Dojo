@@ -30,7 +30,8 @@ class DefaultGetVocabPracticeQuizDataUseCase(
     tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer(),
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
         VocabExampleSentenceFinder(appDataRepository, tokenizer),
-    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository)
+    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository),
+    private val displayLoader: OnReadingDisplayLoader = OnReadingDisplayLoader.AsStored
 ) : GetVocabPracticeQuizDataUseCase {
 
     override suspend fun invoke(descriptor: VocabPracticeQueueItemDescriptor): VocabPracticeItemData {
@@ -87,20 +88,24 @@ class DefaultGetVocabPracticeQuizDataUseCase(
         promptReading: FuriganaString,
         options: List<String>,
         correct: String
-    ) = VocabPracticeItemData.Quiz(
-        kind = kind,
-        promptReading = promptReading,
-        promptKanaReading = card.kanaReading,
-        options = options,
-        correctOption = correct,
-        testedWord = card.kanjiReading ?: card.kanaReading,
-        revealedReading = card.revealedReading(),
-        meaning = card.meaning,
-        exampleSentence = exampleSentenceFinder.find(card),
-        speechText = card.kanaReading,
-        kanji = kanjiLoader.load(card.kanjiReading),
-        vocabReference = card.toInfoScreenData()
-    )
+    ): VocabPracticeItemData.Quiz {
+        val revealedReading = card.revealedReading()
+        return VocabPracticeItemData.Quiz(
+            kind = kind,
+            promptReading = promptReading,
+            promptKanaReading = card.kanaReading,
+            options = options,
+            correctOption = correct,
+            testedWord = card.kanjiReading ?: card.kanaReading,
+            revealedReading = revealedReading,
+            meaning = card.meaning,
+            exampleSentence = exampleSentenceFinder.find(card),
+            speechText = card.kanaReading,
+            kanji = kanjiLoader.load(card.kanjiReading),
+            vocabReference = card.toInfoScreenData(),
+            display = displayLoader.load(revealedReading)
+        )
+    }
 
     /** What a card shows when it can't be asked as a quiz, as the reading picker does for kana words. */
     private suspend fun ResolvedVocabCard.toRecallFlashcard(
@@ -115,7 +120,8 @@ class DefaultGetVocabPracticeQuizDataUseCase(
             speechText = kanaReading,
             kanji = kanjiLoader.load(kanjiReading),
             showMeaningInFront = meaningInFront,
-            vocabReference = toInfoScreenData()
+            vocabReference = toInfoScreenData(),
+            display = displayLoader.load(reading)
         )
     }
 

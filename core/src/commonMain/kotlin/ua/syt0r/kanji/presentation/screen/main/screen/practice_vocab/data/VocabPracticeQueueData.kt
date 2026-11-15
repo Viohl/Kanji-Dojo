@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import ua.syt0r.kanji.core.app_data.data.ENCODED_SYMBOL
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
+import ua.syt0r.kanji.core.japanese.OnReadingDisplay
 import ua.syt0r.kanji.core.japanese.isTypedReadingCorrect
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -117,6 +118,12 @@ data class CharacterWriterData(
 
 sealed interface VocabPracticeItemData {
 
+    /**
+     * How the readings are shown: everything here stays as stored, and the review state and summary
+     * get copies through this.
+     */
+    val display: OnReadingDisplay
+
     fun toReviewState(coroutineScope: CoroutineScope): MutableVocabReviewState
 
     data class Flashcard(
@@ -127,14 +134,15 @@ sealed interface VocabPracticeItemData {
         val speechText: String,
         val kanji: List<VocabWordKanji>,
         val showMeaningInFront: Boolean,
-        val vocabReference: InfoScreenData.Vocab
+        val vocabReference: InfoScreenData.Vocab,
+        override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Flashcard(
-            reading,
-            hiddenReading,
+            display.furigana(reading),
+            display.furigana(hiddenReading),
             meaning,
             exampleSentence,
             speechText,
@@ -155,6 +163,7 @@ sealed interface VocabPracticeItemData {
         val speechText: String,
         val kanji: List<VocabWordKanji>,
         val vocabReference: InfoScreenData.Vocab,
+        override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope
@@ -167,7 +176,8 @@ sealed interface VocabPracticeItemData {
             exampleSentence = exampleSentence,
             speechText = speechText,
             kanji = kanji,
-            vocabReference = vocabReference
+            vocabReference = vocabReference,
+            display = display
         )
     }
 
@@ -184,18 +194,19 @@ sealed interface VocabPracticeItemData {
         val exampleSentence: VocabExampleSentence?,
         val speechText: String,
         val kanji: List<VocabWordKanji>,
-        val vocabReference: InfoScreenData.Vocab
+        val vocabReference: InfoScreenData.Vocab,
+        override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Quiz(
             kind = kind,
-            promptReading = promptReading,
-            promptKanaReading = promptKanaReading,
+            promptReading = display.furigana(promptReading),
+            promptKanaReading = display.kana(promptKanaReading),
             options = options.shuffled(),
             correctOption = correctOption,
             testedWord = testedWord,
-            revealedReading = revealedReading,
+            revealedReading = display.furigana(revealedReading),
             meaning = meaning,
             exampleSentence = exampleSentence,
             speechText = speechText,
@@ -210,14 +221,15 @@ sealed interface VocabPracticeItemData {
         val writerData: List<Pair<String, CharacterWriterData?>>,
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
-        val showKanaReading: Boolean
+        val showKanaReading: Boolean,
+        override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
             coroutineScope: CoroutineScope
         ) = MutableVocabReviewState.Writing(
             meaning = meaning,
-            summaryReading = summaryReading,
+            summaryReading = display.furigana(summaryReading),
             charactersData = writerData.map { (character, writerData) ->
                 if (writerData == null)
                     return@map VocabCharacterWritingData.NoStrokes(character)
@@ -236,7 +248,7 @@ sealed interface VocabPracticeItemData {
                 )
             },
             vocabReference = vocabReference,
-            kanaReading = kanaReading,
+            kanaReading = display.kana(kanaReading),
             showKanaReading = showKanaReading
         )
 
@@ -278,11 +290,15 @@ sealed interface MutableVocabReviewState {
         override val speechText: String,
         override val kanji: List<VocabWordKanji>,
         override val vocabReference: InfoScreenData.Vocab,
+        private val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
 
-        override val summaryReading: FuriganaString = revealedReading
+        override val summaryReading: FuriganaString = display.furigana(revealedReading)
+
+        override fun shownAnswer(part: VocabReadingPart, answer: String): String =
+            display.answer(part.compoundIndex, answer)
         override val partCount: Int = parts.size
 
         override val partAnswers = mutableStateOf<List<VocabReadingPartAnswer>>(emptyList())
@@ -322,8 +338,9 @@ sealed interface MutableVocabReviewState {
 
         override val displayReading = derivedStateOf {
             val answeredCount = partAnswers.value.size
+            val shown = display.furigana(revealedReading)
             FuriganaString(
-                revealedReading.compounds.mapIndexed { compoundIndex, compound ->
+                shown.compounds.mapIndexed { compoundIndex, compound ->
                     val partIndex = parts.indexOfFirst { it.compoundIndex == compoundIndex }
                     when {
                         partIndex == -1 || partIndex < answeredCount -> compound

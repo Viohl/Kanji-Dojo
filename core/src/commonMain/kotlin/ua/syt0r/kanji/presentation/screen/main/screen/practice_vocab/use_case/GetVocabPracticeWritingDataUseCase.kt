@@ -22,7 +22,8 @@ interface GetVocabPracticeWritingDataUseCase {
 
 class DefaultGetVocabPracticeWritingDataUseCase(
     private val vocabCardResolver: VocabCardResolver,
-    private val appDataRepository: AppDataRepository
+    private val appDataRepository: AppDataRepository,
+    private val displayLoader: OnReadingDisplayLoader = OnReadingDisplayLoader.AsStored
 ) : GetVocabPracticeWritingDataUseCase {
 
     override suspend fun invoke(
@@ -77,7 +78,8 @@ class DefaultGetVocabPracticeWritingDataUseCase(
             writerData = writerData,
             vocabReference = card.toInfoScreenData(),
             showKanaReading = descriptor.showKanaReading,
-            kanaReading = card.kanaReading
+            kanaReading = card.kanaReading,
+            display = displayLoader.load(summaryReading)
         )
     }
 

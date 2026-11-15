@@ -130,6 +130,12 @@ sealed interface VocabReviewState {
 
         /** The answer given for [currentPart], for marking its options after the last part. */
         val selectedAnswer: State<SelectedReadingAnswer?>
+
+        /**
+         * A reading of [part] (an option, the answer given, the correct answer) as shown on the card.
+         * Display only: answers are submitted and compared as stored.
+         */
+        fun shownAnswer(part: VocabReadingPart, answer: String): String
     }
 
     interface Quiz : VocabReviewState {
