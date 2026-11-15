@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.core.app_data
 
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
+import ua.syt0r.kanji.core.japanese.classifyReadingParts
 import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.BuildConfig
@@ -76,6 +78,9 @@ interface AppDataRepository {
 
     /** Furigana worked out from the kanji's readings, for a word the dictionary has none for. */
     suspend fun getAlignedFurigana(kanjiReading: String, kanaReading: String): FuriganaString
+
+    /** Whether each part of [furigana] is an on or kun reading, as in [classifyReadingParts]. */
+    suspend fun getReadingOrigins(furigana: FuriganaString): List<ReadingOrigin?>
 
     suspend fun findWords(
         id: Long?,

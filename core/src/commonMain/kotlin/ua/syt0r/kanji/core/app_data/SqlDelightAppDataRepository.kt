@@ -21,6 +21,8 @@ import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
 import ua.syt0r.kanji.core.appdata.db.LettersQueries
 import ua.syt0r.kanji.core.appdata.db.VocabQueries
 import ua.syt0r.kanji.core.japanese.CachingReadingAligner
+import ua.syt0r.kanji.core.japanese.CachingReadingClassifier
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
 import ua.syt0r.kanji.core.japanese.hasCharactersToRead
 import ua.syt0r.kanji.core.logger.Logger
 
@@ -33,6 +35,17 @@ class SqlDelightAppDataRepository(
     private val readingAligner = CachingReadingAligner { kanji ->
         deferredDatabase.getCompleted().lettersQueries.getKanjiReadings(kanji).executeAsList()
             .map { it.reading }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val readingClassifier = CachingReadingClassifier { kanji ->
+        deferredDatabase.getCompleted().lettersQueries.getKanjiReadings(kanji).executeAsList()
+            .mapNotNull { row ->
+                val type = ReadingType.entries.find { it.value == row.reading_type }
+                    ?: return@mapNotNull null
+                row.reading to type
+            }
+            .toMap()
     }
 
     private suspend fun <T> lettersQuery(
@@ -595,6 +608,11 @@ class SqlDelightAppDataRepository(
     ): FuriganaString {
         deferredDatabase.await()
         return readingAligner.align(kanjiReading, kanaReading)
+    }
+
+    override suspend fun getReadingOrigins(furigana: FuriganaString): List<ReadingOrigin?> {
+        deferredDatabase.await()
+        return readingClassifier.classify(furigana.compounds)
     }
 
     /** The dictionary's furigana, or furigana worked out if it has none with an annotated part. */
