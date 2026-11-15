@@ -112,6 +112,9 @@ interface PreferencesContract {
         /** Shows notes in full instead of collapsing long ones to two lines. */
         val expandNotesByDefault: SuspendedProperty<Boolean>
 
+        /** Practice cards show on readings in katakana. Display only: stored readings stay in hiragana. */
+        val onReadingsInKatakana: SuspendedProperty<Boolean>
+
     }
 
 }

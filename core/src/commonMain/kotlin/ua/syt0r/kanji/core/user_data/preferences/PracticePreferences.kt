@@ -121,6 +121,12 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val onReadingsInKatakana: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "on_readings_katakana",
+        initialValue = { false }
+    )
+
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "show_pitch_accent",

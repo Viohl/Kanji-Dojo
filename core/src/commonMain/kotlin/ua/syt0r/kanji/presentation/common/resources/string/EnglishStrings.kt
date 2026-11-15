@@ -345,6 +345,8 @@ object EnglishSettingsStrings : SettingsStrings {
     override val dailyTargetValue: (Int) -> String = { "$it reviews" }
     override val pickerDialogCancel: String = "Cancel"
     override val pickerDialogApply: String = "Apply"
+    override val onReadingsKatakanaTitle: String = "On readings in katakana"
+    override val onReadingsKatakanaMessage: String = "Show on'yomi in katakana on practice cards"
 }
 
 object EnglishReminderDialogStrings : ReminderDialogStrings {

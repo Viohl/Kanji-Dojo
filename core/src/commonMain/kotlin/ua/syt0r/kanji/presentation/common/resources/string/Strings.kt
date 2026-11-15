@@ -399,6 +399,9 @@ interface SettingsStrings {
     val dailyTargetValue: (Int) -> String
     val pickerDialogCancel: String
     val pickerDialogApply: String
+
+    val onReadingsKatakanaTitle: String
+    val onReadingsKatakanaMessage: String
 }
 
 interface ReminderDialogStrings {

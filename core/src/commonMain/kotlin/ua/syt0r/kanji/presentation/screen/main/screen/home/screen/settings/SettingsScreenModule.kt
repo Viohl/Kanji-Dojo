@@ -7,6 +7,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ExpandNotesSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VaryTypefaceSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.OnReadingsKatakanaSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.PitchAccentSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DayStartSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyTargetSettingItem
@@ -33,6 +34,7 @@ val settingsScreenModule = module {
             DailyTargetSettingItem(appPreferences = get()),
             SentenceNewPerDaySettingItem(appPreferences = get()),
             VaryTypefaceSettingItem(practicePreferences = get()),
+            OnReadingsKatakanaSettingItem(practicePreferences = get()),
             ExpandNotesSettingItem(practicePreferences = get()),
             PitchAccentSettingItem(practicePreferences = get())
         )

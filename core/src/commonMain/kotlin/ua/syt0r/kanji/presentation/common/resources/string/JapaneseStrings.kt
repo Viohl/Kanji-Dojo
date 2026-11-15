@@ -337,6 +337,8 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val dailyTargetValue: (Int) -> String = { "${it}回" }
     override val pickerDialogCancel: String = "キャンセル"
     override val pickerDialogApply: String = "適用"
+    override val onReadingsKatakanaTitle: String = "音読みをカタカナで表示"
+    override val onReadingsKatakanaMessage: String = "練習カードで音読みをカタカナで表示します"
 }
 
 object JapaneseReminderDialogStrings : ReminderDialogStrings {
