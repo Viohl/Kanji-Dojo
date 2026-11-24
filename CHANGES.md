@@ -194,6 +194,6 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-5` | 6 Nov | 10 | Text analysis, lookup, info screens, typefaces, search |
 | `phase-6` | 6 Nov | 9 | Dashboard, widget, stats, pitch accent |
 | `phase-7` | 6 to 7 Nov | 17 | Quizzes, graded sentences, recently learnt |
-| `phase-8` | 24 Nov | 5 | Difficulty by familiarity: typefaces, typed recall, narrowing |
+| `phase-8` | 24 Nov | 6 | Difficulty by familiarity: typefaces, typed recall, narrowing |
 
 The code was written with Claude Code, working from briefs by the author.

@@ -135,14 +135,17 @@ fun VocabPracticeReadingPickerUI(
         val isNarrowed by reviewState.isCurrentPartNarrowed
         LaunchedEffect(reviewState, partEntry, isScreenActive) {
             if (!isScreenActive) return@LaunchedEffect
-            val timeLeft = reviewState.narrowTimeLeft(partEntry) ?: return@LaunchedEffect
+            // A plain copy: reading the delegated state again in finally would give the entry that
+            // cancelled this effect, and credit this part's time to the next one
+            val entry = partEntry
+            val timeLeft = reviewState.narrowTimeLeft(entry) ?: return@LaunchedEffect
             val shownSince = TimeSource.Monotonic.markNow()
             try {
                 delay(timeLeft)
             } finally {
-                reviewState.addTimeOnPart(partEntry, shownSince.elapsedNow())
+                reviewState.addTimeOnPart(entry, shownSince.elapsedNow())
             }
-            reviewState.narrowCurrentPart(partEntry)
+            reviewState.narrowCurrentPart(entry)
         }
 
         // Not the primary colour, which is too close to the error colour to tell apart
