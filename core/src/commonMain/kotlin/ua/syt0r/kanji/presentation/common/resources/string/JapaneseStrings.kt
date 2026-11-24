@@ -339,6 +339,9 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val pickerDialogApply: String = "適用"
     override val onReadingsKatakanaTitle: String = "音読みをカタカナで表示"
     override val onReadingsKatakanaMessage: String = "練習カードで音読みをカタカナで表示します"
+    override val typedRecallKnownTitle: String = "よく知っている読みは入力で答える"
+    override val typedRecallKnownMessage: String =
+        "よく覚えた単語の読みを、選択ではなく入力で答えるよう求めることがあります。"
 }
 
 object JapaneseReminderDialogStrings : ReminderDialogStrings {
@@ -686,6 +689,7 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingCheckButton: String = "確認"
     override val readingTypingNextPartButton: String = "次の部分へ"
     override val readingDontKnowButton: String = "わからない"
+    override val readingTypedRecallLabel: String = "入力: よく覚えている単語です"
     override val readingTypingYourAnswerLabel: String = "回答："
     override val readingTypingCorrectAnswerLabel: String = "正解："
     override val readingWrongPartsTitle: String = "間違えた部分"

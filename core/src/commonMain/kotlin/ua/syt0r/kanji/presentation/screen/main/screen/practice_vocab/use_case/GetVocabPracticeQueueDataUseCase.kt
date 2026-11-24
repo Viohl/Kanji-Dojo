@@ -77,7 +77,8 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                             cardId = wordId,
                             deckId = deckId,
                             showMeaning = configuratedState.readingPicker.showMeaning.value,
-                            answerByTyping = deckId in typedDeckIds
+                            answerByTyping = deckId in typedDeckIds,
+                            typedRecallKnown = configuratedState.readingPicker.typedRecallKnown
                         )
                     }
 

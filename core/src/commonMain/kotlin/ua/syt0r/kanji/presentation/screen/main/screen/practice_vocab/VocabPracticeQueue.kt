@@ -10,11 +10,13 @@ import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.folder_sync.PracticeSessionRecorder
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
+import ua.syt0r.kanji.core.srs.StabilityRamp
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueue
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.isChosen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
@@ -25,6 +27,12 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.Ge
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeSummaryItemUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
 import kotlin.random.Random
+
+/** "Type readings I know well": the chance of typing rises from 0 at 21 days' stability... */
+val TypedRecallFamiliarityRamp = StabilityRamp(lowerDays = 21.0, upperDays = 120.0)
+
+/** ...to this at 120 days. */
+const val MAX_TYPED_RECALL_CHANCE = 0.5
 
 typealias VocabPracticeQueue = PracticeQueue<VocabPracticeQueueState, VocabPracticeQueueItemDescriptor>
 
@@ -102,10 +110,21 @@ class DefaultVocabPracticeQueue(
     ): VocabPracticeQueueState {
         return VocabPracticeQueueState.Review(
             progress = getProgress(),
-            state = item.data.await().toReviewState(coroutineScope),
+            state = item.data.await().toReviewState(coroutineScope, typedRecall = item.isTypedRecall()),
             answers = answers,
             showing = item.showing
         )
+    }
+
+    /**
+     * "Type readings I know well": a reading card in a deck that picks is typed, for this showing,
+     * with a chance that rises with how well it is known. A deck that types is left as it is.
+     */
+    private fun VocabPracticeQueueItem.isTypedRecall(): Boolean {
+        val reading = descriptor as? VocabPracticeQueueItemDescriptor.ReadingPicker ?: return false
+        if (reading.answerByTyping || !reading.typedRecallKnown) return false
+        val chance = MAX_TYPED_RECALL_CHANCE * showing.familiarity(TypedRecallFamiliarityRamp)
+        return isChosen(showing.typedRecallDraw, chance)
     }
 
     override fun getSummaryState(): VocabPracticeQueueState {

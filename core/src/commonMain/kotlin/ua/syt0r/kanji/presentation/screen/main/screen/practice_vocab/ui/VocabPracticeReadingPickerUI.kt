@@ -220,6 +220,15 @@ fun VocabPracticeReadingPickerUI(
         Spacer(modifier = Modifier.weight(1f))
 
         if (reviewState.answerByTyping) {
+            // So that a card typed in a deck that picks doesn't look like a fault
+            if (reviewState.isTypedRecall) {
+                Text(
+                    text = resolveString { vocabPractice.readingTypedRecallLabel },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
             TypedAnswerSection(
                 reviewState = reviewState,
                 onSubmit = onAnswerSelected,

@@ -83,7 +83,10 @@ sealed interface VocabPracticeQueueItemDescriptor {
         override val cardId: Long,
         override val deckId: Long,
         val showMeaning: Boolean,
-        val answerByTyping: Boolean = false
+        /** The deck has "Answer by typing" on: every card is typed. */
+        val answerByTyping: Boolean = false,
+        /** "Type readings I know well": a well-known card may be typed in a deck that picks. */
+        val typedRecallKnown: Boolean = false
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReadingPicker
     }
@@ -128,7 +131,11 @@ sealed interface VocabPracticeItemData {
      */
     val display: OnReadingDisplay
 
-    fun toReviewState(coroutineScope: CoroutineScope): MutableVocabReviewState
+    /**
+     * A new state for one showing. [typedRecall] asks a reading card by typing, for the whole card,
+     * though its deck picks; other kinds of card ignore it.
+     */
+    fun toReviewState(coroutineScope: CoroutineScope, typedRecall: Boolean = false): MutableVocabReviewState
 
     data class Flashcard(
         val reading: FuriganaString,
@@ -143,7 +150,8 @@ sealed interface VocabPracticeItemData {
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            typedRecall: Boolean
         ) = MutableVocabReviewState.Flashcard(
             display.furigana(reading),
             display.furigana(hiddenReading),
@@ -170,13 +178,15 @@ sealed interface VocabPracticeItemData {
         override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            typedRecall: Boolean
         ) = MutableVocabReviewState.Reading(
             revealedReading = revealedReading,
             parts = parts.map { it.copy(answers = it.answers.shuffled()) },
             meaning = meaning,
             showMeaning = showMeaning,
-            answerByTyping = answerByTyping,
+            answerByTyping = answerByTyping || typedRecall,
+            isTypedRecall = typedRecall && !answerByTyping,
             exampleSentence = exampleSentence,
             speechText = speechText,
             kanji = kanji,
@@ -202,7 +212,8 @@ sealed interface VocabPracticeItemData {
         override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            typedRecall: Boolean
         ) = MutableVocabReviewState.Quiz(
             kind = kind,
             promptReading = display.furigana(promptReading),
@@ -230,7 +241,8 @@ sealed interface VocabPracticeItemData {
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            typedRecall: Boolean
         ) = MutableVocabReviewState.Writing(
             meaning = meaning,
             summaryReading = display.furigana(summaryReading),
@@ -290,6 +302,7 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val showMeaning: Boolean,
         override val answerByTyping: Boolean,
+        override val isTypedRecall: Boolean = false,
         override val exampleSentence: VocabExampleSentence?,
         override val speechText: String,
         override val kanji: List<VocabWordKanji>,

@@ -402,6 +402,9 @@ interface SettingsStrings {
 
     val onReadingsKatakanaTitle: String
     val onReadingsKatakanaMessage: String
+
+    val typedRecallKnownTitle: String
+    val typedRecallKnownMessage: String
 }
 
 interface ReminderDialogStrings {
@@ -665,6 +668,7 @@ interface VocabPracticeStrings {
     val readingTypingCheckButton: String
     val readingTypingNextPartButton: String
     val readingDontKnowButton: String
+    val readingTypedRecallLabel: String
     val readingTypingYourAnswerLabel: String
     val readingTypingCorrectAnswerLabel: String
     val readingWrongPartsTitle: String

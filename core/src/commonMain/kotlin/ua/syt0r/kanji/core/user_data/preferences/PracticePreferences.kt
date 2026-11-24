@@ -138,6 +138,12 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val typedRecallKnown: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "typed_recall_known",
+        initialValue = { false }
+    )
+
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "show_pitch_accent",

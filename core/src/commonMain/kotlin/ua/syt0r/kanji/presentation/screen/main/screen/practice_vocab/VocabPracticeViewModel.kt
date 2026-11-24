@@ -100,7 +100,8 @@ class VocabPracticeViewModel(
                             .initialChoice(sessionDeckIds, typedDeckIds)
                     ),
                     sessionDeckIds = sessionDeckIds,
-                    savedTypedDeckIds = typedDeckIds
+                    savedTypedDeckIds = typedDeckIds,
+                    typedRecallKnown = practicePreferences.typedRecallKnown.get()
                 ),
                 writing = VocabPracticeConfiguration.Writing(
                     showKanaReading = mutableStateOf(

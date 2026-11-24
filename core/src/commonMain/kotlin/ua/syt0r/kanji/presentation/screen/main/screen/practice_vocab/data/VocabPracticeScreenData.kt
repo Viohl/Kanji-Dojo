@@ -51,7 +51,9 @@ sealed interface VocabPracticeConfiguration {
         val showMeaning: MutableState<Boolean>,
         val typing: MutableState<TypingChoice>,
         val sessionDeckIds: Set<Long>,
-        val savedTypedDeckIds: Set<Long>
+        val savedTypedDeckIds: Set<Long>,
+        /** "Type readings I know well", from Settings. */
+        val typedRecallKnown: Boolean = false
     ) : VocabPracticeConfiguration {
 
         /** Whether the decks of this practice disagree about typing when it is opened. */
@@ -112,6 +114,9 @@ sealed interface VocabReviewState {
         val showMeaning: Boolean
         val partCount: Int
         val answerByTyping: Boolean
+
+        /** Asked by typing because the word is well known, in a deck that doesn't type. */
+        val isTypedRecall: Boolean
 
         /** A typed answer is on show, and the next part waits to be asked for. */
         val isAwaitingNextPart: State<Boolean>

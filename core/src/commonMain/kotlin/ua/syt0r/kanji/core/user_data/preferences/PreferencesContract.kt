@@ -115,6 +115,12 @@ interface PreferencesContract {
         /** Practice cards show on readings in katakana. Display only: stored readings stay in hiragana. */
         val onReadingsInKatakana: SuspendedProperty<Boolean>
 
+        /**
+         * Reading cards in decks without typing are sometimes asked by typing, more often the better
+         * the word is known.
+         */
+        val typedRecallKnown: SuspendedProperty<Boolean>
+
     }
 
 }
