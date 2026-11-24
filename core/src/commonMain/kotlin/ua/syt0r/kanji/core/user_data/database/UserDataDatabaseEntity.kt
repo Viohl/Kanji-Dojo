@@ -93,6 +93,8 @@ data class ReviewAnswerItem(
     val correctAnswer: String,
     val answerDuration: Duration,
     val mode: ReviewAnswerMode,
+    /** Some of the part's options had faded before it was answered. */
+    val narrowed: Boolean = false,
 )
 
 /** A whole `review_answer` row. */
@@ -105,7 +107,8 @@ data class ReviewAnswerRow(
     val correctAnswer: String?,
     val answerMs: Long?,
     val partIndex: Long,
-    val answerMode: String
+    val answerMode: String,
+    val narrowed: Boolean = false
 )
 
 /** An answer logged as different from the correct one; a typed one may still be right. */

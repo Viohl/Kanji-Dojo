@@ -66,6 +66,9 @@ fun SessionDetails(
                                 if (review.wrongParts.isNotEmpty()) {
                                     Text(strings.wrongParts(review.wrongParts), style = MaterialTheme.typography.bodySmall)
                                 }
+                                if (review.narrowedParts.isNotEmpty()) {
+                                    Text(strings.narrowedParts(review.narrowedParts), style = MaterialTheme.typography.bodySmall)
+                                }
                                 if (review.strokeMistakes > 0) {
                                     Text(strings.strokeMistakes(review.strokeMistakes), style = MaterialTheme.typography.bodySmall)
                                 }

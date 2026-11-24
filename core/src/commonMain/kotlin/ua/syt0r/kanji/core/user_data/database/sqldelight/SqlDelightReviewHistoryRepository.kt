@@ -48,7 +48,8 @@ class SqlDelightReviewHistoryRepository(
                     correct_answer = answer.correctAnswer,
                     answer_ms = answer.answerDuration.inWholeMilliseconds,
                     part_index = answer.partIndex.toLong(),
-                    answer_mode = answer.mode.dbValue
+                    answer_mode = answer.mode.dbValue,
+                    narrowed = if (answer.narrowed) 1L else 0L
                 )
             }
         }
@@ -123,7 +124,8 @@ class SqlDelightReviewHistoryRepository(
                     correctAnswer = it.correct_answer,
                     answerMs = it.answer_ms,
                     partIndex = it.part_index,
-                    answerMode = it.answer_mode
+                    answerMode = it.answer_mode,
+                    narrowed = it.narrowed != 0L
                 )
             }
     }

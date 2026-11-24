@@ -23,6 +23,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabR
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeReadingDataUseCase
 import java.lang.reflect.Proxy
 import kotlin.test.BeforeTest
+import kotlin.time.Duration.Companion.seconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -237,6 +238,39 @@ class VocabReadingDataUseCaseTest {
         assertTrue(parts[1].answers.contains("ぶん"))
         assertFalse(parts[1].answers.contains("しち"))
         assertFalse(parts[1].answers.contains("とん"))
+    }
+
+    @Test
+    fun aPastWrongChoiceRanksFirstAndSoNeverFades() {
+        wrongAnswers = listOf(WrongReviewAnswer("質", "しち", "しつ"))
+        val data = assertIs<VocabPracticeItemData.Reading>(
+            runBlocking {
+                useCase(
+                    VocabPracticeQueueItemDescriptor.ReadingPicker(
+                        4, 1, showMeaning = false, narrowOptionsAfter = 6.seconds
+                    )
+                )
+            }
+        )
+        val part = data.parts[0]
+        assertEquals("しち", part.rankedDistractors.first())
+        assertEquals(part.answers.toSet(), part.rankedDistractors.toSet() + part.correctAnswer)
+        assertFalse("しち" in part.narrowedAway)
+        assertFalse(part.correctAnswer in part.narrowedAway)
+        assertEquals(part.rankedDistractors.size / 2, part.narrowedAway.size)
+        assertEquals(6.seconds, data.narrowOptionsAfter)
+
+        // Typing never narrows
+        val typed = assertIs<VocabPracticeItemData.Reading>(
+            runBlocking {
+                useCase(
+                    VocabPracticeQueueItemDescriptor.ReadingPicker(
+                        4, 1, showMeaning = false, answerByTyping = true, narrowOptionsAfter = 6.seconds
+                    )
+                )
+            }
+        )
+        assertEquals(null, typed.narrowOptionsAfter)
     }
 
     @Test

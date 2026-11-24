@@ -121,6 +121,9 @@ interface PreferencesContract {
          */
         val typedRecallKnown: SuspendedProperty<Boolean>
 
+        /** "Narrow the options after a pause" in the multiple-choice reading picker. */
+        val narrowOptionsDelay: SuspendedProperty<PreferencesNarrowOptionsDelay>
+
     }
 
 }
@@ -130,6 +133,11 @@ interface PreferencesContract {
  * `vary_card_typeface`, becomes [EveryCard] when on and [Off] when off.
  */
 enum class PreferencesCardTypefaceMode { Off, EveryCard, MoreAsILearn }
+
+/** How long the reading picker waits before half the wrong options fade; [Off] never. */
+enum class PreferencesNarrowOptionsDelay(val seconds: Int?) {
+    Off(null), Seconds6(6), Seconds10(10), Seconds15(15), Seconds20(20)
+}
 
 enum class PreferencesNewCardsOrder { First, Last, Mixed }
 enum class PreferencesLetterPracticeType { Writing, Reading }

@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
@@ -86,7 +87,9 @@ sealed interface VocabPracticeQueueItemDescriptor {
         /** The deck has "Answer by typing" on: every card is typed. */
         val answerByTyping: Boolean = false,
         /** "Type readings I know well": a well-known card may be typed in a deck that picks. */
-        val typedRecallKnown: Boolean = false
+        val typedRecallKnown: Boolean = false,
+        /** "Narrow the options after a pause", or null when off. */
+        val narrowOptionsAfter: Duration? = null
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReadingPicker
     }
@@ -175,7 +178,9 @@ sealed interface VocabPracticeItemData {
         val speechText: String,
         val kanji: List<VocabWordKanji>,
         val vocabReference: InfoScreenData.Vocab,
-        override val display: OnReadingDisplay = OnReadingDisplay.AsStored
+        override val display: OnReadingDisplay = OnReadingDisplay.AsStored,
+        /** "Narrow the options after a pause", or null when off. Multiple choice only. */
+        val narrowOptionsAfter: Duration? = null
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope,
@@ -187,6 +192,7 @@ sealed interface VocabPracticeItemData {
             showMeaning = showMeaning,
             answerByTyping = answerByTyping || typedRecall,
             isTypedRecall = typedRecall && !answerByTyping,
+            narrowOptionsAfter = narrowOptionsAfter.takeUnless { answerByTyping || typedRecall },
             exampleSentence = exampleSentence,
             speechText = speechText,
             kanji = kanji,
@@ -307,7 +313,8 @@ sealed interface MutableVocabReviewState {
         override val speechText: String,
         override val kanji: List<VocabWordKanji>,
         override val vocabReference: InfoScreenData.Vocab,
-        private val display: OnReadingDisplay = OnReadingDisplay.AsStored
+        private val display: OnReadingDisplay = OnReadingDisplay.AsStored,
+        override val narrowOptionsAfter: Duration? = null
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
@@ -370,6 +377,39 @@ sealed interface MutableVocabReviewState {
             )
         }
 
+        private val _partEntry = mutableStateOf(0)
+        override val partEntry: State<Int> = _partEntry
+        private val _isCurrentPartNarrowed = mutableStateOf(false)
+        override val isCurrentPartNarrowed: State<Boolean> = _isCurrentPartNarrowed
+        private var timeOnCurrentPart: Duration = Duration.ZERO
+
+        private fun isAsking(entry: Int): Boolean =
+            entry == _partEntry.value && !isRevealed.value && !isAwaitingNextPart.value
+
+        override fun narrowTimeLeft(entry: Int): Duration? {
+            val after = narrowOptionsAfter ?: return null
+            if (!isAsking(entry) || _isCurrentPartNarrowed.value) return null
+            return (after - timeOnCurrentPart).coerceAtLeast(Duration.ZERO)
+        }
+
+        override fun addTimeOnPart(entry: Int, time: Duration) {
+            if (entry == _partEntry.value) timeOnCurrentPart += time
+        }
+
+        override fun narrowCurrentPart(entry: Int) {
+            if (narrowOptionsAfter == null || !isAsking(entry)) return
+            // Nothing would fade with a single wrong option, so nothing counts as narrowed
+            if (currentPart.value.narrowedAway.isEmpty()) return
+            _isCurrentPartNarrowed.value = true
+        }
+
+        /** The next part (or the same one, after an undo) is asked from scratch, with every option. */
+        private fun startPartTimer() {
+            timeOnCurrentPart = Duration.ZERO
+            _isCurrentPartNarrowed.value = false
+            _partEntry.value += 1
+        }
+
         /** Answers the part being asked. Returns the answer, or null if none is being asked. */
         fun answerCurrentPart(answer: String): VocabReadingPartAnswer? {
             if (isRevealed.value || isAwaitingNextPart.value) return null
@@ -386,9 +426,12 @@ sealed interface MutableVocabReviewState {
             return addAnswer(VocabReadingPartAnswer(currentPart.value, "", false, dontKnow = true))
         }
 
-        private fun addAnswer(partAnswer: VocabReadingPartAnswer): VocabReadingPartAnswer {
+        private fun addAnswer(answer: VocabReadingPartAnswer): VocabReadingPartAnswer {
+            val partAnswer = answer.copy(narrowed = _isCurrentPartNarrowed.value)
             partAnswers.value += partAnswer
             isAwaitingNextPart.value = answerByTyping && !isRevealed.value
+            // The last part's options stay as they were, faded ones included, once revealed
+            if (!isRevealed.value) startPartTimer()
             return partAnswer
         }
 
@@ -397,6 +440,7 @@ sealed interface MutableVocabReviewState {
             if (partAnswers.value.isEmpty()) return false
             partAnswers.value = partAnswers.value.dropLast(1)
             isAwaitingNextPart.value = false
+            startPartTimer()
             return true
         }
 

@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
@@ -88,7 +89,9 @@ fun PracticeAnswerButtonsRow(
     answers: PracticeAnswers,
     enableKeyboardControls: Boolean = true,
     onClick: (PracticeAnswer) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Outlines Hard as a suggestion. It changes nothing else: every button works as usual. */
+    highlightHard: Boolean = false
 ) {
 
     val keyboardControlsModifier = if (enableKeyboardControls) {
@@ -135,7 +138,8 @@ fun PracticeAnswerButtonsRow(
                 label = resolveString { commonPractice.hardButton },
                 interval = answers.hard.srsAnswer.card.interval,
                 onClick = { onClick(answers.hard) },
-                color = MaterialTheme.extraColorScheme.due
+                color = MaterialTheme.extraColorScheme.due,
+                highlighted = highlightHard
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.goodButton },
@@ -156,7 +160,8 @@ fun PracticeAnswerButtonsRow(
 
 data class ExpandableVocabPracticeAnswersRowState(
     val answers: PracticeAnswers,
-    val showButton: Boolean
+    val showButton: Boolean,
+    val highlightHard: Boolean = false
 )
 
 @Composable
@@ -179,6 +184,7 @@ fun ExpandablePracticeAnswerButtonsRow(
             answers = data.answers,
             onClick = onClick,
             enableKeyboardControls = data.showButton,
+            highlightHard = data.highlightHard,
             modifier = Modifier.graphicsLayer { translationY = size.height * offset.value },
         )
 
@@ -251,13 +257,19 @@ fun RowScope.SrsAnswerButton(
     label: String,
     interval: Duration,
     color: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    /** A suggestion: an outline in the button's own colour, drawn inside it so nothing moves. */
+    highlighted: Boolean = false
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(0.dp),
         modifier = Modifier
             .weight(1f)
+            .then(
+                if (highlighted) Modifier.border(2.dp, color, MaterialTheme.shapes.medium)
+                else Modifier
+            )
             .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)

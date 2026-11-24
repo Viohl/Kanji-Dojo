@@ -92,7 +92,9 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 compoundIndex = index,
                 text = compound.text,
                 correctAnswer = correctAnswer,
-                answers = (listOf(correctAnswer) + distractors).shuffled()
+                answers = (listOf(correctAnswer) + distractors).shuffled(),
+                // Most believable first, as generated: what fades on narrowing is taken from the end
+                rankedDistractors = distractors
             )
         }
 
@@ -107,7 +109,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             kanji = kanjiLoader.load(card.kanjiReading),
             vocabReference = card.toInfoScreenData(),
             // After the parts and their options, which never depend on it
-            display = displayLoader.load(revealedReading)
+            display = displayLoader.load(revealedReading),
+            narrowOptionsAfter = descriptor.narrowOptionsAfter.takeUnless { descriptor.answerByTyping }
         )
     }
 

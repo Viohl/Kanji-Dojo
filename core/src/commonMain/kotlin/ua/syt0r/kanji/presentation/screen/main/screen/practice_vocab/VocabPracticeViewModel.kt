@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
@@ -101,7 +102,8 @@ class VocabPracticeViewModel(
                     ),
                     sessionDeckIds = sessionDeckIds,
                     savedTypedDeckIds = typedDeckIds,
-                    typedRecallKnown = practicePreferences.typedRecallKnown.get()
+                    typedRecallKnown = practicePreferences.typedRecallKnown.get(),
+                    narrowOptionsAfter = practicePreferences.narrowOptionsDelay.get().seconds?.seconds
                 ),
                 writing = VocabPracticeConfiguration.Writing(
                     showKanaReading = mutableStateOf(
@@ -171,7 +173,8 @@ class VocabPracticeViewModel(
                 chosenAnswer = partAnswer.answer.takeUnless { partAnswer.dontKnow },
                 correctAnswer = partAnswer.part.correctAnswer,
                 partIndex = currentState.partAnswers.value.lastIndex,
-                mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick
+                mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick,
+                narrowed = partAnswer.narrowed
             )
         )
     }

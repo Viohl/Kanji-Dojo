@@ -58,6 +58,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import ua.syt0r.kanji.presentation.common.LocalScreenIsActive
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.suggestsHardAfterNarrowing
+import kotlin.time.TimeSource
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.ReadingDiffCharacter
 import ua.syt0r.kanji.core.japanese.diffTypedReading
@@ -82,6 +87,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabR
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
 
 private const val NEXT_PART_TAP_DELAY_MS = 300L
+private const val FADED_OPTION_ALPHA = 0.2f
 
 @Composable
 fun VocabPracticeReadingPickerUI(
@@ -120,6 +126,23 @@ fun VocabPracticeReadingPickerUI(
         LaunchedEffect(reviewState, currentPartIndex) {
             delay(NEXT_PART_TAP_DELAY_MS)
             acceptsTaps = true
+        }
+
+        // "Narrow the options after a pause": each part's timer runs from zero while its options are
+        // on show with the screen in front, and stops in the background or under an info screen
+        val isScreenActive by LocalScreenIsActive.current
+        val partEntry by reviewState.partEntry
+        val isNarrowed by reviewState.isCurrentPartNarrowed
+        LaunchedEffect(reviewState, partEntry, isScreenActive) {
+            if (!isScreenActive) return@LaunchedEffect
+            val timeLeft = reviewState.narrowTimeLeft(partEntry) ?: return@LaunchedEffect
+            val shownSince = TimeSource.Monotonic.markNow()
+            try {
+                delay(timeLeft)
+            } finally {
+                reviewState.addTimeOnPart(partEntry, shownSince.elapsedNow())
+            }
+            reviewState.narrowCurrentPart(partEntry)
         }
 
         // Not the primary colour, which is too close to the error colour to tell apart
@@ -253,11 +276,14 @@ fun VocabPracticeReadingPickerUI(
                     ) {
 
                         rowAnswers.forEach { answer ->
+                            // Faded in place: nothing moves, and a tap on it does nothing
+                            val isFaded = isNarrowed && answer in currentPart.narrowedAway
                             ReadingAnswerButton(
                                 answer = answer,
                                 shownAnswer = reviewState.shownAnswer(currentPart, answer),
                                 selectedAnswer = selectedAnswer,
-                                enabled = !isRevealed && acceptsTaps,
+                                faded = isFaded,
+                                enabled = !isRevealed && acceptsTaps && !isFaded,
                                 onClick = { onAnswerSelected(answer) },
                                 modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
                             )
@@ -282,6 +308,18 @@ fun VocabPracticeReadingPickerUI(
             }
         }
 
+        // Only a suggestion: every grade button stays as it is and nothing is pressed
+        val suggestsHard = isRevealed && suggestsHardAfterNarrowing(partAnswers)
+        if (suggestsHard) {
+            Text(
+                text = resolveString { vocabPractice.readingNarrowedSuggestion },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+        }
+
         val updatedState = rememberUpdatedState(reviewState to answers)
 
         ExpandablePracticeAnswerButtonsRow(
@@ -290,7 +328,9 @@ fun VocabPracticeReadingPickerUI(
                     val (state, updatedAnswers) = updatedState.value
                     ExpandableVocabPracticeAnswersRowState(
                         answers = updatedAnswers,
-                        showButton = state.isRevealed.value
+                        showButton = state.isRevealed.value,
+                        highlightHard = state.isRevealed.value &&
+                                suggestsHardAfterNarrowing(state.partAnswers.value)
                     )
                 }
             },
@@ -471,8 +511,12 @@ private fun ReadingAnswerButton(
     selectedAnswer: SelectedReadingAnswer?,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    faded: Boolean = false
 ) {
+
+    // Opacity only, which never changes the layout
+    val alpha by animateFloatAsState(if (faded) FADED_OPTION_ALPHA else 1f)
 
     val (textColor, containerColor) = MaterialTheme.run {
         when {
@@ -499,7 +543,7 @@ private fun ReadingAnswerButton(
             disabledContainerColor = containerColor
         ),
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier.graphicsLayer { this.alpha = alpha }
     ) {
         Text(text = shownAnswer, style = MaterialTheme.typography.titleMedium)
     }

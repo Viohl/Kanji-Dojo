@@ -192,6 +192,23 @@ class PracticeQueueTest {
     }
 
     @Test
+    fun narrowingIsLoggedPerPart(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a"))
+            currentReview()
+            queue.recordPartAnswer(PracticePartAnswer("質", "しつ", "しつ", 0, narrowed = true))
+            queue.recordPartAnswer(PracticePartAnswer("問", "もん", "もん", 1))
+            grade { hard }
+            assertEquals(
+                listOf("0|1", "1|0"),
+                driver.queryList("SELECT part_index, narrowed FROM review_answer ORDER BY part_index;") {
+                    "${it.getLong(0)}|${it.getLong(1)}"
+                }
+            )
+        }
+    }
+
+    @Test
     fun showingIsDrawnOncePerShowing(): Unit = runBlocking {
         fixture.apply {
             queue.initialize(listOf("a", "b"))

@@ -144,6 +144,12 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val narrowOptionsDelay: SuspendedProperty<PreferencesNarrowOptionsDelay> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesNarrowOptionsDelay>(),
+        key = "narrow_options_delay",
+        initialValue = { PreferencesNarrowOptionsDelay.Off }
+    )
+
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "show_pitch_accent",

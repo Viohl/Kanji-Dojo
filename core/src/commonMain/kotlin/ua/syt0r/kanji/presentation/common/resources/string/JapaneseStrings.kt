@@ -290,6 +290,7 @@ object JapaneseStatsStrings : StatsStrings {
         when (it) { 1 -> "もう一度"; 2 -> "難しい"; 3 -> "普通"; else -> "簡単" }
     }
     override val wrongParts: (List<String>) -> String = { "間違い: ${it.joinToString("、")}" }
+    override val narrowedParts: (List<String>) -> String = { "選択肢が絞られた後: ${it.joinToString("、")}" }
     override val strokeMistakes: (Int) -> String = { "画の間違い${it}回" }
     override val answerSeconds: (Long) -> String = { "${it / 1000}.${(it % 1000) / 100}秒" }
 }
@@ -342,6 +343,10 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val typedRecallKnownTitle: String = "よく知っている読みは入力で答える"
     override val typedRecallKnownMessage: String =
         "よく覚えた単語の読みを、選択ではなく入力で答えるよう求めることがあります。"
+    override val narrowOptionsTitle: String = "しばらくしたら選択肢を絞る"
+    override val narrowOptionsMessage: String = "時間内に答えなかった場合、間違った読みの半分が薄くなります。"
+    override val narrowOptionsOff: String = "オフ"
+    override val narrowOptionsSeconds: (Int) -> String = { "${it}秒" }
 }
 
 object JapaneseReminderDialogStrings : ReminderDialogStrings {
@@ -690,6 +695,7 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingNextPartButton: String = "次の部分へ"
     override val readingDontKnowButton: String = "わからない"
     override val readingTypedRecallLabel: String = "入力: よく覚えている単語です"
+    override val readingNarrowedSuggestion: String = "選択肢が絞られた後に答えました"
     override val readingTypingYourAnswerLabel: String = "回答："
     override val readingTypingCorrectAnswerLabel: String = "正解："
     override val readingWrongPartsTitle: String = "間違えた部分"

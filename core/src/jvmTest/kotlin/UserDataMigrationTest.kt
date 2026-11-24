@@ -328,6 +328,7 @@ class UserDataMigrationTest {
             "DROP TABLE item_flag;",
             "DROP TABLE claude_note_seen;",
             "DROP TABLE suspended_sentence;",
+            "ALTER TABLE review_answer DROP COLUMN narrowed;",
             "PRAGMA user_version = 15;",
             "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);"
         )
@@ -336,7 +337,7 @@ class UserDataMigrationTest {
 
         UserDataDatabase.Schema.migrate(driver, 15, currentVersion, *realMigrationHooks())
 
-        assertEquals(17, driver.userVersion())
+        assertEquals(currentVersion, driver.userVersion())
         assertEquals(freshSchemaShape(), driver.schemaShape())
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM letter_deck;"))
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
@@ -348,12 +349,16 @@ class UserDataMigrationTest {
     fun suspendedSentenceTableIsAddedByTheStepFrom16() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         UserDataDatabase.Schema.create(driver)
-        driver.execAll("DROP TABLE suspended_sentence;", "PRAGMA user_version = 16;")
+        driver.execAll(
+            "DROP TABLE suspended_sentence;",
+            "ALTER TABLE review_answer DROP COLUMN narrowed;",
+            "PRAGMA user_version = 16;"
+        )
         driver.insertCard("日", 0, lapses = 1)
 
         UserDataDatabase.Schema.migrate(driver, 16, currentVersion, *realMigrationHooks())
 
-        assertEquals(17, driver.userVersion())
+        assertEquals(currentVersion, driver.userVersion())
         assertEquals(freshSchemaShape(), driver.schemaShape())
         assertEquals(1, driver.queryLong("SELECT COUNT(*) FROM fsrs_card;"))
         val queries = UserDataDatabase(driver).userDataQueries
@@ -499,6 +504,36 @@ class UserDataMigrationTest {
         const val RECOUNT_VERSION = 14L
         const val ANSWER_PARTS_VERSION = 15L
         const val KD_TEST_DB_VARIABLE = "KD_TEST_DB"
+    }
+
+    @Test
+    fun narrowedColumnIsAddedByTheStepFrom17AndOlderRowsAreZero() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        UserDataDatabase.Schema.create(driver)
+        driver.execAll(
+            "ALTER TABLE review_answer DROP COLUMN narrowed;",
+            "PRAGMA user_version = 17;",
+            """
+            INSERT INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode)
+            VALUES (1000, '12', 11, '問', 'もう', 'もん', 1500, 0, 'pick'), (1000, '12', 11, '質', 'しつ', 'しつ', 900, 1, 'typed');
+            """
+        )
+
+        UserDataDatabase.Schema.migrate(driver, 17, currentVersion, *realMigrationHooks())
+
+        assertEquals(18, currentVersion)
+        assertEquals(18, driver.userVersion())
+        assertEquals(freshSchemaShape(), driver.schemaShape())
+        assertEquals(
+            listOf("0|問|0", "1|質|0"),
+            driver.queryList("SELECT part_index, tested_part, narrowed FROM review_answer ORDER BY part_index;") {
+                "${it.getLong(0)}|${it.getString(1)}|${it.getLong(2)}"
+            }
+        )
+
+        // New rows record it
+        UserDataDatabase(driver).userDataQueries.upsertReviewAnswer(2000, "12", 11, "問", "もん", "もん", 700, 0, "pick", 1)
+        assertEquals(1, driver.queryLong("SELECT narrowed FROM review_answer WHERE timestamp = 2000;"))
     }
 
 }

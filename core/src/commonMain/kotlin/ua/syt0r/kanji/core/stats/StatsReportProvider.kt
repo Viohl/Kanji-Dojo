@@ -139,6 +139,10 @@ class StatsReportProvider(
                     .filter { it.chosenAnswer == null || it.chosenAnswer != it.correctAnswer }
                     .map { it.testedPart ?: it.correctAnswer ?: "" }
                     .filter { it.isNotEmpty() },
+                narrowedParts = parts
+                    .filter { it.narrowed }
+                    .map { it.testedPart ?: it.correctAnswer ?: "" }
+                    .filter { it.isNotEmpty() },
                 answerMs = loggedMs ?: review.duration.inWholeMilliseconds,
                 strokeMistakes = review.mistakes
             )
@@ -152,6 +156,8 @@ data class SessionReview(
     val practiceType: Long,
     val grade: Int,
     val wrongParts: List<String>,
+    /** Parts answered after their options had narrowed. */
+    val narrowedParts: List<String> = emptyList(),
     val answerMs: Long,
     /** Writing practice records stroke mistakes rather than wrong parts. */
     val strokeMistakes: Int

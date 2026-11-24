@@ -1,0 +1,6 @@
+PRAGMA user_version = 18;
+
+-- "Narrow the options after a pause": whether half the wrong options of a part had faded before it
+-- was answered. Rows from before are 0.
+
+ALTER TABLE review_answer ADD COLUMN narrowed INTEGER NOT NULL DEFAULT 0;

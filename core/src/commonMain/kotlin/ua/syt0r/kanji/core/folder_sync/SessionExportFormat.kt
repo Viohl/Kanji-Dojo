@@ -110,6 +110,7 @@ fun buildSessionFileContent(
                         put("answer_ms", answer.answerMs)
                         put("part_index", answer.partIndex)
                         put("answer_mode", answer.answerMode)
+                        put("narrowed", answer.narrowed)
                     }
                 )
             }

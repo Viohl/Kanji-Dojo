@@ -53,7 +53,9 @@ sealed interface VocabPracticeConfiguration {
         val sessionDeckIds: Set<Long>,
         val savedTypedDeckIds: Set<Long>,
         /** "Type readings I know well", from Settings. */
-        val typedRecallKnown: Boolean = false
+        val typedRecallKnown: Boolean = false,
+        /** "Narrow the options after a pause", from Settings; null when off. */
+        val narrowOptionsAfter: Duration? = null
     ) : VocabPracticeConfiguration {
 
         /** Whether the decks of this practice disagree about typing when it is opened. */
@@ -120,6 +122,27 @@ sealed interface VocabReviewState {
 
         /** A typed answer is on show, and the next part waits to be asked for. */
         val isAwaitingNextPart: State<Boolean>
+
+        /** "Narrow the options after a pause": the pause, or null when this card's options never narrow. */
+        val narrowOptionsAfter: Duration?
+
+        /**
+         * Counts each time a part starts being asked, after an answer or an undo. The part's timer
+         * runs from zero for each.
+         */
+        val partEntry: State<Int>
+
+        /** The options of the part being asked have narrowed: [VocabReadingPart.narrowedAway] are faded. */
+        val isCurrentPartNarrowed: State<Boolean>
+
+        /** How long is left before the options of the part asked at [entry] narrow; null if they never will. */
+        fun narrowTimeLeft(entry: Int): Duration?
+
+        /** Adds [time] the options of the part asked at [entry] were on show, with the app in front. */
+        fun addTimeOnPart(entry: Int, time: Duration)
+
+        /** Narrows the options of the part asked at [entry], if it is still being asked. */
+        fun narrowCurrentPart(entry: Int)
 
         /** The part being asked, or the last one once all are answered. */
         val currentPart: State<VocabReadingPart>
@@ -201,15 +224,45 @@ data class VocabReadingPart(
     val compoundIndex: Int,
     val text: String,
     val correctAnswer: String,
-    val answers: List<String>
-)
+    /** The options, in the order shown. */
+    val answers: List<String>,
+    /** The wrong options, most believable first, as the distractors were chosen. */
+    val rankedDistractors: List<String> = answers.filter { it != correctAnswer }
+) {
+
+    /**
+     * The options that fade when the options narrow: half the wrong ones, rounded down, taken from
+     * the least believable end, so the most believable stay. Never the correct one.
+     */
+    val narrowedAway: Set<String> by lazy {
+        val wrong = answers.filter { it != correctAnswer }.distinct()
+        val ranked = wrong.sortedBy { option ->
+            rankedDistractors.indexOf(option).let { if (it == -1) Int.MAX_VALUE else it }
+        }
+        narrowedAwayOptions(ranked)
+    }
+
+}
+
+/** Half of [rankedWrong], rounded down, from its end: the least believable wrong options. */
+fun narrowedAwayOptions(rankedWrong: List<String>): Set<String> =
+    rankedWrong.takeLast(rankedWrong.size / 2).toSet()
+
+/**
+ * The grade to suggest on reveal: Hard, when every part was answered correctly and at least one
+ * only after its options had narrowed. Only a highlight: nothing is pressed or held back.
+ */
+fun suggestsHardAfterNarrowing(answers: List<VocabReadingPartAnswer>): Boolean =
+    answers.isNotEmpty() && answers.all { it.isCorrect } && answers.any { it.narrowed }
 
 data class VocabReadingPartAnswer(
     val part: VocabReadingPart,
     /** What was picked or typed; empty when [dontKnow]. */
     val answer: String,
     val isCorrect: Boolean,
-    val dontKnow: Boolean = false
+    val dontKnow: Boolean = false,
+    /** Some of the part's options had faded before it was answered. */
+    val narrowed: Boolean = false
 )
 
 enum class VocabReadingPartMark { Current, Right, Wrong }

@@ -85,7 +85,9 @@ data class PracticePartAnswer(
     val chosenAnswer: String?,
     val correctAnswer: String,
     val partIndex: Int = 0,
-    val mode: ReviewAnswerMode = ReviewAnswerMode.Pick
+    val mode: ReviewAnswerMode = ReviewAnswerMode.Pick,
+    /** Some of the part's options had faded before it was answered. */
+    val narrowed: Boolean = false
 )
 
 data class PracticeQueueProgress(
@@ -214,7 +216,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             chosenAnswer = answer.chosenAnswer,
             correctAnswer = answer.correctAnswer,
             answerDuration = now - answerTimerStartInstant,
-            mode = answer.mode
+            mode = answer.mode,
+            narrowed = answer.narrowed
         )
         answerTimerStartInstant = now
     }

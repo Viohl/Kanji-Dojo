@@ -1,4 +1,4 @@
-PRAGMA user_version = 17;
+PRAGMA user_version = 18;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -290,12 +290,13 @@ CREATE TABLE IF NOT EXISTS review_answer (
     answer_ms INTEGER,              -- part 0: from the card appearing; later: from the previous part's answer
     part_index INTEGER NOT NULL DEFAULT 0,
     answer_mode TEXT NOT NULL DEFAULT 'pick',   -- 'pick' or 'typed'
+    narrowed INTEGER NOT NULL DEFAULT 0,        -- 1: some options had faded before the answer
     PRIMARY KEY (timestamp, key, practice_type, part_index)
 );
 
 upsertReviewAnswer:
-INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode, narrowed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 getWrongReviewAnswers:
 SELECT tested_part, chosen_answer, correct_answer

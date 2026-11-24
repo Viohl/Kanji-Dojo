@@ -299,6 +299,7 @@ object EnglishStatsStrings : StatsStrings {
         when (it) { 1 -> "Again"; 2 -> "Hard"; 3 -> "Good"; else -> "Easy" }
     }
     override val wrongParts: (List<String>) -> String = { "Wrong: ${it.joinToString(", ")}" }
+    override val narrowedParts: (List<String>) -> String = { "After the options narrowed: ${it.joinToString(", ")}" }
     override val strokeMistakes: (Int) -> String = { "$it stroke mistakes" }
     override val answerSeconds: (Long) -> String = { "${it / 1000}.${(it % 1000) / 100} s" }
 }
@@ -350,6 +351,10 @@ object EnglishSettingsStrings : SettingsStrings {
     override val typedRecallKnownTitle: String = "Type readings I know well"
     override val typedRecallKnownMessage: String =
         "Sometimes asks for the reading of a well-known word by typing instead of choosing."
+    override val narrowOptionsTitle: String = "Narrow the options after a pause"
+    override val narrowOptionsMessage: String = "If you haven't answered in time, half the wrong readings fade out."
+    override val narrowOptionsOff: String = "Off"
+    override val narrowOptionsSeconds: (Int) -> String = { "$it s" }
 }
 
 object EnglishReminderDialogStrings : ReminderDialogStrings {
@@ -713,6 +718,7 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingNextPartButton: String = "Next part"
     override val readingDontKnowButton: String = "Don't know"
     override val readingTypedRecallLabel: String = "Typed: you know this one well"
+    override val readingNarrowedSuggestion: String = "Answered after the options narrowed"
     override val readingTypingYourAnswerLabel: String = "You: "
     override val readingTypingCorrectAnswerLabel: String = "Correct: "
     override val readingWrongPartsTitle: String = "Parts you got wrong"

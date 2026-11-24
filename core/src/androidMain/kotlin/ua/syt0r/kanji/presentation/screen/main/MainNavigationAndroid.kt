@@ -1,5 +1,9 @@
 package ua.syt0r.kanji.presentation.screen.main
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import ua.syt0r.kanji.presentation.common.LocalScreenIsActive
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -134,11 +138,18 @@ private class AndroidMainNavigationState(
                     }
                 )
             },
-            content = {
-                val destination = getDestination(it)
+            content = { entry ->
+                val destination = getDestination(entry)
                 _currentDestination.value = destination
-                Box(modifier = Modifier.fillMaxSize()) {
-                    destination.Content(this@AndroidMainNavigationState)
+                // Resumed only while in front: not in the background, nor under another screen
+                val lifecycleState = entry.lifecycle.currentStateFlow.collectAsState()
+                val isActive = remember(entry) {
+                    derivedStateOf { lifecycleState.value.isAtLeast(Lifecycle.State.RESUMED) }
+                }
+                CompositionLocalProvider(LocalScreenIsActive provides isActive) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        destination.Content(this@AndroidMainNavigationState)
+                    }
                 }
             }
         )

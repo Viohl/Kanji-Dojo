@@ -351,6 +351,7 @@ interface StatsStrings {
     val sessionDetailsClose: String
     val gradeLabel: (Int) -> String
     val wrongParts: (List<String>) -> String
+    val narrowedParts: (List<String>) -> String
     val strokeMistakes: (Int) -> String
     val answerSeconds: (Long) -> String
 }
@@ -405,6 +406,11 @@ interface SettingsStrings {
 
     val typedRecallKnownTitle: String
     val typedRecallKnownMessage: String
+
+    val narrowOptionsTitle: String
+    val narrowOptionsMessage: String
+    val narrowOptionsOff: String
+    val narrowOptionsSeconds: (Int) -> String
 }
 
 interface ReminderDialogStrings {
@@ -669,6 +675,7 @@ interface VocabPracticeStrings {
     val readingTypingNextPartButton: String
     val readingDontKnowButton: String
     val readingTypedRecallLabel: String
+    val readingNarrowedSuggestion: String
     val readingTypingYourAnswerLabel: String
     val readingTypingCorrectAnswerLabel: String
     val readingWrongPartsTitle: String

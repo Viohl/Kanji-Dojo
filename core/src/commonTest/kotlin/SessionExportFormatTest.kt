@@ -63,7 +63,7 @@ class SessionExportFormatTest {
         reviews = listOf(wordReview, letterReview),
         answers = listOf(
             ReviewAnswerRow(1_800_000_000_500, "42", 11, "飲", null, "の", 900, 1, "typed"),
-            ReviewAnswerRow(1_800_000_000_500, "42", 11, "飲", "いん", "の", 600, 0, "pick"),
+            ReviewAnswerRow(1_800_000_000_500, "42", 11, "飲", "いん", "の", 600, 0, "pick", narrowed = true),
             // An undone review's row, if one were ever left behind
             ReviewAnswerRow(1_700_000_000_000, "42", 11, "飲", "いん", "の", 600, 0, "pick")
         ),
@@ -139,12 +139,13 @@ class SessionExportFormatTest {
         assertEquals(
             setOf(
                 "kind", "timestamp", "key", "practice_type", "tested_part", "chosen_answer",
-                "correct_answer", "answer_ms", "part_index", "answer_mode"
+                "correct_answer", "answer_ms", "part_index", "answer_mode", "narrowed"
             ),
             dontKnow.keys
         )
         assertEquals(JsonNull, dontKnow["chosen_answer"])
         assertEquals("typed", dontKnow.string("answer_mode"))
+        assertEquals(listOf("true", "false"), answers.map { it.string("narrowed") })
     }
 
     @Test
