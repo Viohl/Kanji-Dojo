@@ -65,10 +65,12 @@ class DefaultSentencePracticeQueue(
     override suspend fun Long.toQueueItem(): SentenceQueueItem {
         val tatoebaId = this
         val key = SrsCardKey(tatoebaId.toString(), SrsPracticeType.SentenceReading.value)
+        val srsCard = srsCardRepository.get(key) ?: srsScheduler.newCard()
         return SentenceQueueItem(
             tatoebaId = tatoebaId,
             srsCardKey = key,
-            srsCard = srsCardRepository.get(key) ?: srsScheduler.newCard(),
+            srsCard = srsCard,
+            showing = newShowing(srsCard),
             deckId = SentenceDeckId,
             repeats = 0,
             totalMistakes = 0,

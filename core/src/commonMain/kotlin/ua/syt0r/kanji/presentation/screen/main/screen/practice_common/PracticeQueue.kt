@@ -25,6 +25,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
@@ -70,7 +71,11 @@ interface PracticeQueueItem<T : PracticeQueueItem<T>> {
     val totalMistakes: Int
     val data: Deferred<Any>
 
-    fun copyForRepeat(answer: PracticeAnswer): T
+    /** This showing of the card, with the random draws made for it. */
+    val showing: CardShowing
+
+    /** The card coming back later in the session after [answer], as a new [showing]. */
+    fun copyForRepeat(answer: PracticeAnswer, showing: CardShowing): T
 
 }
 
@@ -101,7 +106,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected val srsCardRepository: SrsCardRepository,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     analyticsManager: AnalyticsManager,
-    private val sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp
+    private val sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp,
+    /** For every choice made per showing of a card; fixed in tests. */
+    private val random: Random = Random
 ) : PracticeQueue<State, Descriptor>
         where QueueItem : PracticeQueueItem<QueueItem>,
               SummaryItem : PracticeSummaryItem {
@@ -162,6 +169,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             }
         }
     }
+
+    /** A new showing of [card], with its own draws. */
+    protected fun newShowing(card: SrsCard): CardShowing = CardShowing.draw(card, random)
 
     protected abstract suspend fun Descriptor.toQueueItem(): QueueItem
     protected abstract fun createSummaryItem(
@@ -251,7 +261,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val summaryBeforeGrade = summaryItems.toMap()
 
         val item = queue.removeFirstOrNull() ?: return
-        val updatedItem = item.copyForRepeat(answer)
+        val updatedItem = item.copyForRepeat(answer, newShowing(answer.srsAnswer.card))
 
         val partAnswers = currentPartAnswers.toList()
         currentPartAnswers.clear()

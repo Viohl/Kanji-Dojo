@@ -47,10 +47,12 @@ class DefaultLetterPracticeQueue(
 
     override suspend fun LetterPracticeQueueItemDescriptor.toQueueItem(): LetterPracticeQueueItem {
         val srsCardKey = practiceType.toSrsKey(character)
+        val srsCard = srsCardRepository.get(srsCardKey) ?: srsScheduler.newCard()
         return LetterPracticeQueueItem(
             descriptor = this,
             srsCardKey = srsCardKey,
-            srsCard = srsCardRepository.get(srsCardKey) ?: srsScheduler.newCard(),
+            srsCard = srsCard,
+            showing = newShowing(srsCard),
             deckId = deckId,
             repeats = 0,
             totalMistakes = 0,

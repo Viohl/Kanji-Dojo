@@ -17,6 +17,7 @@ import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.DefaultCharacterWriterState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
@@ -49,10 +50,12 @@ data class VocabPracticeQueueItem(
     override val repeats: Int,
     override val totalMistakes: Int,
     override val data: Deferred<VocabPracticeItemData>,
+    override val showing: CardShowing,
 ) : PracticeQueueItem<VocabPracticeQueueItem> {
 
-    override fun copyForRepeat(answer: PracticeAnswer): VocabPracticeQueueItem {
+    override fun copyForRepeat(answer: PracticeAnswer, showing: CardShowing): VocabPracticeQueueItem {
         return copy(
+            showing = showing,
             srsCard = answer.srsAnswer.card,
             repeats = repeats + 1,
             totalMistakes = totalMistakes + answer.mistakes

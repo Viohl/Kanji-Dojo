@@ -11,7 +11,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -186,6 +188,30 @@ class PracticeQueueTest {
                     it.getString(0)!!
                 }
             )
+        }
+    }
+
+    @Test
+    fun showingIsDrawnOncePerShowing(): Unit = runBlocking {
+        fixture.apply {
+            queue.initialize(listOf("a", "b"))
+            val first = currentReview().showing
+
+            // Undo brings the same showing back, draws and all
+            grade { good }
+            waitUntil { queue.canUndo.value }
+            undoAndWait()
+            assertEquals("a", currentReview().key)
+            assertSame(first, currentReview().showing)
+
+            // A card back after Again is a new showing, of the card as it now is
+            grade { again }
+            grade { good }
+            timeUtils.instant += 1.days
+            val repeat = currentReview()
+            assertEquals("a", repeat.key)
+            assertNotSame(first, repeat.showing)
+            assertEquals(repeat.card, repeat.showing.card)
         }
     }
 

@@ -24,6 +24,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.Ge
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeSummaryItemUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
+import kotlin.random.Random
 
 typealias VocabPracticeQueue = PracticeQueue<VocabPracticeQueueState, VocabPracticeQueueItemDescriptor>
 
@@ -42,7 +43,8 @@ class DefaultVocabPracticeQueue(
     private val getSummaryItemUseCase: GetVocabPracticeSummaryItemUseCase,
     reviewHistoryRepository: ReviewHistoryRepository,
     analyticsManager: AnalyticsManager,
-    sessionRecorder: PracticeSessionRecorder
+    sessionRecorder: PracticeSessionRecorder,
+    random: Random = Random
 ) : BaseVocabPracticeQueue(
     practiceScope = coroutineScope,
     timeUtils = timeUtils,
@@ -50,15 +52,18 @@ class DefaultVocabPracticeQueue(
     reviewHistoryRepository = reviewHistoryRepository,
     srsScheduler = srsScheduler,
     analyticsManager = analyticsManager,
-    sessionRecorder = sessionRecorder
+    sessionRecorder = sessionRecorder,
+    random = random
 ), VocabPracticeQueue {
 
     override suspend fun VocabPracticeQueueItemDescriptor.toQueueItem(): VocabPracticeQueueItem {
         val srsCardKey = practiceType.dataType.toSrsKey(cardId)
+        val srsCard = srsCardRepository.get(srsCardKey) ?: srsScheduler.newCard()
         return VocabPracticeQueueItem(
             descriptor = this,
             srsCardKey = srsCardKey,
-            srsCard = srsCardRepository.get(srsCardKey) ?: srsScheduler.newCard(),
+            srsCard = srsCard,
+            showing = newShowing(srsCard),
             deckId = deckId,
             repeats = 0,
             totalMistakes = 0,

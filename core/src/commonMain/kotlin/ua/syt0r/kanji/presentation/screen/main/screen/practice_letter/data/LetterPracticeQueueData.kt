@@ -5,6 +5,7 @@ import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.stroke_evaluator.KanjiStrokeEvaluator
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
@@ -71,11 +72,13 @@ data class LetterPracticeQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
-    override val data: Deferred<LetterPracticeItemData>
+    override val data: Deferred<LetterPracticeItemData>,
+    override val showing: CardShowing
 ) : PracticeQueueItem<LetterPracticeQueueItem> {
 
-    override fun copyForRepeat(answer: PracticeAnswer): LetterPracticeQueueItem {
+    override fun copyForRepeat(answer: PracticeAnswer, showing: CardShowing): LetterPracticeQueueItem {
         return copy(
+            showing = showing,
             srsCard = answer.srsAnswer.card,
             repeats = repeats + 1,
             totalMistakes = totalMistakes + answer.mistakes

@@ -35,6 +35,7 @@ import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightVocabPractice
 import ua.syt0r.kanji.core.user_data.database.use_case.UpdateLocalDataTimestampUseCase
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
@@ -55,7 +56,8 @@ sealed interface TestQueueState {
         val repeats: Int,
         val card: SrsCard,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
+        val showing: CardShowing
     ) : TestQueueState
 
     data class Summary(val keys: List<String>) : TestQueueState
@@ -67,9 +69,11 @@ data class TestQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
-    override val data: Deferred<Any>
+    override val data: Deferred<Any>,
+    override val showing: CardShowing
 ) : PracticeQueueItem<TestQueueItem> {
-    override fun copyForRepeat(answer: PracticeAnswer) = copy(
+    override fun copyForRepeat(answer: PracticeAnswer, showing: CardShowing) = copy(
+        showing = showing,
         srsCard = answer.srsAnswer.card,
         repeats = repeats + 1,
         totalMistakes = totalMistakes + answer.mistakes
@@ -89,6 +93,7 @@ class TestQueue(
     srsCardRepository: SrsCardRepository,
     reviewHistoryRepository: ReviewHistoryRepository,
     sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp,
+    random: kotlin.random.Random = kotlin.random.Random,
 ) : BasePracticeQueue<TestQueueState, String, TestQueueItem, TestSummaryItem>(
     practiceScope = scope,
     timeUtils = timeUtils,
@@ -96,18 +101,21 @@ class TestQueue(
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
     analyticsManager = NoOpAnalytics,
-    sessionRecorder = sessionRecorder
+    sessionRecorder = sessionRecorder,
+    random = random
 ) {
 
     override suspend fun String.toQueueItem(): TestQueueItem {
         val key = SrsCardKey(this, PRACTICE_TYPE)
+        val srsCard = srsCardRepository.get(key) ?: srsScheduler.newCard()
         return TestQueueItem(
             srsCardKey = key,
-            srsCard = srsCardRepository.get(key) ?: srsScheduler.newCard(),
+            srsCard = srsCard,
             deckId = 1,
             repeats = 0,
             totalMistakes = 0,
-            data = CompletableDeferred(Unit)
+            data = CompletableDeferred(Unit),
+            showing = newShowing(srsCard)
         )
     }
 
@@ -122,7 +130,8 @@ class TestQueue(
             repeats = item.repeats,
             card = item.srsCard,
             progress = getProgress(),
-            answers = answers
+            answers = answers,
+            showing = item.showing
         )
 
     override fun getSummaryState(): TestQueueState =

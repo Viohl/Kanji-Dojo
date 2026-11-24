@@ -8,6 +8,7 @@ import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
@@ -74,10 +75,12 @@ data class SentenceQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
-    override val data: Deferred<SentencePracticeItemData>
+    override val data: Deferred<SentencePracticeItemData>,
+    override val showing: CardShowing
 ) : PracticeQueueItem<SentenceQueueItem> {
 
-    override fun copyForRepeat(answer: PracticeAnswer): SentenceQueueItem = copy(
+    override fun copyForRepeat(answer: PracticeAnswer, showing: CardShowing): SentenceQueueItem = copy(
+        showing = showing,
         srsCard = answer.srsAnswer.card,
         repeats = repeats + 1,
         totalMistakes = totalMistakes + answer.mistakes
