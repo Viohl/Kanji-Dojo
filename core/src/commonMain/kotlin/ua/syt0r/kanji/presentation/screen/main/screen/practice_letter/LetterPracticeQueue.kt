@@ -106,7 +106,8 @@ class DefaultLetterPracticeQueue(
             data = item.data.await(),
             currentItemRepeat = item.repeats,
             progress = getProgress(),
-            answers = answers
+            answers = answers,
+            showing = item.showing
         )
     }
 

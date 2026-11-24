@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.tts.toSpokenText
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCard
@@ -234,7 +235,8 @@ data class VocabExampleSentence(
 data class VocabPracticeReviewState(
     val progress: PracticeQueueProgress,
     val reviewState: VocabReviewState,
-    val answers: PracticeAnswers
+    val answers: PracticeAnswers,
+    val showing: CardShowing
 )
 
 data class VocabSummaryItem(

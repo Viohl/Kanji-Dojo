@@ -105,8 +105,8 @@ interface PreferencesContract {
         val vocabSentenceFurigana: SuspendedProperty<Boolean>
         val vocabAutoPlayAudio: SuspendedProperty<Boolean>
 
-        /** Draws the prompt of reading cards in a typeface picked at random for each review. */
-        val varyCardTypeface: SuspendedProperty<Boolean>
+        /** Which typeface the prompt of a card is drawn in: always the usual one, any, or by familiarity. */
+        val cardTypefaceMode: SuspendedProperty<PreferencesCardTypefaceMode>
         val showPitchAccent: SuspendedProperty<Boolean>
 
         /** Shows notes in full instead of collapsing long ones to two lines. */
@@ -118,6 +118,12 @@ interface PreferencesContract {
     }
 
 }
+
+/**
+ * "Vary the typeface on cards". Stored under `card_typeface_mode`; the boolean it replaced,
+ * `vary_card_typeface`, becomes [EveryCard] when on and [Off] when off.
+ */
+enum class PreferencesCardTypefaceMode { Off, EveryCard, MoreAsILearn }
 
 enum class PreferencesNewCardsOrder { First, Last, Mixed }
 enum class PreferencesLetterPracticeType { Writing, Reading }

@@ -868,6 +868,10 @@ interface InfoExtrasStrings {
 interface TypefaceStrings {
     val varyTitle: String
     val varyMessage: String
+    val modeOff: String
+    val modeEveryCard: String
+    val modeMoreAsILearn: String
+    val modeMoreAsILearnMessage: String
 }
 
 

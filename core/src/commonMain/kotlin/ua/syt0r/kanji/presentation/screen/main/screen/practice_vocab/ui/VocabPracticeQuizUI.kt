@@ -44,6 +44,7 @@ import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandablePracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandableVocabPracticeAnswersRowState
@@ -62,6 +63,7 @@ private const val OPTION_TAP_DELAY_MS = 300L
 @Composable
 fun VocabPracticeQuizUI(
     reviewState: VocabReviewState.Quiz,
+    showing: CardShowing,
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
@@ -87,7 +89,7 @@ fun VocabPracticeQuizUI(
             acceptsTaps = true
         }
 
-        val promptFont = rememberCardPromptFontFamily(reviewState)
+        val promptFont = rememberCardPromptFontFamily(showing)
         val isReverse = reviewState.kind == VocabQuizKind.Reverse
 
         // The meaning quiz shows the word, with its reading once answered; the reverse quiz the meaning

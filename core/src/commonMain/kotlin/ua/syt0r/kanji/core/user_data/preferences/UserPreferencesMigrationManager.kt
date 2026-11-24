@@ -21,7 +21,7 @@ class DefaultUserPreferencesMigrationManager(
 ) : UserPreferencesMigrationManager {
 
     companion object {
-        val DefaultMigrations: List<DataMigration<Preferences>> = listOf(DailyLimitDataMigration)
+        val DefaultMigrations: List<DataMigration<Preferences>> = listOf(DailyLimitDataMigration, VaryTypefaceDataMigration)
     }
 
     override suspend fun migrate() {
@@ -95,6 +95,33 @@ private object DailyLimitDataMigration : DataMigration<Preferences> {
 
         legacyKeys.forEach { mutablePreferences.remove(it) }
 
+        return mutablePreferences
+    }
+
+    override suspend fun cleanUp() {}
+
+}
+
+
+/**
+ * "Vary the typeface on cards" was on or off; it is now a choice of three. On becomes "Every card"
+ * and off stays "Off", so nobody's cards change. Runs on upgrade and after restoring a backup made
+ * before the change, whose value overrides the mode, as any restored setting does.
+ */
+internal object VaryTypefaceDataMigration : DataMigration<Preferences> {
+
+    private val legacyKey = booleanPreferencesKey(PracticePreferences.LEGACY_VARY_CARD_TYPEFACE_KEY)
+    private val modeKey = stringPreferencesKey(PracticePreferences.CARD_TYPEFACE_MODE_KEY)
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.contains(legacyKey)
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val mutablePreferences = currentData.toMutablePreferences()
+        val mode = if (mutablePreferences[legacyKey] == true) PreferencesCardTypefaceMode.EveryCard
+        else PreferencesCardTypefaceMode.Off
+        mutablePreferences[modeKey] = mode.name
+        mutablePreferences.remove(legacyKey)
         return mutablePreferences
     }
 

@@ -283,6 +283,7 @@ private fun ScreenReview(
             is VocabReviewState.Flashcard -> {
                 VocabPracticeFlashcardUI(
                     reviewState = currentState,
+                    showing = reviewState.showing,
                     answers = reviewState.answers,
                     onRevealAnswerClick = onFlashcardAnswerRevealClick,
                     onNextClick = onNextClick,
@@ -296,6 +297,7 @@ private fun ScreenReview(
             is VocabReviewState.Reading -> {
                 VocabPracticeReadingPickerUI(
                     reviewState = currentState,
+                    showing = reviewState.showing,
                     answers = reviewState.answers,
                     onAnswerSelected = onAnswerSelected,
                     onDontKnowClick = onReadingDontKnow,
@@ -312,6 +314,7 @@ private fun ScreenReview(
             is VocabReviewState.Quiz -> {
                 VocabPracticeQuizUI(
                     reviewState = currentState,
+                    showing = reviewState.showing,
                     answers = reviewState.answers,
                     onAnswerSelected = onQuizAnswerSelected,
                     onDontKnowClick = onQuizDontKnow,

@@ -14,6 +14,7 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesLetterPracticeWritin
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.DisplayableEnum
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
@@ -104,6 +105,7 @@ sealed interface LetterPracticeReviewState {
         override val layout: LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration,
         override val itemData: LetterPracticeItemData.ReadingData,
         val answers: PracticeAnswers,
+        val showing: CardShowing,
         val revealed: MutableState<Boolean> = mutableStateOf(false)
     ) : LetterPracticeReviewState
 

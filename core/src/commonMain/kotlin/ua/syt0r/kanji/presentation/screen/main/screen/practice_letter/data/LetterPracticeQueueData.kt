@@ -23,7 +23,8 @@ sealed interface LetterPracticeQueueState {
         val data: LetterPracticeItemData,
         val currentItemRepeat: Int,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
+        val showing: CardShowing
     ) : LetterPracticeQueueState
 
     data class Summary(

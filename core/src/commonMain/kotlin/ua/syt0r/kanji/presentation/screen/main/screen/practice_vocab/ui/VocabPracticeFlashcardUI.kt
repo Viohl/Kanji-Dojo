@@ -33,6 +33,7 @@ import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -42,6 +43,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabR
 @Composable
 fun VocabPracticeFlashcardUI(
     reviewState: VocabReviewState.Flashcard,
+    showing: CardShowing,
     answers: PracticeAnswers,
     onRevealAnswerClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
@@ -88,7 +90,7 @@ fun VocabPracticeFlashcardUI(
         }
 
         // With the meaning in front the word is the answer, which keeps the normal font
-        val promptFont = rememberCardPromptFontFamily(reviewState)
+        val promptFont = rememberCardPromptFontFamily(showing)
             .takeIf { !reviewState.showMeaningInFront }
 
         val wordUI = @Composable { furigana: FuriganaString ->

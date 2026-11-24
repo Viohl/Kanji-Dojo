@@ -109,9 +109,20 @@ class PracticePreferences(
         initialValue = { false }
     )
 
-    override val varyCardTypeface: SuspendedProperty<Boolean> = createProperty(
+    override val cardTypefaceMode: SuspendedProperty<PreferencesCardTypefaceMode> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesCardTypefaceMode>(),
+        key = CARD_TYPEFACE_MODE_KEY,
+        initialValue = { PreferencesCardTypefaceMode.Off }
+    )
+
+    /**
+     * The on/off switch [cardTypefaceMode] replaced. Never read: it is only here so that restoring
+     * an older backup brings its value in, for [VaryTypefaceDataMigration] to turn into a mode.
+     */
+    @Suppress("unused")
+    private val legacyVaryCardTypeface: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
-        key = "vary_card_typeface",
+        key = LEGACY_VARY_CARD_TYPEFACE_KEY,
         initialValue = { false }
     )
 
@@ -132,5 +143,10 @@ class PracticePreferences(
         key = "show_pitch_accent",
         initialValue = { true }
     )
+
+    companion object {
+        const val CARD_TYPEFACE_MODE_KEY = "card_typeface_mode"
+        const val LEGACY_VARY_CARD_TYPEFACE_KEY = "vary_card_typeface"
+    }
 
 }

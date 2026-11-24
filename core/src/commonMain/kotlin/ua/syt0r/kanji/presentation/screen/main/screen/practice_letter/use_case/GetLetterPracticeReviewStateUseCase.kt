@@ -58,7 +58,8 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                 LetterPracticeReviewState.Reading(
                     layout = descriptor.layoutConfiguration,
                     itemData = queueState.data as LetterPracticeItemData.ReadingData,
-                    answers = queueState.answers
+                    answers = queueState.answers,
+                    showing = queueState.showing
                 )
             }
         }

@@ -282,7 +282,8 @@ class VocabPracticeViewModel(
         return VocabPracticeReviewState(
             progress = progress,
             reviewState = state.asImmutable,
-            answers = answers
+            answers = answers,
+            showing = showing
         )
     }
 

@@ -1046,6 +1046,11 @@ object JapaneseTypefaceStrings : TypefaceStrings {
     override val varyTitle: String = "カードの書体を変える"
     override val varyMessage: String =
         "出題される単語や漢字を、毎回、システム書体・明朝体・教科書体のいずれかで表示します"
+    override val modeOff: String = "オフ"
+    override val modeEveryCard: String = "すべてのカード"
+    override val modeMoreAsILearn: String = "覚えるにつれて"
+    override val modeMoreAsILearnMessage: String =
+        "よく覚えたカードほど他の書体で表示することが多くなり、新しいカードはいつもの書体で表示します。"
 }
 
 

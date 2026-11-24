@@ -43,7 +43,7 @@ fun LetterPracticeReadingInfoSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
-        val promptFont = rememberCardPromptFontFamily(state)
+        val promptFont = rememberCardPromptFontFamily(state.showing)
             .takeIf { state.itemData is LetterPracticeItemData.KanjiReadingData }
 
         Text(

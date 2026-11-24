@@ -201,7 +201,9 @@ fun <T> SettingsPreferencePickerDialog(
     title: String,
     options: EnumEntries<T>,
     defaultSelected: T,
-    onSelected: (T) -> Unit
+    onSelected: (T) -> Unit,
+    /** A line under an option, or null for none. */
+    optionMessage: @Composable (T) -> String? = { null }
 ) where T : DisplayableEnum, T : Enum<T> {
 
     var selected by remember { mutableStateOf(defaultSelected) }
@@ -216,6 +218,7 @@ fun <T> SettingsPreferencePickerDialog(
                     headlineContent = {
                         Text(resolveString(it.titleResolver))
                     },
+                    supportingContent = optionMessage(it)?.let { message -> { Text(message) } },
                     trailingContent = {
                         if (isOptionSelected) Icon(Icons.Default.Check, null)
                     },

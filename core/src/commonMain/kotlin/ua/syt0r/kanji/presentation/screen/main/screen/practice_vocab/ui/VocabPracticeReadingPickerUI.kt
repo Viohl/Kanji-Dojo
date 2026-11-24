@@ -67,6 +67,7 @@ import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.SpeakButton
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -85,6 +86,7 @@ private const val NEXT_PART_TAP_DELAY_MS = 300L
 @Composable
 fun VocabPracticeReadingPickerUI(
     reviewState: VocabReviewState.Reading,
+    showing: CardShowing,
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
@@ -125,7 +127,7 @@ fun VocabPracticeReadingPickerUI(
         val rightColor = MaterialTheme.extraColorScheme.success
         val wrongColor = MaterialTheme.colorScheme.error
 
-        val promptFont = rememberCardPromptFontFamily(reviewState)
+        val promptFont = rememberCardPromptFontFamily(showing)
 
         CenteredBoxWithSide(
             placeSideContentAtStart = false,

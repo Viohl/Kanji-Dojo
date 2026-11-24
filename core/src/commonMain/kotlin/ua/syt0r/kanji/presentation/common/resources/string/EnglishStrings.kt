@@ -1105,6 +1105,11 @@ object EnglishTypefaceStrings : TypefaceStrings {
     override val varyTitle: String = "Vary the typeface on cards"
     override val varyMessage: String =
         "Shows the word or kanji being asked about in a different typeface each time: the system one, Mincho or a textbook style"
+    override val modeOff: String = "Off"
+    override val modeEveryCard: String = "Every card"
+    override val modeMoreAsILearn: String = "More as I learn them"
+    override val modeMoreAsILearnMessage: String =
+        "Shows cards you know well in other typefaces more often, and new cards in the usual one."
 }
 
 
