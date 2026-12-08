@@ -194,3 +194,17 @@ class Fsrs5(
     }
 
 }
+
+/**
+ * The chance, by FSRS-5's forgetting curve, of recalling [card] at [now]: 1 for a card never
+ * reviewed, falling with the time since its last review relative to its stability.
+ */
+fun fsrsRetrievability(
+    card: FsrsCard,
+    now: Instant,
+    configuration: FsrsAlgorithmConfiguration = fsrs5Configuration
+): Double {
+    val params = card.params as? FsrsCardParams.Existing ?: return 1.0
+    val elapsedDays = (now - params.reviewTime).toDouble(DurationUnit.DAYS).coerceAtLeast(0.0)
+    return (1 + configuration.factor * elapsedDays / params.stability).pow(configuration.decay)
+}

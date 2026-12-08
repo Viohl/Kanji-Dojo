@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.koin.core.module.Module
+import ua.syt0r.kanji.core.mixed_review.MixedReviewCandidateLoader
 import ua.syt0r.kanji.core.srs.fsrs.DefaultFsrsScheduler
 import ua.syt0r.kanji.core.srs.fsrs.Fsrs5
 import ua.syt0r.kanji.core.srs.fsrs.FsrsScheduler
@@ -42,6 +43,14 @@ fun Module.applySrsDefinitions() {
             timeUtils = get(),
             appPreferences = get(),
             coroutineScope = CoroutineScope(Dispatchers.IO)
+        )
+    }
+
+    factory {
+        MixedReviewCandidateLoader(
+            letterSrsManager = get(),
+            vocabSrsManager = get(),
+            srsCardRepository = get()
         )
     }
 

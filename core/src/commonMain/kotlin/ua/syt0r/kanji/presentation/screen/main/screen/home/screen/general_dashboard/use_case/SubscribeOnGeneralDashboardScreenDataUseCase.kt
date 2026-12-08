@@ -31,6 +31,7 @@ import ua.syt0r.kanji.core.srs.SrsDecksData
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.srs.VocabSrsDeck
 import ua.syt0r.kanji.core.srs.VocabSrsManager
+import ua.syt0r.kanji.core.srs.dailyDueCards
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.time.getDayStart
 import ua.syt0r.kanji.core.time.studyDayStartInstant
@@ -151,7 +152,6 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         if (decksData.decks.isEmpty()) return StudyTargetProgress.NoDecks
 
         val combinedDailyNew = mutableMapOf<String, Long>()
-        val combinedDailyDue = mutableMapOf<String, Long>()
         val combinedNotNew = mutableSetOf<String>()
 
         decksData.decks
@@ -159,8 +159,6 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             .forEach { (deckId, srsProgress) ->
                 srsProgress.dailyNew.associateWith { deckId }
                     .forEach { combinedDailyNew[it.key] = it.value }
-                srsProgress.dailyDue.associateWith { deckId }
-                    .forEach { combinedDailyDue[it.key] = it.value }
 
                 combinedNotNew.addAll(srsProgress.due)
                 combinedNotNew.addAll(srsProgress.done)
@@ -171,7 +169,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         fun Pair<String, Long>.mapToCard() = LetterPracticeScreenConfiguration.Card(first, second)
 
         val resultNew = combinedDailyNew.toList().take(leftover.new).map { it.mapToCard() }
-        val dueCards = combinedDailyDue.toList().take(leftover.due).map { it.mapToCard() }
+        val dueCards = decksData.dailyDueCards(practiceType).map { it.mapToCard() }
         val combinedCards = resultNew.plus(dueCards)
 
         return StudyTargetProgress.WithDecks(
@@ -191,7 +189,6 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         if (decksData.decks.isEmpty()) return StudyTargetProgress.NoDecks
 
         val combinedDailyNew = mutableMapOf<Long, Long>()
-        val combinedDailyDue = mutableMapOf<Long, Long>()
         val combinedNotNew = mutableSetOf<Long>()
 
         decksData.decks
@@ -199,8 +196,6 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             .forEach { (deckId, srsProgress) ->
                 srsProgress.dailyNew.associateWith { deckId }
                     .forEach { combinedDailyNew[it.key] = it.value }
-                srsProgress.dailyDue.associateWith { deckId }
-                    .forEach { combinedDailyDue[it.key] = it.value }
 
                 combinedNotNew.addAll(srsProgress.due)
                 combinedNotNew.addAll(srsProgress.done)
@@ -211,7 +206,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         fun Pair<Long, Long>.mapToCard() = VocabPracticeScreenConfiguration.Card(first, second)
 
         val resultNew = combinedDailyNew.toList().take(leftover.new).map { it.mapToCard() }
-        val dueCards = combinedDailyDue.toList().take(leftover.due).map { it.mapToCard() }
+        val dueCards = decksData.dailyDueCards(practiceType).map { it.mapToCard() }
         val combinedCards = resultNew.plus(dueCards)
 
         return StudyTargetProgress.WithDecks(
