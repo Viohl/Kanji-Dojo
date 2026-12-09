@@ -61,7 +61,10 @@ A word with several readings can be set to test a particular one, when adding it
 
 - It shows how many items are due, counting each kanji or word once, however many of its practice types are due. When nothing is due it says so and doesn't start.
 - Each item comes up once, in one practice type: the one most overdue relative to its interval. Ties go to the card you're more likely to have forgotten. The item's other due cards are left alone, neither reviewed nor rescheduled, and come up as usual.
-- A session takes the most overdue items, up to "Mixed review size" (20 by default). Only cards due under the daily limits are taken, and no new cards.
+- Tapping it opens a start sheet. It has a tick box for each of the five practice types, with how many items are due in each; a size of 10, 20, 30 or 50; and **Start**, which shows how many items the session will take: the smaller of the size and the items due in the ticked types. Start is disabled, with a reason, when no type is ticked or nothing ticked is due.
+- The sheet opens with your last choice of types and size, which are kept (and backed up). The home count uses the remembered types.
+- Only ticked types are reviewed. An item whose most overdue card is in an unticked type comes up in its most overdue ticked type if it has one, and is left out otherwise. Unticked cards are never reviewed or rescheduled.
+- A session takes the most overdue items, up to the size (20 by default). Only cards due under the daily limits are taken, and no new cards.
 - Practice types alternate where the mix allows. Lookalike kanji, and words containing a pair of lookalike kanji, are kept within two cards of each other, next to each other where possible and in different practice types. Otherwise the order is random.
 - Each card is the same as in single-type practice: stroke input, the reading picker, typing, narrowing, typefaces, deck options such as "Answer by typing", info screens, undo and the grade buttons. A small label on each card names its practice type, such as "Kanji: write" or "Word: reading".
 - A card answered Again comes back in the same practice type. Undo works across a change of type. Each grade updates only the card answered.
@@ -124,6 +127,8 @@ Everything else in this section needs a folder chosen in Settings (Android only)
 
 ## Other fixes
 
+- Phase 9B: ordinary vocab practice (every word practice type) crashed on starting in the Phase 9 build, because the mixed review's queue replaced the vocab queue in dependency injection. Fixed, with a test that no two modules bind the same key.
+
 - A stray second tap in the reading picker, landing after the next card had loaded, no longer crashes the app.
 - Double-tapping back while moving into practice no longer skips the finish-practice dialog (#291).
 - A due sentence missing from the bundled data is skipped and hidden instead of crashing the session.
@@ -172,7 +177,8 @@ Existing values are unchanged. The fork adds 13 (vocab meaning quiz), 14 (vocab 
 | Vary the typeface on cards | Off, Every card, or More as I learn them. Was on or off: on became Every card |
 | Type readings I know well | Off by default. Well-known words in decks without typing are sometimes asked by typing |
 | Narrow the options after a pause | Off by default; 6, 10, 15 or 20 s. Multiple-choice reading picker only |
-| Mixed review size | 10, 20, 30 or 50 items, 20 by default. How many due items a mixed review takes, most overdue first |
+| Mixed review size (`mixed_review_size`) | 10, 20, 30 or 50 items, 20 by default. Set on the mixed review start sheet, not in Settings |
+| Mixed review types (`mixed_review_types`) | Which of the five practice types a mixed review covers, all five by default. Set on the start sheet |
 | On readings in katakana | Practice cards show on'yomi in katakana and kun'yomi in hiragana, as dictionaries do: ジュギョウ for 授業, てがみ for 手紙. Display only; answers, exports and speech stay in hiragana |
 
 Per deck: Answer by typing, the two quizzes, and Introduce new words only when I know their kanji.
@@ -212,6 +218,6 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-6` | 6 Nov | 9 | Dashboard, widget, stats, pitch accent |
 | `phase-7` | 6 to 7 Nov | 17 | Quizzes, graded sentences, recently learnt |
 | `phase-8` | 24 Nov | 6 | Difficulty by familiarity: typefaces, typed recall, narrowing |
-| `phase-9` | 9 Dec | 7 | Mixed review |
+| `phase-9` | 9 Dec | 10 | Mixed review; 9B: vocab practice crash fix, choosing the types and size on a start sheet |
 
 The code was written with Claude Code, working from briefs by the author.
