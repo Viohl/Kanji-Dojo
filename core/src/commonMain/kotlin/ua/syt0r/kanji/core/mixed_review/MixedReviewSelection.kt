@@ -158,3 +158,6 @@ class MixedReviewCandidateLoader(
         VocabPracticeType.entries.first { it.srsPracticeType == srsPracticeType }
 
 }
+
+/** How many items a mixed review takes when nothing else is set. */
+const val DEFAULT_MIXED_REVIEW_SIZE = 20

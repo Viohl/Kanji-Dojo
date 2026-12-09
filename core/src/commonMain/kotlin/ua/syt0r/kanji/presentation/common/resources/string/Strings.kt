@@ -97,6 +97,7 @@ interface Strings {
     val vocabQuiz: VocabQuizStrings
     val recentlyLearnt: RecentlyLearntStrings
     val sentences: SentenceStrings
+    val mixedReview: MixedReviewStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String

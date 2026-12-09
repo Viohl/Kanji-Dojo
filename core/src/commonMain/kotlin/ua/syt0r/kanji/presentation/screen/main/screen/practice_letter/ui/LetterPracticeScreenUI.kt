@@ -144,7 +144,7 @@ fun LetterPracticeScreenUI(
             )
         },
         review = {
-            ReviewState(
+            LetterPracticeReviewContent(
                 reviewState = it.reviewState,
                 onNextClick = onNextClick,
                 speakKana = speakKana,
@@ -323,8 +323,9 @@ private fun ConfiguringState(
 
 }
 
+/** One letter card: writing or reading. Also shown by mixed review. */
 @Composable
-private fun ReviewState(
+fun LetterPracticeReviewContent(
     reviewState: LetterPracticeReviewState,
     onNextClick: (PracticeAnswer) -> Unit,
     speakKana: (KanaReading) -> Unit,

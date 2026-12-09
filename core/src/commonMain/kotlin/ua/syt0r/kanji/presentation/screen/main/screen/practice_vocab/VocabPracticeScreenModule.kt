@@ -10,7 +10,9 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.De
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.OnReadingDisplayLoader
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeConfigurationUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeFlashcardDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeConfigurationUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQueueDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeSummaryItemUseCase
@@ -34,6 +36,10 @@ val vocabPracticeScreenModule = module {
             tokenizer = get(),
             displayLoader = get()
         )
+    }
+
+    factory<GetVocabPracticeConfigurationUseCase> {
+        DefaultGetVocabPracticeConfigurationUseCase(practicePreferences = get())
     }
 
     factory<GetVocabPracticeQueueDataUseCase> {
@@ -99,6 +105,7 @@ val vocabPracticeScreenModule = module {
         VocabPracticeViewModel(
             viewModelScope = it.component1(),
             practicePreferences = get(),
+            getConfigurationUseCase = get(),
             getQueueDataUseCase = get(),
             practiceQueue = get { it },
             analyticsManager = get(),

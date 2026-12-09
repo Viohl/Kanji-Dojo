@@ -39,6 +39,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeTo
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbarState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.TypingChoice
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui.VocabPracticeFlashcardUI
@@ -273,10 +274,45 @@ private fun ScreenReview(
     onKanjiClick: (String) -> Unit
 ) {
 
+    VocabPracticeReviewContent(
+        reviewState = screenState.state.value,
+        onFlashcardAnswerRevealClick = onFlashcardAnswerRevealClick,
+        onAnswerSelected = onAnswerSelected,
+        onReadingDontKnow = onReadingDontKnow,
+        onReadingNextPart = onReadingNextPart,
+        onQuizAnswerSelected = onQuizAnswerSelected,
+        onQuizDontKnow = onQuizDontKnow,
+        onNextClick = onNextClick,
+        onInfoClick = onInfoClick,
+        onFeedbackClick = onFeedbackClick,
+        showSentenceFurigana = showSentenceFurigana,
+        onShowSentenceFuriganaChange = onShowSentenceFuriganaChange,
+        onKanjiClick = onKanjiClick
+    )
+
+}
+
+/** One word card, of whichever kind. Also shown by mixed review. */
+@Composable
+fun VocabPracticeReviewContent(
+    reviewState: VocabPracticeReviewState,
+    onFlashcardAnswerRevealClick: () -> Unit,
+    onAnswerSelected: (String) -> Unit,
+    onReadingDontKnow: () -> Unit,
+    onReadingNextPart: () -> Unit,
+    onQuizAnswerSelected: (String) -> Unit,
+    onQuizDontKnow: () -> Unit,
+    onNextClick: (PracticeAnswer) -> Unit,
+    onInfoClick: (VocabReviewState) -> Unit,
+    onFeedbackClick: (JapaneseWord) -> Unit,
+    showSentenceFurigana: Boolean,
+    onShowSentenceFuriganaChange: (Boolean) -> Unit,
+    onKanjiClick: (String) -> Unit
+) {
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        val reviewState = screenState.state.value
         // Each showing of a card is a new state object; nothing remembered by the last one may
         // carry over into it (a card that comes back after Again starts clean)
         key(reviewState.reviewState) { when (val currentState = reviewState.reviewState) {

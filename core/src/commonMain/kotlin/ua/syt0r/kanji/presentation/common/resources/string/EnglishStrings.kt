@@ -83,6 +83,7 @@ object EnglishStrings : Strings {
     override val vocabQuiz: VocabQuizStrings = EnglishVocabQuizStrings
     override val recentlyLearnt: RecentlyLearntStrings = EnglishRecentlyLearntStrings
     override val sentences: SentenceStrings = EnglishSentenceStrings
+    override val mixedReview: MixedReviewStrings = EnglishMixedReviewStrings
 
     override val urlPickerMessage: String = "Open With"
     override val urlPickerErrorMessage: String = "Web browser not found"

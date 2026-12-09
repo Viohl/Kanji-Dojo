@@ -12,27 +12,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
-import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticePartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.MutableVocabReviewState
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabQuizAnswer
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReadingPartAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeConfigurationUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQueueDataUseCase
 
 class VocabPracticeViewModel(
     private val viewModelScope: CoroutineScope,
     private val practicePreferences: PreferencesContract.PracticePreferences,
+    private val getConfigurationUseCase: GetVocabPracticeConfigurationUseCase,
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
     private val practiceQueue: VocabPracticeQueue,
     private val analyticsManager: AnalyticsManager,
@@ -47,13 +41,15 @@ class VocabPracticeViewModel(
     override val state: StateFlow<ScreenState>
         get() = _state
 
-    // Undo also steps back inside the current card, once one of its parts is answered
-    private val hasAnsweredParts = MutableStateFlow(false)
+    private val cardActions = VocabReviewCardActions(
+        scope = viewModelScope,
+        practicePreferences = practicePreferences,
+        practiceQueue = practiceQueue,
+        speech = speech,
+        currentCard = { if (::_reviewState.isInitialized) _reviewState.value.state else null }
+    )
 
-    // From grading until the queue shows the next card, the card on screen is no longer undoable by part
-    private var gradePending = false
-
-    override val canUndo: StateFlow<Boolean> = combine(practiceQueue.canUndo, hasAnsweredParts) { graded, parts ->
+    override val canUndo: StateFlow<Boolean> = combine(practiceQueue.canUndo, cardActions.hasAnsweredParts) { graded, parts ->
         graded || parts
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -74,43 +70,7 @@ class VocabPracticeViewModel(
         this.configuration = configuration
 
         viewModelScope.launch {
-
-            val selectorState = PracticeConfigurationCardsSelectorState(
-                cardsCount = configuration.cards.size,
-                shuffle = mutableStateOf(practicePreferences.shuffle.get()),
-                newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
-            )
-
-            val sessionDeckIds = configuration.cards.map { it.deckId }.toSet()
-            val typedDeckIds = practicePreferences.vocabReadingPickerTypedDeckIds.get()
-
-            _state.value = ScreenState.Configuration(
-                practiceType = configuration.practiceType,
-                cardsSelectorState = selectorState,
-                flashcard = VocabPracticeConfiguration.Flashcard(
-                    translationInFront = mutableStateOf(
-                        practicePreferences.vocabFlashcardMeaningInFront.get()
-                    )
-                ),
-                readingPicker = VocabPracticeConfiguration.ReadingPicker(
-                    showMeaning = mutableStateOf(
-                        practicePreferences.vocabReadingPickerShowMeaning.get()
-                    ),
-                    typing = mutableStateOf(
-                        VocabPracticeConfiguration.ReadingPicker
-                            .initialChoice(sessionDeckIds, typedDeckIds)
-                    ),
-                    sessionDeckIds = sessionDeckIds,
-                    savedTypedDeckIds = typedDeckIds,
-                    typedRecallKnown = practicePreferences.typedRecallKnown.get(),
-                    narrowOptionsAfter = practicePreferences.narrowOptionsDelay.get().seconds?.seconds
-                ),
-                writing = VocabPracticeConfiguration.Writing(
-                    showKanaReading = mutableStateOf(
-                        practicePreferences.vocabWritingShowKanaReading.get()
-                    )
-                )
-            )
+            _state.value = getConfigurationUseCase(configuration)
         }
     }
 
@@ -142,104 +102,22 @@ class VocabPracticeViewModel(
         }
     }
 
-    override fun revealFlashcard() {
-        // A stray tap can land after the next card, possibly of the other kind, has loaded
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Flashcard ?: return
-        if (currentState.showAnswer.value) return
-        currentState.showAnswer.value = true
-        autoPlayWord(currentState.speechText)
-    }
+    override fun revealFlashcard() = cardActions.revealFlashcard()
 
-    override fun submitReadingPickerAnswer(answer: String) {
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
-        recordReadingAnswer(currentState, currentState.answerCurrentPart(answer))
-    }
+    override fun submitReadingPickerAnswer(answer: String) = cardActions.submitReadingPickerAnswer(answer)
 
-    override fun submitReadingDontKnow() {
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
-        recordReadingAnswer(currentState, currentState.answerCurrentPartDontKnow())
-    }
+    override fun submitReadingDontKnow() = cardActions.submitReadingDontKnow()
 
-    private fun recordReadingAnswer(
-        currentState: MutableVocabReviewState.Reading,
-        partAnswer: VocabReadingPartAnswer?
-    ) {
-        partAnswer ?: return
-        hasAnsweredParts.value = true
-        if (currentState.isRevealed.value) autoPlayWord(currentState.speechText)
-        practiceQueue.recordPartAnswer(
-            PracticePartAnswer(
-                testedPart = partAnswer.part.text,
-                chosenAnswer = partAnswer.answer.takeUnless { partAnswer.dontKnow },
-                correctAnswer = partAnswer.part.correctAnswer,
-                partIndex = currentState.partAnswers.value.lastIndex,
-                mode = if (currentState.answerByTyping) ReviewAnswerMode.Typed else ReviewAnswerMode.Pick,
-                narrowed = partAnswer.narrowed
-            )
-        )
-    }
+    override fun submitQuizAnswer(answer: String) = cardActions.submitQuizAnswer(answer)
 
-    override fun submitQuizAnswer(answer: String) {
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Quiz ?: return
-        recordQuizAnswer(currentState, currentState.pick(answer))
-    }
+    override fun submitQuizDontKnow() = cardActions.submitQuizDontKnow()
 
-    override fun submitQuizDontKnow() {
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Quiz ?: return
-        recordQuizAnswer(currentState, currentState.pickDontKnow())
-    }
+    override fun continueToNextReadingPart() = cardActions.continueToNextReadingPart()
 
-    private fun recordQuizAnswer(
-        currentState: MutableVocabReviewState.Quiz,
-        answer: VocabQuizAnswer?
-    ) {
-        answer ?: return
-        hasAnsweredParts.value = true
-        autoPlayWord(currentState.speechText)
-        practiceQueue.recordPartAnswer(
-            PracticePartAnswer(
-                testedPart = currentState.testedWord,
-                chosenAnswer = answer.picked,
-                correctAnswer = currentState.correctOption,
-                partIndex = 0,
-                mode = ReviewAnswerMode.Pick
-            )
-        )
-    }
-
-    /** Only called once the card is answered, so the sound never gives the answer away. */
-    private fun autoPlayWord(text: String) {
-        if (!speech.isAvailable.value) return
-        viewModelScope.launch {
-            if (practicePreferences.vocabAutoPlayAudio.get()) speech.speak(text)
-        }
-    }
-
-    override fun continueToNextReadingPart() {
-        val currentState = _reviewState.value.state as? MutableVocabReviewState.Reading ?: return
-        currentState.continueToNextPart()
-    }
-
-    override fun next(answer: PracticeAnswer) {
-        gradePending = true
-        hasAnsweredParts.value = false
-        viewModelScope.launch { practiceQueue.submitAnswer(answer) }
-    }
+    override fun next(answer: PracticeAnswer) = cardActions.next(answer)
 
     override fun undo() {
-        val currentCard = _reviewState.takeIf { this::_reviewState.isInitialized }?.value?.state
-        val reading = currentCard as? MutableVocabReviewState.Reading
-        if (!gradePending && reading != null && reading.undoLastPart()) {
-            practiceQueue.discardLastPartAnswer()
-            hasAnsweredParts.value = reading.partAnswers.value.isNotEmpty()
-            return
-        }
-        val quiz = currentCard as? MutableVocabReviewState.Quiz
-        if (!gradePending && quiz != null && quiz.undoAnswer()) {
-            practiceQueue.discardLastPartAnswer()
-            hasAnsweredParts.value = false
-            return
-        }
+        if (cardActions.undoWithinCard()) return
         viewModelScope.launch { practiceQueue.undo() }
     }
 
@@ -254,9 +132,7 @@ class VocabPracticeViewModel(
             }
 
             is VocabPracticeQueueState.Review -> {
-                // A card is always shown afresh, whether new, repeated or brought back by undo
-                hasAnsweredParts.value = false
-                gradePending = false
+                cardActions.onCardShown()
                 if (::_reviewState.isInitialized.not()) {
                     _reviewState = mutableStateOf(queueState)
                 } else {
@@ -271,8 +147,7 @@ class VocabPracticeViewModel(
             }
 
             is VocabPracticeQueueState.Summary -> {
-                gradePending = false
-                hasAnsweredParts.value = false
+                cardActions.onCardShown()
                 _state.value = ScreenState.Summary(
                     sessionStart = queueState.sessionStart,
                     practiceDuration = queueState.duration,

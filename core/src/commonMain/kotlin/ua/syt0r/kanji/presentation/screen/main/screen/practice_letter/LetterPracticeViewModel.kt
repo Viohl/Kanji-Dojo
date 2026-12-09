@@ -84,7 +84,7 @@ class LetterPracticeViewModel(
                             val reviewState = it.toScreenState()
                             _state.value = reviewState
 
-                            reviewState.kanaAutoReadFlow()
+                            reviewState.reviewState.kanaAutoReadFlow()
                                 .onEach { speakKana(it) }
                                 .launchIn(viewModelScope)
                         }
@@ -148,34 +148,36 @@ class LetterPracticeViewModel(
         )
     }
 
-    private fun ScreenState.Review.kanaAutoReadFlow(): Flow<KanaReading> = callbackFlow {
-        when {
-            reviewState is LetterPracticeReviewState.Reading &&
-                    reviewState.itemData is LetterPracticeItemData.KanaReadingData -> {
+}
 
-                snapshotFlow { reviewState.revealed.value }
-                    .filter { it && reviewState.layout.kanaAutoPlay.value }
-                    .take(1)
-                    .onEach { send(reviewState.itemData.reading) }
-                    .collect()
+/** Kana to speak by themselves on a kana card, when auto-play is on. Shared with mixed review. */
+fun LetterPracticeReviewState.kanaAutoReadFlow(): Flow<KanaReading> = callbackFlow {
+    val reviewState = this@kanaAutoReadFlow
+    when {
+        reviewState is LetterPracticeReviewState.Reading &&
+                reviewState.itemData is LetterPracticeItemData.KanaReadingData -> {
 
-            }
+            snapshotFlow { reviewState.revealed.value }
+                .filter { it && reviewState.layout.kanaAutoPlay.value }
+                .take(1)
+                .onEach { send(reviewState.itemData.reading) }
+                .collect()
 
-            reviewState is LetterPracticeReviewState.Writing &&
-                    reviewState.itemData is LetterPracticeItemData.KanaWritingData -> {
-
-                // Plays when writer state is switched (study/review)
-                snapshotFlow { reviewState.writerState.value }
-                    .filter { reviewState.layout.kanaAutoPlay.value }
-                    .onEach {
-                        delay(200)
-                        send(reviewState.itemData.reading)
-                    }
-                    .collect()
-
-            }
         }
-        awaitClose()
-    }
 
+        reviewState is LetterPracticeReviewState.Writing &&
+                reviewState.itemData is LetterPracticeItemData.KanaWritingData -> {
+
+            // Plays when writer state is switched (study/review)
+            snapshotFlow { reviewState.writerState.value }
+                .filter { reviewState.layout.kanaAutoPlay.value }
+                .onEach {
+                    delay(200)
+                    send(reviewState.itemData.reading)
+                }
+                .collect()
+
+        }
+    }
+    awaitClose()
 }

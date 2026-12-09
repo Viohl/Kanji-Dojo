@@ -31,6 +31,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.LeechLis
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.SuspendedSentencesScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.MixedReviewScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_sentence.SentencePracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
@@ -207,6 +208,19 @@ interface MainDestination {
         @Composable
         override fun Content(state: MainNavigationState) {
             SentencePracticeScreen(mainNavigationState = state)
+        }
+
+    }
+
+    /** A mixed review: due cards of several practice types and decks in one queue. */
+    @Serializable
+    object MixedReview : MainDestination {
+
+        override val analyticsName: String = "mixed_review"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            MixedReviewScreen(mainNavigationState = state)
         }
 
     }
@@ -496,5 +510,6 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.LetterPractice::class.configuration(),
     MainDestination.VocabPractice::class.configuration(),
     MainDestination.SentencePractice.configuration(),
+    MainDestination.MixedReview.configuration(),
     MainDestination.Account::class.configuration(),
 )
