@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed
 
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.use_case.DefaultGetMixedReviewDescriptorsUseCase
@@ -29,7 +30,7 @@ val mixedReviewScreenModule = module {
         )
     }
 
-    factory<MixedReviewPracticeQueue> {
+    factory<MixedReviewPracticeQueue>(named<MixedReviewScreenContract>()) {
         DefaultMixedReviewQueue(
             coroutineScope = it.component1(),
             timeUtils = get(),
@@ -55,7 +56,7 @@ val mixedReviewScreenModule = module {
             practicePreferences = get(),
             getQueueUseCase = get(),
             getDescriptorsUseCase = get { it },
-            practiceQueue = get { it },
+            practiceQueue = get(named<MixedReviewScreenContract>()) { it },
             getLetterReviewStateUseCase = get { it },
             kanaTtsManager = get(),
             analyticsManager = get(),

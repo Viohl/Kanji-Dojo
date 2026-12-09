@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import ua.syt0r.kanji.core.vocab_quiz.AppDataQuizDictionary
 import ua.syt0r.kanji.core.vocab_quiz.DeckQuizUserWords
@@ -84,7 +85,7 @@ val vocabPracticeScreenModule = module {
         )
     }
 
-    factory<VocabPracticeQueue> {
+    factory<VocabPracticeQueue>(named<VocabPracticeScreenContract>()) {
         DefaultVocabPracticeQueue(
             coroutineScope = it.component1(),
             timeUtils = get(),
@@ -107,7 +108,7 @@ val vocabPracticeScreenModule = module {
             practicePreferences = get(),
             getConfigurationUseCase = get(),
             getQueueDataUseCase = get(),
-            practiceQueue = get { it },
+            practiceQueue = get(named<VocabPracticeScreenContract>()) { it },
             analyticsManager = get(),
             speech = get()
         )
