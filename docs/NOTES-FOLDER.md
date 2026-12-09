@@ -48,10 +48,11 @@ Open "ask Claude" flags, rewritten whenever one is added, edited or resolved. Re
 
 One file per finished practice session with at least one review. One JSON object per line:
 
-- First line: `{"kind": "session", "started_at": "…", "ended_at": "…", "app_version": "…", "db_version": 18}`
-- `{"kind": "review", "timestamp": <epoch ms>, "key": "…", "practice_type": 11, "grade": 2, "duration": <ms>, "mistakes": 1, "deck_id": 3}`, one per review that still exists. Undone reviews are left out.
+- First line: `{"kind": "session", "started_at": "…", "ended_at": "…", "app_version": "…", "db_version": 19, "session_kind": "single"}`
+- `{"kind": "review", "timestamp": <epoch ms>, "key": "…", "practice_type": 11, "grade": 2, "duration": <ms>, "mistakes": 1, "deck_id": 3, "session_kind": "single"}`, one per review that still exists. Undone reviews are left out.
 - `{"kind": "answer", …}`, each matching `review_answer` row with all its columns: `timestamp`, `key`, `practice_type`, `tested_part`, `chosen_answer` (null for "Don't know"), `correct_answer`, `answer_ms`, `part_index`, `answer_mode` (`"pick"` or `"typed"`; a card asked by typing because it is well known is `"typed"` too) and `narrowed`.
   - `narrowed` (`true` or `false`): with "Narrow the options after a pause" on, whether half the wrong options of that part had faded before it was answered. Always `false` for typed answers, and for answers logged before the setting existed (schema version 18).
+- `session_kind` (`"single"` or `"mixed"`), on the session line and on each review: `"mixed"` for a mixed review, which takes due cards from several practice types in one session, `"single"` for any other practice. The session line is `"mixed"` if any of its reviews is. Reviews logged before mixed review existed (schema version 18 and older) are `"single"`.
 - `{"kind": "card", "key": "…", "practice_type": 11, "status": 2, "stability": …, "difficulty": …, "lapses": …, "repeats": …, "last_review": <epoch ms>, "interval": <ms>}`, the final state of every card reviewed.
 
 For word cards, `review` and `card` lines also carry `word_id`, `kanji`, `kana` and `meaning`. For sentence cards, `key` is the Tatoeba id and `review` lines carry `sentence`.

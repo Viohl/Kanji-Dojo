@@ -10,7 +10,7 @@ This fork is a modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-D
 | Extent | 91 commits up to `e6bbc40`: 194 files added, 152 changed, 6 removed |
 | Built and tested on | Android, F-Droid flavour, debug build |
 | Name and version | Unchanged for now: Kanji Dojo 2.2.1, debug package ID `ua.syt0r.kanji.fdroid.dev` |
-| User data | Schema version 18 (upstream: 12) |
+| User data | Schema version 19 (upstream: 12) |
 
 A number such as #291 is an issue on the upstream repository.
 
@@ -54,6 +54,21 @@ A word with several readings can be set to test a particular one, when adding it
 - **Graded sentences:** sentences from the bundled Tatoeba set whose kanji you already know, with at most one new content word. Read, reveal, grade. They have their own FSRS cards and a new-per-day setting. "Don't show this sentence again" hides one for good; hidden sentences can be listed and restored from the stats screen.
 - **Recently learnt** (#115): practise cards whose first review was recent, whether or not they're due.
 - **Words unlocked by kanji** (#271, #154): a per-deck option that introduces a new word only once its kanji are known. The deck screen shows which words are waiting and on which kanji.
+
+## Mixed review
+
+**Mixed review**, on the home screen above the study targets, reviews due kanji and words in one session, in several practice types: kanji writing and reading, and word flashcards, reading and writing.
+
+- It shows how many items are due, counting each kanji or word once, however many of its practice types are due. When nothing is due it says so and doesn't start.
+- Each item comes up once, in one practice type: the one most overdue relative to its interval. Ties go to the card you're more likely to have forgotten. The item's other due cards are left alone, neither reviewed nor rescheduled, and come up as usual.
+- A session takes the most overdue items, up to "Mixed review size" (20 by default). Only cards due under the daily limits are taken, and no new cards.
+- Practice types alternate where the mix allows. Lookalike kanji, and words containing a pair of lookalike kanji, are kept within two cards of each other, next to each other where possible and in different practice types. Otherwise the order is random.
+- Each card is the same as in single-type practice: stroke input, the reading picker, typing, narrowing, typefaces, deck options such as "Answer by typing", info screens, undo and the grade buttons. A small label on each card names its practice type, such as "Kanji: write" or "Word: reading".
+- A card answered Again comes back in the same practice type. Undo works across a change of type. Each grade updates only the card answered.
+- Leaving part-way keeps the reviews already graded. Mixed sessions count toward the daily limits and the streak.
+- The summary gives a count per practice type and labels each card with its type. Reviews are recorded with `session_kind` `'mixed'` and exported with it.
+
+Single-type practice is unchanged.
 
 ## Scheduling and data
 
@@ -134,6 +149,7 @@ No change was made for #44, #202, #258, #277 or #298. They were examined, but no
 | `15.sqm` | 16 | `item_flag` and `claude_note_seen` tables |
 | `16.sqm` | 17 | `suspended_sentence` table |
 | `17.sqm` | 18 | `narrowed` column on `review_answer`; older rows are 0 |
+| `18.sqm` | 19 | `session_kind` column on `review_history` (`'single'` or `'mixed'`); older rows are `'single'` |
 
 Migrations run on install and when an older backup is restored, so backups from upstream's app can be brought across. Older builds can't open an upgraded database, so export a backup before installing a new build.
 
@@ -156,6 +172,7 @@ Existing values are unchanged. The fork adds 13 (vocab meaning quiz), 14 (vocab 
 | Vary the typeface on cards | Off, Every card, or More as I learn them. Was on or off: on became Every card |
 | Type readings I know well | Off by default. Well-known words in decks without typing are sometimes asked by typing |
 | Narrow the options after a pause | Off by default; 6, 10, 15 or 20 s. Multiple-choice reading picker only |
+| Mixed review size | 10, 20, 30 or 50 items, 20 by default. How many due items a mixed review takes, most overdue first |
 | On readings in katakana | Practice cards show on'yomi in katakana and kun'yomi in hiragana, as dictionaries do: ジュギョウ for 授業, てがみ for 手紙. Display only; answers, exports and speech stay in hiragana |
 
 Per deck: Answer by typing, the two quizzes, and Introduce new words only when I know their kanji.
@@ -195,5 +212,6 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-6` | 6 Nov | 9 | Dashboard, widget, stats, pitch accent |
 | `phase-7` | 6 to 7 Nov | 17 | Quizzes, graded sentences, recently learnt |
 | `phase-8` | 24 Nov | 6 | Difficulty by familiarity: typefaces, typed recall, narrowing |
+| `phase-9` | 9 Dec | 7 | Mixed review |
 
 The code was written with Claude Code, working from briefs by the author.
