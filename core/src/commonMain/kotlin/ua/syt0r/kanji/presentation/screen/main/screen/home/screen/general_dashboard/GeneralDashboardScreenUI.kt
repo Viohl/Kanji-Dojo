@@ -106,6 +106,7 @@ import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.ClaudeSetsSection
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.MixedReviewSection
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.RecentlyLearntSection
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.SentencesSection
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.TutorialDialog
@@ -159,6 +160,8 @@ fun GeneralDashboardScreenUI(
         SentencesSection(navigate = navigateTo)
 
         ScreenDivider()
+
+        MixedReviewSection(navigate = navigateTo)
 
         StudyTargets(
             state = screenState,

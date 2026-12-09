@@ -10,6 +10,13 @@ interface MixedReviewStrings {
     val nothingDue: String
     val back: String
     val summaryModesTitle: String
+
+    /** The home screen entry: items due across the practice types, and the session size. */
+    val entrySummary: (count: Int, size: Int) -> String
+    val entryNothingDue: String
+
+    val sizeSettingTitle: String
+    val sizeSettingMessage: String
 }
 
 object EnglishMixedReviewStrings : MixedReviewStrings {
@@ -26,6 +33,14 @@ object EnglishMixedReviewStrings : MixedReviewStrings {
     override val nothingDue: String = "Nothing is due for a mixed review"
     override val back: String = "Back"
     override val summaryModesTitle: String = "By practice type"
+    override val entrySummary: (Int, Int) -> String = { count, size ->
+        val items = if (count == 1) "1 item due" else "$count items due"
+        "$items, up to $size a session"
+    }
+    override val entryNothingDue: String = "Nothing is due"
+    override val sizeSettingTitle: String = "Mixed review size"
+    override val sizeSettingMessage: String =
+        "How many due items a mixed review takes, most overdue first. Each item comes up once, in one practice type."
 }
 
 object JapaneseMixedReviewStrings : MixedReviewStrings {
@@ -42,4 +57,11 @@ object JapaneseMixedReviewStrings : MixedReviewStrings {
     override val nothingDue: String = "ミックス復習で復習するカードはありません"
     override val back: String = "戻る"
     override val summaryModesTitle: String = "練習の種類別"
+    override val entrySummary: (Int, Int) -> String = { count, size ->
+        "復習待ち${count}件（1回最大${size}件）"
+    }
+    override val entryNothingDue: String = "復習待ちはありません"
+    override val sizeSettingTitle: String = "ミックス復習の件数"
+    override val sizeSettingMessage: String =
+        "ミックス復習で扱う復習待ちの件数です。期限を最も過ぎたものから選ばれます。各項目は1回だけ、1つの練習の種類で出題されます。"
 }

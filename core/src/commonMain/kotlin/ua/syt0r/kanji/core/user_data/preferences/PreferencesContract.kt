@@ -124,6 +124,9 @@ interface PreferencesContract {
         /** "Narrow the options after a pause" in the multiple-choice reading picker. */
         val narrowOptionsDelay: SuspendedProperty<PreferencesNarrowOptionsDelay>
 
+        /** How many due items a mixed review takes, most overdue first. */
+        val mixedReviewSize: SuspendedProperty<PreferencesMixedReviewSize>
+
     }
 
 }
@@ -137,6 +140,11 @@ enum class PreferencesCardTypefaceMode { Off, EveryCard, MoreAsILearn }
 /** How long the reading picker waits before half the wrong options fade; [Off] never. */
 enum class PreferencesNarrowOptionsDelay(val seconds: Int?) {
     Off(null), Seconds6(6), Seconds10(10), Seconds15(15), Seconds20(20)
+}
+
+/** "Mixed review size": how many items a mixed review takes. */
+enum class PreferencesMixedReviewSize(val size: Int) {
+    Ten(10), Twenty(20), Thirty(30), Fifty(50)
 }
 
 enum class PreferencesNewCardsOrder { First, Last, Mixed }

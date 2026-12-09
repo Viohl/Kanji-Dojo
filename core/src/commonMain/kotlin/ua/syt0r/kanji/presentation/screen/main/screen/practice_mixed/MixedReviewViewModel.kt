@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.japanese.KanaReading
-import ua.syt0r.kanji.core.mixed_review.DEFAULT_MIXED_REVIEW_SIZE
 import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -72,7 +71,7 @@ class MixedReviewViewModel(
         if (started) return
         started = true
         viewModelScope.launch {
-            val cards = getQueueUseCase(size = DEFAULT_MIXED_REVIEW_SIZE)
+            val cards = getQueueUseCase(size = practicePreferences.mixedReviewSize.get().size)
             val descriptors = getDescriptorsUseCase(cards)
             if (descriptors.isEmpty()) {
                 _state.value = ScreenState.Empty

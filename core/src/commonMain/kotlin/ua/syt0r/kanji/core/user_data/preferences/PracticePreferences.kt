@@ -150,6 +150,12 @@ class PracticePreferences(
         initialValue = { PreferencesNarrowOptionsDelay.Off }
     )
 
+    override val mixedReviewSize: SuspendedProperty<PreferencesMixedReviewSize> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesMixedReviewSize>(),
+        key = "mixed_review_size",
+        initialValue = { PreferencesMixedReviewSize.Twenty }
+    )
+
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "show_pitch_accent",
