@@ -9,7 +9,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VaryTypefaceSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.OnReadingsKatakanaSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.TypedRecallKnownSettingItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.MixedReviewSizeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.NarrowOptionsSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.PitchAccentSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DayStartSettingItem
@@ -40,7 +39,6 @@ val settingsScreenModule = module {
             OnReadingsKatakanaSettingItem(practicePreferences = get()),
             TypedRecallKnownSettingItem(practicePreferences = get()),
             NarrowOptionsSettingItem(practicePreferences = get()),
-            MixedReviewSizeSettingItem(practicePreferences = get()),
             ExpandNotesSettingItem(practicePreferences = get()),
             PitchAccentSettingItem(practicePreferences = get())
         )

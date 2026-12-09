@@ -10,6 +10,8 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.mixed_review.MixedReviewMode
+import ua.syt0r.kanji.core.mixed_review.toMixedReviewModes
 import ua.syt0r.kanji.core.user_data.preferences.DataStorePreferencesManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultPreferencesBackupManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
@@ -68,6 +70,33 @@ class MixedReviewSizePreferenceTest {
         val target = manager("target")
         DefaultPreferencesBackupManager(target, target, timeUtils).importPreferences(exported)
         assertEquals(PreferencesMixedReviewSize.Fifty, target.practicePreferences.mixedReviewSize.get())
+    }
+
+    @Test
+    fun typesDefaultToAllFiveAndAreWrittenAndRead(): Unit = runBlocking {
+        val prefs = manager("types").practicePreferences
+        assertEquals(MixedReviewMode.entries.toSet(), prefs.mixedReviewTypes.get().toMixedReviewModes())
+
+        prefs.mixedReviewTypes.set(setOf("KanjiRead", "WordWrite"))
+        assertEquals(
+            setOf(MixedReviewMode.KanjiRead, MixedReviewMode.WordWrite),
+            prefs.mixedReviewTypes.get().toMixedReviewModes()
+        )
+    }
+
+    @Test
+    fun backupCarriesTheTypes(): Unit = runBlocking {
+        val source = manager("types-source")
+        source.practicePreferences.mixedReviewTypes.set(setOf("WordFlashcard"))
+        val exported = DefaultPreferencesBackupManager(source, source, timeUtils).exportPreferences()
+        assertEquals(true, exported.containsKey("mixed_review_types"))
+
+        val target = manager("types-target")
+        DefaultPreferencesBackupManager(target, target, timeUtils).importPreferences(exported)
+        assertEquals(
+            setOf(MixedReviewMode.WordFlashcard),
+            target.practicePreferences.mixedReviewTypes.get().toMixedReviewModes()
+        )
     }
 
 }

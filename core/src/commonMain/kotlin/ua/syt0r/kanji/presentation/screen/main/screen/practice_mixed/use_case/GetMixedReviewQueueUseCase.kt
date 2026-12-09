@@ -4,6 +4,7 @@ import ua.syt0r.kanji.core.japanese.LookalikeKanjiSource
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.mixed_review.MixedReviewCandidateLoader
 import ua.syt0r.kanji.core.mixed_review.MixedReviewCard
+import ua.syt0r.kanji.core.mixed_review.MixedReviewMode
 import ua.syt0r.kanji.core.mixed_review.mixedReviewCardsAreLookalikes
 import ua.syt0r.kanji.core.mixed_review.orderMixedReview
 import ua.syt0r.kanji.core.mixed_review.selectMixedReviewCards
@@ -14,7 +15,7 @@ import kotlin.random.Random
 
 /** The cards of a mixed review, in the order they are shown; empty when nothing is due. */
 interface GetMixedReviewQueueUseCase {
-    suspend operator fun invoke(size: Int): List<MixedReviewCard>
+    suspend operator fun invoke(size: Int, modes: Set<MixedReviewMode>): List<MixedReviewCard>
 }
 
 class DefaultGetMixedReviewQueueUseCase(
@@ -26,11 +27,12 @@ class DefaultGetMixedReviewQueueUseCase(
     private val random: Random = Random
 ) : GetMixedReviewQueueUseCase {
 
-    override suspend fun invoke(size: Int): List<MixedReviewCard> {
+    override suspend fun invoke(size: Int, modes: Set<MixedReviewMode>): List<MixedReviewCard> {
         val chosen = selectMixedReviewCards(
             candidates = candidateLoader.load(),
             now = timeUtils.now(),
-            size = size
+            size = size,
+            modes = modes
         )
         if (chosen.size < 2) return chosen
 

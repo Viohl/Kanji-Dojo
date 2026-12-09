@@ -127,6 +127,9 @@ interface PreferencesContract {
         /** How many due items a mixed review takes, most overdue first. */
         val mixedReviewSize: SuspendedProperty<PreferencesMixedReviewSize>
 
+        /** The [ua.syt0r.kanji.core.mixed_review.MixedReviewMode] names a mixed review covers. */
+        val mixedReviewTypes: SuspendedProperty<Set<String>>
+
     }
 
 }

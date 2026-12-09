@@ -18,6 +18,7 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.kanaAutoReadFlow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case.GetLetterPracticeReviewStateUseCase
+import ua.syt0r.kanji.core.mixed_review.toMixedReviewModes
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.MixedReviewScreenContract.Card
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.MixedReviewScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.use_case.GetMixedReviewDescriptorsUseCase
@@ -71,7 +72,10 @@ class MixedReviewViewModel(
         if (started) return
         started = true
         viewModelScope.launch {
-            val cards = getQueueUseCase(size = practicePreferences.mixedReviewSize.get().size)
+            val cards = getQueueUseCase(
+                size = practicePreferences.mixedReviewSize.get().size,
+                modes = practicePreferences.mixedReviewTypes.get().toMixedReviewModes()
+            )
             val descriptors = getDescriptorsUseCase(cards)
             if (descriptors.isEmpty()) {
                 _state.value = ScreenState.Empty

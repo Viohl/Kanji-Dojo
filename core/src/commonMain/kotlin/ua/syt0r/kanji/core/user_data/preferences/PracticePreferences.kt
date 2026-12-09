@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.core.user_data.preferences
 
 import androidx.compose.ui.text.intl.Locale
+import ua.syt0r.kanji.core.mixed_review.MixedReviewMode
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
@@ -154,6 +155,12 @@ class PracticePreferences(
         type = enumSuspendedPropertyType<PreferencesMixedReviewSize>(),
         key = "mixed_review_size",
         initialValue = { PreferencesMixedReviewSize.Twenty }
+    )
+
+    override val mixedReviewTypes: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "mixed_review_types",
+        initialValue = { MixedReviewMode.entries.map { it.name }.toSet() }
     )
 
     override val showPitchAccent: SuspendedProperty<Boolean> = createProperty(

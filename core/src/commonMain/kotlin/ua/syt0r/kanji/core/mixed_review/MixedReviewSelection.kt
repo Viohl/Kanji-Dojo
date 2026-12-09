@@ -54,6 +54,13 @@ data class MixedReviewCandidates(
     val vocabDueLeft: Int?
 )
 
+/** The candidates in [modes] only; cards of other modes are neither chosen nor counted. */
+fun MixedReviewCandidates.onlyModes(modes: Set<MixedReviewMode>): MixedReviewCandidates =
+    copy(cards = cards.filter { it.mode in modes })
+
+/** Every mode, for callers that don't choose. */
+val AllMixedReviewModes: Set<MixedReviewMode> = MixedReviewMode.entries.toSet()
+
 /**
  * How overdue [card] is relative to its interval: (now − (last review + interval)) / interval. Zero
  * when it has just fallen due, 1 when it has waited a whole interval longer.
@@ -74,15 +81,18 @@ fun mixedReviewPriority(now: Instant): Comparator<MixedReviewCard> =
  * The cards of a mixed review, most overdue first:
  * - one card per item, the most overdue of its due cards (the others are left for later);
  * - at most [size] items;
- * - no more letter or word cards than are left of the daily limits.
+ * - no more letter or word cards than are left of the daily limits;
+ * - only cards in [modes]: an item whose most overdue card is in another mode comes up in its most
+ *   overdue card among [modes], or not at all if it has none.
  */
 fun selectMixedReviewCards(
     candidates: MixedReviewCandidates,
     now: Instant,
-    size: Int
+    size: Int,
+    modes: Set<MixedReviewMode> = AllMixedReviewModes
 ): List<MixedReviewCard> {
     val priority = mixedReviewPriority(now)
-    val onePerItem = candidates.cards
+    val onePerItem = candidates.onlyModes(modes).cards
         .groupBy { it.item }
         .values
         .map { cards -> cards.minWith(priority) }
@@ -106,12 +116,23 @@ fun selectMixedReviewCards(
 }
 
 /** How many items a mixed review could take right now, before its size is applied. */
-fun countMixedReviewItems(candidates: MixedReviewCandidates): Int {
-    val items = candidates.cards.map { it.item }.distinct()
+fun countMixedReviewItems(
+    candidates: MixedReviewCandidates,
+    modes: Set<MixedReviewMode> = AllMixedReviewModes
+): Int {
+    val items = candidates.onlyModes(modes).cards.map { it.item }.distinct()
     val letters = items.count { it.isLetter }.coerceAtMost(candidates.letterDueLeft ?: Int.MAX_VALUE)
     val words = items.count { !it.isLetter }.coerceAtMost(candidates.vocabDueLeft ?: Int.MAX_VALUE)
     return letters + words
 }
+
+/** How many items are due in each mode, within what is left of the daily limits. */
+fun countMixedReviewItemsByMode(candidates: MixedReviewCandidates): Map<MixedReviewMode, Int> =
+    MixedReviewMode.entries.associateWith { mode ->
+        val left = (if (mode.isLetter) candidates.letterDueLeft else candidates.vocabDueLeft)
+            ?: Int.MAX_VALUE
+        candidates.cards.count { it.mode == mode }.coerceAtMost(left)
+    }
 
 /**
  * Collects the due cards of the mixed review's practice types from every deck, by the same rule
@@ -158,3 +179,7 @@ class MixedReviewCandidateLoader(
         VocabPracticeType.entries.first { it.srsPracticeType == srsPracticeType }
 
 }
+
+/** The modes named in the stored preference; names it doesn't know are ignored. */
+fun Set<String>.toMixedReviewModes(): Set<MixedReviewMode> =
+    MixedReviewMode.entries.filter { it.name in this }.toSet()

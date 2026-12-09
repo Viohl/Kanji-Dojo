@@ -136,6 +136,33 @@ class MixedReviewSelectionTest {
     }
 
     @Test
+    fun anItemWhoseMostOverdueModeIsUntickedComesUpInItsNextMostOverdueTickedMode() {
+        val writing = MixedReviewCard("日", MixedReviewMode.KanjiWrite, 1, mixedCard(10.days, 2.days))
+        val reading = MixedReviewCard("日", MixedReviewMode.KanjiRead, 1, mixedCard(4.days, 2.days))
+
+        val chosen = selectMixedReviewCards(
+            candidates(writing, reading), now, size = 20, modes = setOf(MixedReviewMode.KanjiWrite)
+        )
+
+        assertEquals(listOf(writing), chosen)
+    }
+
+    @Test
+    fun anItemDueOnlyInUntickedTypesIsLeftOutAndNotCounted() {
+        val reading = MixedReviewCard("日", MixedReviewMode.KanjiRead, 1, mixedCard(4.days, 2.days))
+        val word = MixedReviewCard("7", MixedReviewMode.WordReading, 2, mixedCard(10.days, 1.days))
+        val modes = setOf(MixedReviewMode.WordReading)
+
+        assertEquals(listOf(word), selectMixedReviewCards(candidates(reading, word), now, 20, modes))
+        assertEquals(1, countMixedReviewItems(candidates(reading, word), modes))
+        assertEquals(
+            emptyList(),
+            selectMixedReviewCards(candidates(reading), now, 20, setOf(MixedReviewMode.WordWrite))
+        )
+        assertEquals(0, countMixedReviewItems(candidates(reading), emptySet()))
+    }
+
+    @Test
     fun theCountTakesEachItemOnce() {
         val writing = MixedReviewCard("日", MixedReviewMode.KanjiWrite, 1, mixedCard(10.days, 2.days))
         val reading = MixedReviewCard("日", MixedReviewMode.KanjiRead, 1, mixedCard(4.days, 2.days))

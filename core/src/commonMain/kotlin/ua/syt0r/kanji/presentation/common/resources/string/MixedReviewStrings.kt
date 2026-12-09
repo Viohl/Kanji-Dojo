@@ -15,8 +15,15 @@ interface MixedReviewStrings {
     val entrySummary: (count: Int, size: Int) -> String
     val entryNothingDue: String
 
-    val sizeSettingTitle: String
-    val sizeSettingMessage: String
+    /** The sheet that opens before a mixed review starts. */
+    val startTitle: String
+    val startTypesTitle: String
+    val startSizeTitle: String
+    val startDueInType: (count: Int) -> String
+    val startButton: (count: Int) -> String
+    val startNoTypeTicked: String
+    val startNothingDueInTypes: String
+    val startCancel: String
 }
 
 object EnglishMixedReviewStrings : MixedReviewStrings {
@@ -38,9 +45,14 @@ object EnglishMixedReviewStrings : MixedReviewStrings {
         "$items, up to $size a session"
     }
     override val entryNothingDue: String = "Nothing is due"
-    override val sizeSettingTitle: String = "Mixed review size"
-    override val sizeSettingMessage: String =
-        "How many due items a mixed review takes, most overdue first. Each item comes up once, in one practice type."
+    override val startTitle: String = "Start a mixed review"
+    override val startTypesTitle: String = "Practice types"
+    override val startSizeTitle: String = "Size"
+    override val startDueInType: (Int) -> String = { "$it due" }
+    override val startButton: (Int) -> String = { if (it == 1) "Start (1 item)" else "Start ($it items)" }
+    override val startNoTypeTicked: String = "Tick at least one practice type"
+    override val startNothingDueInTypes: String = "Nothing is due in the ticked types"
+    override val startCancel: String = "Cancel"
 }
 
 object JapaneseMixedReviewStrings : MixedReviewStrings {
@@ -61,7 +73,12 @@ object JapaneseMixedReviewStrings : MixedReviewStrings {
         "復習待ち${count}件（1回最大${size}件）"
     }
     override val entryNothingDue: String = "復習待ちはありません"
-    override val sizeSettingTitle: String = "ミックス復習の件数"
-    override val sizeSettingMessage: String =
-        "ミックス復習で扱う復習待ちの件数です。期限を最も過ぎたものから選ばれます。各項目は1回だけ、1つの練習の種類で出題されます。"
+    override val startTitle: String = "ミックス復習を始める"
+    override val startTypesTitle: String = "練習の種類"
+    override val startSizeTitle: String = "件数"
+    override val startDueInType: (Int) -> String = { "復習待ち${it}件" }
+    override val startButton: (Int) -> String = { "開始（${it}件）" }
+    override val startNoTypeTicked: String = "練習の種類を1つ以上選んでください"
+    override val startNothingDueInTypes: String = "選んだ種類に復習待ちはありません"
+    override val startCancel: String = "キャンセル"
 }
