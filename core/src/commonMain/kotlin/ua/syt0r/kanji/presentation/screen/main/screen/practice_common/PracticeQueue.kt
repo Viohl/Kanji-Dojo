@@ -25,6 +25,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewAnswerItem
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerMode
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
+import ua.syt0r.kanji.core.user_data.database.ReviewSessionKind
 import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -110,7 +111,9 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     analyticsManager: AnalyticsManager,
     private val sessionRecorder: PracticeSessionRecorder = PracticeSessionRecorder.NoOp,
     /** For every choice made per showing of a card; fixed in tests. */
-    private val random: Random = Random
+    private val random: Random = Random,
+    /** Written with every review of the session, as `review_history.session_kind`. */
+    private val sessionKind: ReviewSessionKind = ReviewSessionKind.Single
 ) : PracticeQueue<State, Descriptor>
         where QueueItem : PracticeQueueItem<QueueItem>,
               SummaryItem : PracticeSummaryItem {
@@ -436,7 +439,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             duration = reviewDuration,
             grade = answer.srsAnswer.grade,
             mistakes = answer.mistakes,
-            deckId = queueItem.deckId
+            deckId = queueItem.deckId,
+            sessionKind = sessionKind
         )
         reviewHistoryRepository.addReview(item, partAnswers)
     }

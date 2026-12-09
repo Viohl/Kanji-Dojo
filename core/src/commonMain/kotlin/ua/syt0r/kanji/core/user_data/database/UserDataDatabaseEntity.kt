@@ -77,7 +77,22 @@ data class ReviewHistoryItem(
     val grade: Int,
     val mistakes: Int,
     val deckId: Long,
+    val sessionKind: ReviewSessionKind = ReviewSessionKind.Single,
 )
+
+/** The kind of session a review was graded in, as `review_history.session_kind`. */
+enum class ReviewSessionKind(val dbValue: String) {
+    /** A practice of one practice type. */
+    Single("single"),
+
+    /** A mixed review, of several practice types and decks. */
+    Mixed("mixed");
+
+    companion object {
+        /** Anything unknown counts as [Single], the kind of every review before mixed review. */
+        fun fromDb(value: String?): ReviewSessionKind = entries.find { it.dbValue == value } ?: Single
+    }
+}
 
 /** What happened before grading; saved together with the [ReviewHistoryItem] it belongs to. */
 enum class ReviewAnswerMode(val dbValue: String) {

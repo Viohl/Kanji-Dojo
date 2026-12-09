@@ -14,6 +14,7 @@ import ua.syt0r.kanji.core.srs.SrsPracticeType
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
+import ua.syt0r.kanji.core.user_data.database.ReviewSessionKind
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
@@ -76,6 +77,7 @@ fun buildSessionFileContent(
                 put("ended_at", NotesFileFormat.formatTimestamp(data.endedAt, timeZone))
                 put("app_version", data.appVersion)
                 put("db_version", data.dbVersion)
+                put("session_kind", sessionKindOf(reviews).dbValue)
             }
         )
         reviews.forEach { review ->
@@ -89,6 +91,7 @@ fun buildSessionFileContent(
                     put("duration", review.duration.inWholeMilliseconds)
                     put("mistakes", review.mistakes)
                     put("deck_id", review.deckId)
+                    put("session_kind", review.sessionKind.dbValue)
                     if (isWordCard(review.practiceType)) putWord(data.words[review.key])
                     if (isSentenceCard(review.practiceType)) put("sentence", data.sentences[review.key])
                 }
@@ -135,6 +138,14 @@ fun buildSessionFileContent(
 
     return lines.joinToString(separator = "\n", postfix = "\n") { it.toString() }
 }
+
+/**
+ * A session's kind, from its reviews: a mixed review writes all of them as mixed, any other
+ * practice none of them.
+ */
+fun sessionKindOf(reviews: List<ReviewHistoryItem>): ReviewSessionKind =
+    if (reviews.any { it.sessionKind == ReviewSessionKind.Mixed }) ReviewSessionKind.Mixed
+    else ReviewSessionKind.Single
 
 private fun JsonObjectBuilder.putWord(word: SessionExportWord?) {
     put("word_id", word?.wordId)

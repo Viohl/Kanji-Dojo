@@ -39,6 +39,7 @@ class ItemNoteMigrationTest {
         driver.execute(null, "DROP TABLE item_flag;", 0)
         driver.execute(null, "DROP TABLE suspended_sentence;", 0)
         driver.execute(null, "DROP TABLE claude_note_seen;", 0)
+        driver.execute(null, "ALTER TABLE review_history DROP COLUMN session_kind;", 0)
         driver.execute(null, "PRAGMA user_version = 12;", 0)
         driver.execute(null, "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);", 0)
 

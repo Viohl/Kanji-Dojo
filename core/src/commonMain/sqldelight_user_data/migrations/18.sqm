@@ -1,0 +1,6 @@
+PRAGMA user_version = 19;
+
+-- Mixed review: which kind of session each review was graded in, 'single' (a practice of one
+-- type) or 'mixed' (a mixed review). Rows from before are 'single'.
+
+ALTER TABLE review_history ADD COLUMN session_kind TEXT NOT NULL DEFAULT 'single';

@@ -217,6 +217,10 @@ class UserDataMigrationTest {
                 // Only straight after the recount: later lapses come from the card's stored status,
                 // which a replay can't always reproduce for cards with incomplete early history
                 if (startVersion < RECOUNT_VERSION) driver.assertLapsesMatchReplay()
+                // Every review from before mixed review counts as an ordinary one
+                if (startVersion < SESSION_KIND_VERSION) {
+                    assertEquals(0, driver.queryLong("SELECT COUNT(*) FROM review_history WHERE session_kind != 'single';"))
+                }
                 println(
                     "[$KD_TEST_DB_VARIABLE] upgraded a copy from v$startVersion to v$currentVersion: " +
                             "${after.reviewHistory.size} reviews, ${after.cardsWithoutLapses.size} cards, " +
@@ -239,6 +243,7 @@ class UserDataMigrationTest {
             "DROP TABLE item_flag;",
             "DROP TABLE claude_note_seen;",
             "DROP TABLE suspended_sentence;",
+            "ALTER TABLE review_history DROP COLUMN session_kind;",
             "PRAGMA user_version = 13;"
         )
 
@@ -329,6 +334,7 @@ class UserDataMigrationTest {
             "DROP TABLE claude_note_seen;",
             "DROP TABLE suspended_sentence;",
             "ALTER TABLE review_answer DROP COLUMN narrowed;",
+            "ALTER TABLE review_history DROP COLUMN session_kind;",
             "PRAGMA user_version = 15;",
             "INSERT INTO letter_deck(name, position) VALUES ('deck', 0);"
         )
@@ -352,6 +358,7 @@ class UserDataMigrationTest {
         driver.execAll(
             "DROP TABLE suspended_sentence;",
             "ALTER TABLE review_answer DROP COLUMN narrowed;",
+            "ALTER TABLE review_history DROP COLUMN session_kind;",
             "PRAGMA user_version = 16;"
         )
         driver.insertCard("日", 0, lapses = 1)
@@ -503,6 +510,7 @@ class UserDataMigrationTest {
         const val OLDEST_REAL_DATA_VERSION = 11L
         const val RECOUNT_VERSION = 14L
         const val ANSWER_PARTS_VERSION = 15L
+        const val SESSION_KIND_VERSION = 19L
         const val KD_TEST_DB_VARIABLE = "KD_TEST_DB"
     }
 
@@ -512,6 +520,7 @@ class UserDataMigrationTest {
         UserDataDatabase.Schema.create(driver)
         driver.execAll(
             "ALTER TABLE review_answer DROP COLUMN narrowed;",
+            "ALTER TABLE review_history DROP COLUMN session_kind;",
             "PRAGMA user_version = 17;",
             """
             INSERT INTO review_answer(timestamp, key, practice_type, tested_part, chosen_answer, correct_answer, answer_ms, part_index, answer_mode)
@@ -521,8 +530,7 @@ class UserDataMigrationTest {
 
         UserDataDatabase.Schema.migrate(driver, 17, currentVersion, *realMigrationHooks())
 
-        assertEquals(18, currentVersion)
-        assertEquals(18, driver.userVersion())
+        assertEquals(currentVersion, driver.userVersion())
         assertEquals(freshSchemaShape(), driver.schemaShape())
         assertEquals(
             listOf("0|問|0", "1|質|0"),
@@ -534,6 +542,37 @@ class UserDataMigrationTest {
         // New rows record it
         UserDataDatabase(driver).userDataQueries.upsertReviewAnswer(2000, "12", 11, "問", "もん", "もん", 700, 0, "pick", 1)
         assertEquals(1, driver.queryLong("SELECT narrowed FROM review_answer WHERE timestamp = 2000;"))
+    }
+
+    @Test
+    fun sessionKindIsAddedByTheStepFrom18AndOlderReviewsAreSingle() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        UserDataDatabase.Schema.create(driver)
+        driver.execAll(
+            "ALTER TABLE review_history DROP COLUMN session_kind;",
+            "PRAGMA user_version = 18;"
+        )
+        driver.insertReview("日", 0, 1000, 3)
+        driver.insertReview("12", 11, 2000, 1)
+
+        UserDataDatabase.Schema.migrate(driver, 18, currentVersion, *realMigrationHooks())
+
+        assertEquals(19, currentVersion)
+        assertEquals(19, driver.userVersion())
+        assertEquals(freshSchemaShape(), driver.schemaShape())
+        assertEquals(
+            listOf("日|0|1000|3|single", "12|11|2000|1|single"),
+            driver.queryList(
+                "SELECT key, practice_type, timestamp, grade, session_kind FROM review_history ORDER BY timestamp;"
+            ) { "${it.getString(0)}|${it.getLong(1)}|${it.getLong(2)}|${it.getLong(3)}|${it.getString(4)}" }
+        )
+
+        // New rows record it
+        UserDataDatabase(driver).userDataQueries.upsertReview("月", 1, 3000, 1500, 3, 0, 1, "mixed")
+        assertEquals(
+            "mixed",
+            driver.queryList("SELECT session_kind FROM review_history WHERE timestamp = 3000;") { it.getString(0)!! }.single()
+        )
     }
 
 }

@@ -12,6 +12,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
 import ua.syt0r.kanji.core.user_data.database.ReviewPassStats
+import ua.syt0r.kanji.core.user_data.database.ReviewSessionKind
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.database.WrongReviewAnswer
@@ -36,7 +37,8 @@ class SqlDelightReviewHistoryRepository(
                 duration = duration.inWholeMilliseconds,
                 grade = grade.toLong(),
                 mistakes = mistakes.toLong(),
-                deck_id = deckId
+                deck_id = deckId,
+                session_kind = sessionKind.dbValue
             )
             answers.forEach { answer ->
                 upsertReviewAnswer(
@@ -236,7 +238,8 @@ class SqlDelightReviewHistoryRepository(
         duration = duration.milliseconds,
         grade = grade.toInt(),
         mistakes = mistakes.toInt(),
-        deckId = deck_id
+        deckId = deck_id,
+        sessionKind = ReviewSessionKind.fromDb(session_kind)
     )
 
 }

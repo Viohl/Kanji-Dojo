@@ -27,7 +27,7 @@ class StudyDayQueriesTest {
         atTime(hour, minute).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
     private fun addReview(timestamp: Long) {
-        queries.upsertReview("日", 0, timestamp, 1000, 3, 0, 1)
+        queries.upsertReview("日", 0, timestamp, 1000, 3, 0, 1, "single")
     }
 
     private fun streaks(offsetMillis: Long = dayStartMillis) = queries

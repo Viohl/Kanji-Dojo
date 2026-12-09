@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.app_data.data.withoutAnnotations
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.core.mixed_review.MixedReviewMode
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
@@ -49,6 +50,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSu
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbar
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeToolbarState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.SessionDetails
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui.LetterPracticeReviewContent
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.MixedReviewScreenContract.Card
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_mixed.MixedReviewScreenContract.ScreenState
@@ -263,19 +265,53 @@ private fun SummaryContent(
     state: ScreenState.Summary,
     actions: MixedReviewActions
 ) {
+    val strings = resolveString { mixedReview }
+    val labels = state.items.associate { item ->
+        val text = when (item) {
+            is MixedReviewSummaryItem.Letter -> item.item.letter
+            is MixedReviewSummaryItem.Vocab -> item.item.reading.withoutAnnotations()
+        }
+        item.itemKey to "$text · ${strings.modeLabel(item.mode)}"
+    }
+
     PracticeSummaryContainer(
         practiceDuration = state.duration,
         summaryItemsCount = state.items.size,
-        onFinishClick = actions.navigateBack
+        onFinishClick = actions.navigateBack,
+        sessionDetails = {
+            SessionDetails(sessionStart = state.sessionStart, labels = labels)
+        }
     ) {
+        if (state.countsByMode.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                Text(
+                    text = strings.summaryModesTitle,
+                    style = MaterialTheme.typography.labelSmall
+                )
+                Text(
+                    text = state.countsByMode.joinToString(" · ") { (mode, count) ->
+                        "${strings.modeLabel(mode)} $count"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
         state.items.takeIf { it.isNotEmpty() }
             ?.forEachIndexed { index, item ->
                 PracticeSummaryItem(
                     index = index,
                     header = {
-                        when (item) {
-                            is MixedReviewSummaryItem.Letter -> Text(item.item.letter)
-                            is MixedReviewSummaryItem.Vocab -> FuriganaText(furiganaString = item.item.reading)
+                        Column {
+                            when (item) {
+                                is MixedReviewSummaryItem.Letter -> Text(item.item.letter)
+                                is MixedReviewSummaryItem.Vocab -> FuriganaText(furiganaString = item.item.reading)
+                            }
+                            Text(
+                                text = strings.modeLabel(item.mode),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     },
                     totalReviews = item.totalReviews,

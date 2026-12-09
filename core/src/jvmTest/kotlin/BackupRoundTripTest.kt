@@ -154,4 +154,57 @@ class BackupRoundTripTest {
         assertEquals(UserDataDatabase.Schema.version, openDriver(databaseFile).use { it.userVersion() })
     }
 
+    private fun sessionKindRows(): List<String> = openDriver(databaseFile).use { driver ->
+        driver.queryList("SELECT key, practice_type, timestamp, session_kind FROM review_history ORDER BY timestamp;") {
+            "${it.getString(0)}|${it.getLong(1)}|${it.getLong(2)}|${it.getString(3)}"
+        }
+    }
+
+    @Test
+    fun sessionKindSurvivesBackupAndRestore(): Unit = runBlocking {
+        val zip = PlatformFile(File(directory, "backup.zip"))
+        manager.writeTransaction {
+            upsertReview("日", 0, 1000, 1500, 3, 0, 1, "mixed")
+            upsertReview("月", 0, 2000, 1500, 3, 0, 1, "single")
+        }
+
+        backupManager.backupTo(zip)
+        manager.writeTransaction { upsertReview("火", 0, 3000, 1500, 3, 0, 1, "mixed") }
+        backupManager.restoreFrom(zip)
+
+        assertEquals(listOf("日|0|1000|mixed", "月|0|2000|single"), sessionKindRows())
+    }
+
+    @Test
+    fun version18BackupRestoresWithReviewsAsSingle(): Unit = runBlocking {
+        val oldFile = File(directory, "v18.sqlite")
+        openDriver(oldFile).use { driver ->
+            driver.execAll(*V1_SCHEMA.toTypedArray())
+            driver.execAll("PRAGMA user_version = 1;")
+            UserDataDatabase.Schema.migrate(driver, 1, 18, *realMigrationHooks())
+            assertEquals(18, driver.userVersion())
+            driver.execAll(
+                """
+                INSERT INTO review_history(key, practice_type, timestamp, duration, grade, mistakes, deck_id)
+                VALUES ('日', 0, 1000, 1500, 3, 0, 1);
+                """
+            )
+        }
+
+        val zip = PlatformFile(File(directory, "v18-backup.zip"))
+        JvmBackupArchiveHandler().writeBackupZip(
+            backupInfo = BackupInfo(18, 0, "database.sqlite"),
+            preferences = JsonObject(emptyMap()),
+            database = PlatformFile(oldFile),
+            output = zip
+        )
+
+        backupManager.restoreFrom(zip)
+
+        assertEquals(UserDataDatabase.Schema.version, openDriver(databaseFile).use { it.userVersion() })
+        assertEquals(listOf("日|0|1000|single"), sessionKindRows())
+        manager.writeTransaction { upsertReview("月", 0, 2000, 1500, 3, 0, 1, "mixed") }
+        assertEquals(listOf("日|0|1000|single", "月|0|2000|mixed"), sessionKindRows())
+    }
+
 }

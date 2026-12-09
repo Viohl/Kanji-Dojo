@@ -176,9 +176,9 @@ class MixedReviewQueueTest {
         // The item's other due card is neither reviewed nor rescheduled
         assertEquals(readingCardBefore, cardRow("日", 1))
         assertEquals(
-            listOf("日|0|3"),
-            fixture.driver.queryList("SELECT key, practice_type, deck_id FROM review_history;") {
-                "${it.getString(0)}|${it.getLong(1)}|${it.getLong(2)}"
+            listOf("日|0|3|mixed"),
+            fixture.driver.queryList("SELECT key, practice_type, deck_id, session_kind FROM review_history;") {
+                "${it.getString(0)}|${it.getLong(1)}|${it.getLong(2)}|${it.getString(3)}"
             }
         )
 

@@ -12,6 +12,7 @@ import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
+import ua.syt0r.kanji.core.user_data.database.ReviewSessionKind
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -159,7 +160,8 @@ class DefaultMixedReviewQueue(
     reviewHistoryRepository = reviewHistoryRepository,
     analyticsManager = analyticsManager,
     sessionRecorder = sessionRecorder,
-    random = random
+    random = random,
+    sessionKind = ReviewSessionKind.Mixed
 ), MixedReviewPracticeQueue {
 
     override suspend fun MixedReviewQueueItemDescriptor.toQueueItem(): MixedReviewQueueItem {

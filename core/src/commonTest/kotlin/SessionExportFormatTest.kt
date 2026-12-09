@@ -11,6 +11,7 @@ import ua.syt0r.kanji.core.folder_sync.SessionExportData
 import ua.syt0r.kanji.core.folder_sync.SessionExportWord
 import ua.syt0r.kanji.core.folder_sync.buildSessionFileContent
 import ua.syt0r.kanji.core.folder_sync.sessionFileName
+import ua.syt0r.kanji.core.user_data.database.ReviewSessionKind
 import ua.syt0r.kanji.core.folder_sync.sessionFilesToDelete
 import ua.syt0r.kanji.core.user_data.database.ReviewAnswerRow
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
@@ -87,9 +88,24 @@ class SessionExportFormatTest {
                 "started_at" to "2026-11-05T22:52:00+13:00",
                 "ended_at" to "2026-11-05T23:02:03+13:00",
                 "app_version" to "2.2.1",
-                "db_version" to "16"
+                "db_version" to "16",
+                "session_kind" to "single"
             ),
             lines().first().mapValues { it.value.jsonPrimitive.content }
+        )
+    }
+
+    @Test
+    fun aMixedReviewIsMarkedOnTheSessionAndEachReview() {
+        val mixed = data.copy(
+            reviews = data.reviews.map { it.copy(sessionKind = ReviewSessionKind.Mixed) }
+        )
+        val lines = buildSessionFileContent(mixed, zone).trimEnd('\n').split("\n")
+            .map { Json.parseToJsonElement(it).jsonObject }
+        assertEquals("mixed", lines.first().string("session_kind"))
+        assertEquals(
+            listOf("mixed", "mixed"),
+            lines.filter { it.string("kind") == "review" }.map { it.string("session_kind") }
         )
     }
 
@@ -106,7 +122,7 @@ class SessionExportFormatTest {
         val reviews = lines().filter { it.string("kind") == "review" }
         val letter = reviews[0]
         assertEquals(
-            setOf("kind", "timestamp", "key", "practice_type", "grade", "duration", "mistakes", "deck_id"),
+            setOf("kind", "timestamp", "key", "practice_type", "grade", "duration", "mistakes", "deck_id", "session_kind"),
             letter.keys
         )
         assertEquals("後", letter.string("key"))
@@ -122,6 +138,7 @@ class SessionExportFormatTest {
                 "duration" to "1500",
                 "mistakes" to "1",
                 "deck_id" to "3",
+                "session_kind" to "single",
                 "word_id" to "1169870",
                 "kanji" to "飲む",
                 "kana" to "のむ",

@@ -1,4 +1,4 @@
-PRAGMA user_version = 18;
+PRAGMA user_version = 19;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -172,19 +172,20 @@ CREATE TABLE IF NOT EXISTS review_history(
     grade INTEGER NOT NULL,
     mistakes INTEGER NOT NULL,
     deck_id INTEGER NOT NULL,
+    session_kind TEXT NOT NULL DEFAULT 'single', -- 'single', or 'mixed' for a mixed review
     PRIMARY KEY(key, practice_type, timestamp)
 );
 
 upsertReview:
-INSERT OR REPLACE INTO review_history(key, practice_type, timestamp, duration, grade, mistakes, deck_id)
-VALUES (?,?,?,?,?,?,?);
+INSERT OR REPLACE INTO review_history(key, practice_type, timestamp, duration, grade, mistakes, deck_id, session_kind)
+VALUES (?,?,?,?,?,?,?,?);
 
 deleteReview:
 DELETE FROM review_history
 WHERE key = :key AND practice_type = :practiceType AND timestamp = :timestamp;
 
 getReviewHistory:
-SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
+SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id, session_kind
 FROM review_history
 WHERE timestamp >= :start AND timestamp < :end;
 
@@ -194,7 +195,7 @@ SET deck_id = :deckId
 WHERE deck_id IN :deckIdToMigrate AND practice_type IN :practiceTypes;
 
 getFirstReview:
-SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
+SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id, session_kind
 FROM review_history
 WHERE key = :itemKey AND practice_type = :practiceType
 ORDER BY timestamp
@@ -208,7 +209,7 @@ GROUP BY key, practice_type
 HAVING MIN(timestamp) >= :since;
 
 getLastReview:
-SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
+SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id, session_kind
 FROM review_history
 WHERE key = :itemKey AND practice_type = :practiceType
 ORDER BY timestamp DESC
