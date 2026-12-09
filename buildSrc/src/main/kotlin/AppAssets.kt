@@ -22,6 +22,17 @@ object AppAssets {
         url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.wav"
     )
 
+    /**
+     * Files the fork keeps in commonMain's composeResources/files, in git. Listed so that preparing
+     * the assets, which deletes any file it doesn't expect, leaves them alone.
+     */
+    private val forkFiles = listOf(
+        "OFL-KleeOne.txt",
+        "OFL-NotoSerifJP.txt",
+        "accents.txt.gz",
+        "lookalike-kanji.txt"
+    )
+
     val CommonAssetsLocation = AssetLocation(
         expectedAssets = listOf(
             Asset(
@@ -32,7 +43,7 @@ object AppAssets {
                 fileName = "text_analysis_preview.json",
                 url = null
             )
-        )
+        ) + forkFiles.map { Asset(fileName = it, url = null) }
     )
 
     val AndroidAssetsLocation = AssetLocation(
