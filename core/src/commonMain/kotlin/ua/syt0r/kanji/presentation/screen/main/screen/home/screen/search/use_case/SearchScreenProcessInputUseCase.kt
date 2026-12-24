@@ -12,7 +12,7 @@ class SearchScreenProcessInputUseCase(
 ) : SearchScreenContract.ProcessInputUseCase {
 
     private companion object {
-        const val KANJI_BY_READING_LIMIT = 30
+        const val KANJI_LIMIT = 30
     }
 
     override suspend fun process(
@@ -43,11 +43,17 @@ class SearchScreenProcessInputUseCase(
 
         // Then the kanji read this way, the most common first: どう finds 同, 動, 道
         val kanjiByReading = if (query.kana.isEmpty()) emptyList() else
-            appDataRepository.searchKanjiByReading(query.kana, KANJI_BY_READING_LIMIT)
+            appDataRepository.searchKanjiByReading(query.kana, KANJI_LIMIT)
+        // Or meaning this: "sun" finds 日. Romaji may be an English word, so the two take turns
+        val kanjiByMeaning = if (query.meaning.isEmpty()) emptyList() else
+            appDataRepository.searchKanjiByMeaning(query.meaning, KANJI_LIMIT)
+        val foundKanji = (0 until KANJI_LIMIT).flatMap {
+            listOfNotNull(kanjiByReading.getOrNull(it), kanjiByMeaning.getOrNull(it))
+        }
 
         return SearchScreenContract.ScreenState(
             isLoading = false,
-            characters = (knownCharacters + kanjiByReading).distinct(),
+            characters = (knownCharacters + foundKanji).distinct(),
             words = mutableStateOf(PaginatableJapaneseWordList(wordsCount, words)),
             query = input
         )

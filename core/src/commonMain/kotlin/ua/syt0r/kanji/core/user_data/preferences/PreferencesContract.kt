@@ -60,6 +60,9 @@ interface PreferencesContract {
         /** Ids of the suggestions in claude-sets.json that I have dismissed. */
         val dismissedClaudeSuggestionIds: SuspendedProperty<Set<String>>
 
+        /** Searches that led to a result, the latest first. Kept on this device only. */
+        val searchHistory: SuspendedProperty<List<String>>
+
         val speechEngine: SuspendedProperty<String?>
         val speechVoice: SuspendedProperty<String?>
 

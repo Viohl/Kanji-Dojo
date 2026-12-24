@@ -1,5 +1,14 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.ui
 
+import ua.syt0r.kanji.core.japanese.parseWordSearchQuery
+import ua.syt0r.kanji.core.japanese.searchHighlight
+import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,7 +93,11 @@ fun SearchScreenUI(
     initialQuery: String = "",
     state: State<ScreenState>,
     radicalsState: State<RadicalSearchState>,
+    history: State<List<String>>,
     onSubmitInput: (String) -> Unit,
+    onRememberSearch: (String) -> Unit,
+    onForgetSearch: (String) -> Unit,
+    onClearHistory: () -> Unit,
     onRadicalsSectionExpanded: () -> Unit,
     onRadicalsSelected: (Set<String>) -> Unit,
     onCharacterClick: (String) -> Unit,
@@ -141,6 +154,7 @@ fun SearchScreenUI(
             CollapsibleContainer(searchContainerState) {
                 InputSection(
                     inputState = inputState,
+                    onSearchPressed = { onRememberSearch(inputState.value.text) },
                     onOpenRadicalSearch = {
                         coroutineScope.launch {
                             sheetState.show()
@@ -170,13 +184,28 @@ fun SearchScreenUI(
                 }
             }
 
-            ListContent(
-                screenState = state.value,
-                searchContainerState = searchContainerState,
-                onCharacterClick = onCharacterClick,
-                onWordClick = onWordClick,
-                onScrolledToEnd = onScrolledToEnd
-            )
+            if (inputState.value.text.isBlank() && history.value.isNotEmpty()) {
+                SearchHistory(
+                    history = history.value,
+                    onClick = { inputState.value = TextFieldValue(it, TextRange(it.length)) },
+                    onRemove = onForgetSearch,
+                    onClear = onClearHistory
+                )
+            } else {
+                ListContent(
+                    screenState = state.value,
+                    searchContainerState = searchContainerState,
+                    onCharacterClick = {
+                        onRememberSearch(inputState.value.text)
+                        onCharacterClick(it)
+                    },
+                    onWordClick = {
+                        onRememberSearch(inputState.value.text)
+                        onWordClick(it)
+                    },
+                    onScrolledToEnd = onScrolledToEnd
+                )
+            }
 
         }
 
@@ -187,12 +216,14 @@ fun SearchScreenUI(
 @Composable
 private fun InputSection(
     inputState: MutableState<TextFieldValue>,
+    onSearchPressed: () -> Unit,
     onOpenRadicalSearch: () -> Unit,
     modifier: Modifier
 ) {
 
     var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
+    val focusManager = LocalFocusManager.current
     val isInputFocused = remember { mutableStateOf(false) }
 
     val isHintVisible = remember {
@@ -222,6 +253,13 @@ private fun InputSection(
                     .onFocusChanged { isInputFocused.value = it.isFocused },
                 maxLines = 1,
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onSearchPressed()
+                        focusManager.clearFocus()
+                    }
+                ),
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color)
@@ -325,6 +363,7 @@ private fun ListContent(
             }
 
             val currentWordsState = screenState.words.value
+            val query = parseWordSearchQuery(screenState.query)
 
             stickyHeader {
                 SearchHeader(
@@ -340,7 +379,15 @@ private fun ListContent(
                     word = word,
                     onClick = { onWordClick(word) },
                     onFuriganaClick = onCharacterClick,
-                    addWordToVocabDeckClick = { wordToAddToVocabDeck = word }
+                    addWordToVocabDeckClick = { wordToAddToVocabDeck = word },
+                    headline = {
+                        FuriganaWordHeadline(
+                            reading = word.reading,
+                            glossary = word.combinedGlossary(),
+                            onFuriganaClick = onCharacterClick,
+                            highlight = { it.searchHighlight(query) }
+                        )
+                    }
                 )
             }
 
@@ -369,6 +416,51 @@ private fun ListContent(
 
     }
 
+}
+
+/** Past searches, shown while the field is empty. */
+@Composable
+private fun SearchHistory(
+    history: List<String>,
+    onClick: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onClear: () -> Unit
+) {
+    val strings = resolveString { search }
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Text(
+                    text = strings.historyTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(horizontal = 20.dp, vertical = 10.dp)
+                )
+                TextButton(onClick = onClear, modifier = Modifier.padding(end = 8.dp)) {
+                    Text(strings.historyClear)
+                }
+            }
+        }
+        items(history) { query ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().clickable { onClick(query) }
+                    .padding(start = 20.dp, end = 8.dp)
+            ) {
+                Text(
+                    text = query,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onRemove(query) }) {
+                    Icon(Icons.Default.Close, strings.historyRemove)
+                }
+            }
+        }
+    }
 }
 
 @Composable

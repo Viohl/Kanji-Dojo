@@ -303,6 +303,9 @@ object JapaneseSearchStrings : SearchStrings {
     override val inputHint: String = "漢字・かな・ローマ字・英語で検索"
     override val charactersTitle: (count: Int) -> String = { "文字 ($it)" }
     override val wordsTitle: (count: Int) -> String = { "単語 ($it)" }
+    override val historyTitle: String = "最近の検索"
+    override val historyClear: String = "すべて消去"
+    override val historyRemove: String = "削除"
     override val radicalsSheetTitle: String = "部首で検索"
     override val radicalsFoundCharacters: String = "見つかった文字"
     override val radicalsEmptyFoundCharacters: String = "何も見つかりませんでした"

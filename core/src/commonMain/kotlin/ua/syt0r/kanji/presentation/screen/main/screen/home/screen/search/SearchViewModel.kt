@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search
 
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +31,7 @@ class SearchViewModel(
     private val loadRadicalsUseCase: SearchScreenContract.LoadRadicalsUseCase,
     private val searchByRadicalsUseCase: SearchScreenContract.SearchByRadicalsUseCase,
     private val updateEnabledRadicalsUseCase: SearchScreenContract.UpdateEnabledRadicalsUseCase,
+    private val appPreferences: PreferencesContract.AppPreferences,
     private val analyticsManager: AnalyticsManager
 ) : SearchScreenContract.ViewModel {
 
@@ -57,8 +59,10 @@ class SearchViewModel(
         )
     )
 
+    override val history = mutableStateOf<List<String>>(emptyList())
 
     init {
+        viewModelScope.launch { history.value = appPreferences.searchHistory.get() }
         handleSearchQueries()
         handleRadicalsLoading(radicalsLoadedCompletable)
         handleRadicalSearchQueries(radicalsLoadedCompletable)
@@ -74,6 +78,19 @@ class SearchViewModel(
         Logger.d(">>")
         val currentState = state.value.words.value
         loadMoreWordsChannel.trySend(currentState.items.size)
+    }
+
+    override fun rememberSearch(query: String) =
+        updateHistory(SearchScreenContract.withSearched(history.value, query))
+
+    override fun forgetSearch(query: String) = updateHistory(history.value - query)
+
+    override fun clearHistory() = updateHistory(emptyList())
+
+    private fun updateHistory(updated: List<String>) {
+        if (updated == history.value) return
+        history.value = updated
+        viewModelScope.launch { appPreferences.searchHistory.set(updated) }
     }
 
     override fun loadRadicalsData() {

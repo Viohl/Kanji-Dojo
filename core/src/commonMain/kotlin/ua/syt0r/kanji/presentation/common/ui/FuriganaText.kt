@@ -78,24 +78,30 @@ fun ClickableFuriganaText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
-    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall
+    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
+    /** Characters of the text (not counting furigana) to draw in [highlightColor]. */
+    highlightRange: IntRange? = null,
+    highlightColor: Color = MaterialTheme.colorScheme.primary
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
     val coloredAnnotationStyle = annotationTextStyle.copy(color)
+    val highlightedCompounds = furiganaString.highlightedCompounds(highlightRange)
 
     BasicText(
-        text = getFuriganaAnnotatedString(furiganaString),
+        text = getFuriganaAnnotatedString(furiganaString, highlightRange, highlightColor),
         inlineContent = getInlineContent(
             furiganaString = furiganaString,
             contentTextStyle = coloredTextStyle,
             annotationTextStyle = coloredAnnotationStyle,
-            inlineContent = { text, annotation ->
+            inlineContent = { index, text, annotation ->
+                val isHighlighted = index in highlightedCompounds
                 ClickableInlineFurigana(
                     text = text,
                     annotation = annotation,
-                    contentTextStyle = coloredTextStyle,
-                    annotationTextStyle = coloredAnnotationStyle,
+                    contentTextStyle = coloredTextStyle.run { if (isHighlighted) copy(highlightColor) else this },
+                    annotationTextStyle = coloredAnnotationStyle
+                        .run { if (isHighlighted) copy(highlightColor) else this },
                     onCLick = onClick
                 )
             }
@@ -178,7 +184,7 @@ private fun getInlineContent(
     annotationTextStyle: TextStyle,
     annotatedCompoundColor: (compoundIndex: Int) -> Color? = { null },
     onKanjiClick: ((String) -> Unit)? = null,
-    inlineContent: (@Composable (text: String, annotation: String) -> Unit)? = null
+    inlineContent: (@Composable (compoundIndex: Int, text: String, annotation: String) -> Unit)? = null
 ): Map<String, InlineTextContent> {
 
     val textMeasurer = rememberTextMeasurer()
@@ -209,7 +215,7 @@ private fun getInlineContent(
                 ),
                 children = {
                     if (inlineContent != null) {
-                        inlineContent(furiganaAnnotatedCharacter.text, annotation)
+                        inlineContent(index, furiganaAnnotatedCharacter.text, annotation)
                     } else {
                         val compoundColor = annotatedCompoundColor(index)
                         DefaultInlineFurigana(

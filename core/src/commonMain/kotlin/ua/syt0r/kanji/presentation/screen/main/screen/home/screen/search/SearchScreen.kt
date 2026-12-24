@@ -21,7 +21,11 @@ fun SearchScreen(
         initialQuery = initialQuery,
         state = viewModel.state,
         radicalsState = viewModel.radicalsState,
+        history = viewModel.history,
         onSubmitInput = { viewModel.search(it) },
+        onRememberSearch = { viewModel.rememberSearch(it) },
+        onForgetSearch = { viewModel.forgetSearch(it) },
+        onClearHistory = { viewModel.clearHistory() },
         onRadicalsSectionExpanded = { viewModel.loadRadicalsData() },
         onRadicalsSelected = { viewModel.radicalsSearch(it) },
         onCharacterClick = {

@@ -311,6 +311,9 @@ object EnglishSearchStrings : SearchStrings {
     override val inputHint: String = "Kanji, kana, romaji or English"
     override val charactersTitle: (count: Int) -> String = { "Letters ($it)" }
     override val wordsTitle: (count: Int) -> String = { "Words ($it)" }
+    override val historyTitle: String = "Recent searches"
+    override val historyClear: String = "Clear"
+    override val historyRemove: String = "Remove"
     override val radicalsSheetTitle: String = "Search by radicals"
     override val radicalsFoundCharacters: String = "Found letters"
     override val radicalsEmptyFoundCharacters: String = "Nothing found"

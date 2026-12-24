@@ -363,6 +363,9 @@ interface SearchStrings {
     val inputHint: String
     val charactersTitle: (count: Int) -> String
     val wordsTitle: (count: Int) -> String
+    val historyTitle: String
+    val historyClear: String
+    val historyRemove: String
     val radicalsSheetTitle: String
     val radicalsFoundCharacters: String
     val radicalsEmptyFoundCharacters: String

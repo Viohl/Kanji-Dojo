@@ -308,4 +308,11 @@ class AppPreferences(
         initialValue = { emptySet() }
     )
 
+    override val searchHistory: SuspendedProperty<List<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "search_history",
+        initialValue = { emptyList() },
+        enableBackup = false
+    )
+
 }

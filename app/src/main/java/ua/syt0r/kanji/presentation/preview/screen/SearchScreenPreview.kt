@@ -12,13 +12,18 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.ui.Sear
 
 @Composable
 private fun GenericPreview(
-    screenState: ScreenState
+    screenState: ScreenState,
+    history: List<String> = emptyList()
 ) {
     AppTheme {
         SearchScreenUI(
             state = rememberUpdatedState(screenState),
             radicalsState = rememberUpdatedState(RadicalSearchState.random()),
+            history = rememberUpdatedState(history),
             onSubmitInput = {},
+            onRememberSearch = {},
+            onForgetSearch = {},
+            onClearHistory = {},
             onRadicalsSectionExpanded = {},
             onRadicalsSelected = {},
             onCharacterClick = {},

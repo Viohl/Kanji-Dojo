@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.common
 
+import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,11 +89,15 @@ fun JapaneseWordUI(
 fun FuriganaWordHeadline(
     reading: VocabReading,
     glossary: String,
-    onFuriganaClick: ((String) -> Unit)? = null
+    onFuriganaClick: ((String) -> Unit)? = null,
+    /** The characters of the shown text to highlight, such as what a search matched. */
+    highlight: (FuriganaString) -> IntRange? = { null }
 ) {
     val furigana = formattedVocabDefinition(reading, glossary)
-    if (onFuriganaClick != null) ClickableFuriganaText(furigana, onFuriganaClick)
-    else FuriganaText(furigana)
+    val highlightRange = highlight(furigana)
+    if (onFuriganaClick != null)
+        ClickableFuriganaText(furigana, onFuriganaClick, highlightRange = highlightRange)
+    else FuriganaText(furigana, highlightRange = highlightRange)
 }
 
 
