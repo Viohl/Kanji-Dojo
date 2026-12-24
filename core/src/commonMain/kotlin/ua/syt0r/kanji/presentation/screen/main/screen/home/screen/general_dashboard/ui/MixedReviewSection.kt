@@ -96,6 +96,8 @@ fun MixedReviewSection(
     val dueItems = countMixedReviewItems(current.candidates, current.modes)
     val anythingDue = countMixedReviewItems(current.candidates) > 0
     var showStart by rememberSaveable { mutableStateOf(false) }
+    // Not inside `if (showStart)`: closing the sheet would cancel the start before it navigates
+    val scope = rememberCoroutineScope()
 
     AppListItem(
         onClick = { if (anythingDue) showStart = true },
@@ -115,7 +117,6 @@ fun MixedReviewSection(
     )
 
     if (showStart) {
-        val scope = rememberCoroutineScope()
         MixedReviewStartDialog(
             candidates = current.candidates,
             initialModes = current.modes,
