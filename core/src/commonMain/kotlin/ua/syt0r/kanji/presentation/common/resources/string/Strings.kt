@@ -98,6 +98,7 @@ interface Strings {
     val recentlyLearnt: RecentlyLearntStrings
     val sentences: SentenceStrings
     val mixedReview: MixedReviewStrings
+    val kanjiParts: KanjiPartStrings
 
     val urlPickerMessage: String
     val urlPickerErrorMessage: String

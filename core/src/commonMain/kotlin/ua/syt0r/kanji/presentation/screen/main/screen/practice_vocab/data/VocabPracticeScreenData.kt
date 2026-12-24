@@ -5,6 +5,7 @@ import androidx.compose.runtime.State
 import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
+import ua.syt0r.kanji.core.kanji_parts.KanjiPart
 import ua.syt0r.kanji.core.tts.toSpokenText
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -274,10 +275,10 @@ data class SelectedReadingAnswer(
     val isCorrect = selected == correct
 }
 
-/** A kanji of the word, with the radicals it is made of. */
+/** A kanji of the word, with the main parts it is made of. */
 data class VocabWordKanji(
     val character: String,
-    val radicals: List<String>
+    val parts: List<KanjiPart>
 )
 
 data class VocabExampleSentence(

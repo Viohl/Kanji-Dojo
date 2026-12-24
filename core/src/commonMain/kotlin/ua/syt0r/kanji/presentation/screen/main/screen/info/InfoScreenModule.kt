@@ -14,7 +14,8 @@ val infoScreenModule = module {
             characterClassifier = get(),
             analyticsManager = get(),
             itemHistoryUseCase = get(),
-            lookalikeKanjiSource = get()
+            lookalikeKanjiSource = get(),
+            kanjiPartsSource = get()
         )
     }
 

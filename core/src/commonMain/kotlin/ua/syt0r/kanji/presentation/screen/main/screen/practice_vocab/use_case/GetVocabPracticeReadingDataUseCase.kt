@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
+import ua.syt0r.kanji.core.kanji_parts.KanjiPartsSource
 import ua.syt0r.kanji.core.app_data.data.FuriganaStringCompound
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.data.buildFuriganaString
@@ -40,7 +41,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
     private val tokenizer: JapaneseTokenizer = UnavailableJapaneseTokenizer(),
     private val exampleSentenceFinder: VocabExampleSentenceFinder =
         VocabExampleSentenceFinder(appDataRepository, tokenizer),
-    private val kanjiLoader: VocabWordKanjiLoader = VocabWordKanjiLoader(appDataRepository),
+    private val kanjiLoader: VocabWordKanjiLoader =
+        VocabWordKanjiLoader(KanjiPartsSource.fromDictionary(appDataRepository)),
     private val displayLoader: OnReadingDisplayLoader = OnReadingDisplayLoader.AsStored
 ) : GetVocabPracticeReadingDataUseCase {
 

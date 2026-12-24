@@ -1,13 +1,13 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
-import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.core.japanese.splitToCharacters
+import ua.syt0r.kanji.core.kanji_parts.KanjiPartsSource
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabWordKanji
 
-/** The kanji of a word, each with its radicals, for showing once the card is answered. */
+/** The kanji of a word, each with its main parts, for showing once the card is answered. */
 class VocabWordKanjiLoader(
-    private val appDataRepository: AppDataRepository
+    private val kanjiPartsSource: KanjiPartsSource
 ) {
 
     suspend fun load(kanjiReading: String?): List<VocabWordKanji> {
@@ -18,9 +18,9 @@ class VocabWordKanjiLoader(
             .map { character ->
                 VocabWordKanji(
                     character = character,
-                    radicals = appDataRepository.getRadicalsInCharacter(character)
-                        .map { it.radical }
-                        .distinct()
+                    parts = kanjiPartsSource.getParts(character)
+                        .filter { it.isMain || it.sound != null }
+                        .distinctBy { it.part }
                 )
             }
     }

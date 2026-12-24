@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ExtraSpacer
 import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
@@ -92,6 +93,7 @@ fun LetterInfoUI(
 
         is LetterInfoData.Kanji -> {
             val radicalsExpanded = rememberSaveable { mutableStateOf(true) }
+            val partsTitle = resolveString { kanjiParts.title }
             letterHeading = {
                 item {
                     LetterInfoKanjiHeading(
@@ -100,8 +102,8 @@ fun LetterInfoUI(
                 }
                 val radicalsData = letterData.radicalsSectionData
                 infoScreenExpandableSection(
-                    headerText = "Radicals",
-                    headerCount = radicalsData.radicals.size,
+                    headerText = partsTitle,
+                    headerCount = radicalsData.radicals.count { it.isMain },
                     expanded = radicalsExpanded,
                     expandedContent = {
                         items(radicalsData.radicals) {

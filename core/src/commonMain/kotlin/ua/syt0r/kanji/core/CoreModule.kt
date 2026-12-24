@@ -37,6 +37,7 @@ import ua.syt0r.kanji.core.user_data.preferences.BackupPropertiesHolder
 import ua.syt0r.kanji.core.user_data.preferences.DataStorePreferencesManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultPreferencesBackupManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
+import ua.syt0r.kanji.core.kanji_parts.KanjiPartsSource
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesBackupManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesManager
@@ -58,6 +59,14 @@ val coreModule = module {
             appDataRepository = get(),
             reviewHistoryRepository = get(),
             knownGroupsText = { Res.readBytes("files/lookalike-kanji.txt").decodeToString() }
+        )
+    }
+
+    single {
+        KanjiPartsSource(
+            appDataRepository = get(),
+            namesText = { Res.readBytes("files/component-names.txt").decodeToString() },
+            soundsText = { Res.readBytes("files/component-sounds.txt").decodeToString() }
         )
     }
 

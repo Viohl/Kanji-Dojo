@@ -30,6 +30,8 @@ object AppAssets {
         "OFL-KleeOne.txt",
         "OFL-NotoSerifJP.txt",
         "accents.txt.gz",
+        "component-names.txt",
+        "component-sounds.txt",
         "lookalike-kanji.txt"
     )
 

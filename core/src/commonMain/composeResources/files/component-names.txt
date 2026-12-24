@@ -1,0 +1,680 @@
+# Names for the parts of kanji, one per line: the part, a tab, its names, separated by "; ".
+# The first name is the one shown first. A name says what the part stands for inside a kanji,
+# which is often not what it means as a kanji of its own (又 "or again" is a right hand as a part).
+# A part that isn't listed shows its dictionary meanings.
+#
+# Strokes and shapes without a meaning of their own
+丿	sweeping stroke
+丶	dot
+丨	upright stroke
+亅	hook
+乙	bent stroke; second
+㇐	flat stroke
+㇁	curved hook
+𠂉	slanting top stroke
+𠂊	bent top, as in 角 and 免
+乂	crossed strokes; mow
+マ	katakana ma
+乡	three slanting strokes; thread
+䒑	horns; grass top
+业	side-by-side uprights, as in 並
+龶	top of 青 and 責
+龷	top of 昔 and 黄
+龹	top of 巻 and 券
+𡗗	top of 春 and 奉
+𠦝	rising sun and flagpole, as in 朝
+关	joined hands above; barrier
+𠔉	rolling with both hands
+CDP-8BC4	spring under a cliff, as in 原
+CDP-8BD0	spindle, as in 專
+CDP-8BB0	footsteps, as in 從
+⺦	bed boards; half a split log
+爿	bed boards; half a split log
+#
+# People and the body
+亻	person
+人	person
+儿	legs
+入	enter
+匕	spoon; fallen person
+卩	kneeling person; seal
+㔾	kneeling person; curled up
+尸	body lying down; roof flap
+大	big; person with arms out
+夫	man; husband
+女	woman
+母	mother
+毋	mother; do not
+子	child
+⺕	hand; pig's snout
+彑	pig's snout
+⺤	claw; hand reaching down
+扌	hand
+手	hand
+寸	hand with thumb; inch
+廾	two hands
+攵	strike; hand with a stick
+攴	strike; hand with a stick
+殳	hand with a weapon; strike
+支	branch held in a hand
+聿	brush held in a hand
+𦥑	two hands from above
+屮	sprout; left hand
+厷	upper arm
+口	mouth
+囗	enclosure
+目	eye
+罒	net; eye on its side
+耳	ear
+自	nose; oneself
+舌	tongue
+心	heart
+忄	heart
+⺗	heart, at the bottom
+月	moon; flesh
+肉	flesh; meat
+歹	bare bones; death
+骨	bone
+血	blood
+彡	hair; decoration
+髟	long hair
+長	long; long hair
+毛	hair; fur
+面	face
+頁	head
+首	head; neck
+身	body
+躬	body; oneself
+止	foot; stop
+龰	foot, at the bottom
+疋	foot
+足	foot; leg
+夂	foot coming down; slow walk
+夅	feet coming down; descend
+㐄	foot stepping the other way
+舛	two feet facing apart
+癶	two feet setting off
+彳	step; crossroads
+行	crossroads; go
+走	run
+⻌	road; movement
+辶	road; movement
+廴	long stride
+立	stand
+尢	bent leg
+兀	high and level; person with a big head
+欠	open mouth; yawn
+旡	choke; turned-away mouth
+疒	sickness
+臣	watching eye; servant
+見	see
+老	old person
+耂	old person
+父	father
+兄	elder brother
+者	person; someone
+#
+# Nature
+日	sun; day
+夕	evening; moon
+火	fire
+灬	fire
+水	water
+氵	water
+氺	water, at the bottom
+川	river
+巛	river
+冫	ice
+雨	rain
+气	steam; vapour
+山	mountain
+厂	cliff
+石	stone
+土	soil; earth
+士	samurai; scholar
+田	rice field
+里	village
+谷	valley
+泉	spring of water
+⻖	hill
+⻏	village
+木	tree
+本	root; origin
+朿	thorn
+竹	bamboo
+艹	grass; plant
+艸	grass; plants
+卉	grasses
+禾	grain; rice plant
+米	rice
+麦	wheat
+黍	millet
+麻	hemp
+韭	leek
+瓜	melon
+豆	bean; raised dish
+犬	dog
+⺨	dog
+牛	cow
+羊	sheep
+⺷	sheep
+⺶	sheep
+豕	pig
+馬	horse
+鹿	deer
+虍	tiger
+豸	badger; crouching beast
+虫	insect
+魚	fish
+𩵋	fish
+貝	shell; money
+鳥	bird
+隹	bird
+羽	feathers
+角	horn
+革	leather
+皮	skin
+韋	tanned leather; circling feet
+釆	animal tracks; separate
+禸	animal track
+龍	dragon
+鬼	ghost
+#
+# Buildings, tools and things people make
+亠	lid
+冖	cover
+宀	roof
+广	building with an open side
+穴	hole; cave
+門	gate
+戸	door
+冂	open box, upside down
+凵	open container
+匚	box on its side
+匸	hiding place
+几	small table; wind
+皿	dish
+酉	wine jar
+缶	earthenware jar
+鬲	three-legged pot
+臼	mortar
+示	altar; show
+礻	altar
+玉	jewel
+王	king; jewel, on the left
+金	metal; gold
+工	carpenter's square; craft
+刀	knife; sword
+刂	knife
+刃	blade
+斤	axe
+力	power; plough
+弋	stake; arrow with a string
+戈	spear; halberd
+戊	battle-axe
+戌	battle-axe
+戍	guard with a spear
+戉	battle-axe
+矛	spear
+干	shield; pole; dry
+弓	bow
+矢	arrow
+舟	boat
+車	vehicle; wheel
+巾	cloth
+衣	clothes
+衤	clothes
+𧘇	clothes, lower part
+糸	thread
+幺	thin thread
+𢆶	two thin threads
+玄	dark; mysterious
+卜	divination
+占	fortune-telling; occupy
+方	direction; flag
+斗	ladle
+升	measuring box
+勺	ladle
+匀	even
+耒	plough
+牙	fang
+凡	sail; ordinary
+丁	nail; street
+飠	food
+⻞	food
+食	food
+音	sound
+鬯	fragrant wine
+片	split wood; one side
+乇	leaf putting out roots
+才	sprouting plant; talent
+勹	wrap
+厶	private; crooked arm
+己	self; bent thread
+巳	snake
+巴	coiled snake
+也	to be
+用	use
+甘	sweet
+艮	stop; look back
+辛	needle for tattooing; bitter
+辰	clam; dragon
+由	oil dripping; reason
+申	lightning; say
+中	middle
+且	stacked up; moreover
+共	both hands together; together
+具	tool
+丈	length; elder
+丘	hill
+丙	third; altar stand
+#
+# Numbers
+一	one
+二	two
+三	three
+五	five
+六	six
+七	seven
+八	eight; divide
+九	nine; bent arm
+十	ten
+廿	twenty
+卅	thirty
+丗	thirty
+千	thousand
+万	ten thousand
+百	hundred
+佰	hundred
+#
+# Parts that mostly give a kanji its sound
+㑒	all together
+僉	all together
+𡰪	left side of 辟
+𢆉	lower part of 幸
+㐮	raise; help
+襄	raise; help
+䏍	left side of 能
+𢦏	cut; wound
+尞	burning brushwood
+喿	birds chirping
+电	lightning; body with a tail, as in 亀
+夋	walk slowly
+劦	joined strength
+夗	turn over in bed
+夹	press from both sides
+夾	press from both sides
+夆	meet
+丂	bent shape; breath held back
+屰	upside-down person; go against
+氐	base; bottom
+兹	this; now
+翟	pheasant feathers
+壴	drum on a stand
+㕣	marsh between hills
+蒦	bird caught in the hand
+菐	thicket
+卬	look up; high
+丩	twist together
+宓	quiet; hidden
+厓	edge of a cliff
+䍃	earthenware jar
+娄	string together
+㳟	lower part of 暴
+冘	linger
+𠂢	branching river
+㐬	flowing
+睘	round eye; circle
+彔	carve wood
+𠂤	mound
+𬀷	right side of 傷
+豦	boar and tiger fighting
+涂	mud; ditch
+㐭	granary
+莧	edible greens
+寍	peace; calm
+㝵	get
+尗	beans
+隽	plump bird
+旉	spread out
+叚	borrow
+壳	shell; husk
+昷	warm
+桼	lacquer
+絜	pure; bundle of hemp
+舄	magpie; shoe
+敫	shining light
+垔	block up
+亩	ridge in a field
+耑	tip; sprouting plant
+肙	small worm
+忩	hurried
+䚯	words and a knife
+匊	handful
+枼	leaf; thin piece of wood
+䩗	wet leather
+宁	store up
+卂	fly fast
+夌	climb over
+坴	clod of earth
+粦	will-o'-the-wisp
+显	clear; visible
+㬎	clear; visible
+駦	leap
+甶	ghost's head
+畀	give
+𤇾	torches
+炏	two fires
+犮	running dog
+臽	pit; trap
+咠	whisper
+巠	warp threads on a loom
+圣	warp threads, as in 経
+亚	next in rank; Asia
+亜	next in rank; Asia
+矞	bore through
+𣶒	deep water
+舀	scoop out
+韱	wild leek; thin
+倠	person and bird
+殸	stone chime
+𩾏	bird under a line
+𥝢	sharp; profit
+咅	spit out
+昜	sunshine; open
+啇	stem; root
+冋	border; enclosed mouth
+复	go back; return
+丰	lush growth
+戋	thin; small
+戔	thin; small
+开	level; open
+并	side by side; put together
+並	side by side; row
+冓	interlocking frame
+兪	dugout boat; cross over
+匂	fragrant; beg, as in 喝
+莫	sun setting in the grass; not
+隶	catch up with
+云	cloud; say
+其	winnowing basket; that
+曽	stacked steamer; formerly
+我	saw-toothed weapon; I
+亥	pig; 12th zodiac sign
+卯	open gate; hare sign
+酋	aged wine; chief
+乍	sudden; make
+冉	hanging down
+亢	neck; high
+敝	worn-out cloth
+夬	archer's thumb ring; decide
+甬	bell; walled path
+戠	gather
+丸	round; outstretched hands, as in 執
+埶	planting a tree; art
+兆	cracks in bone; sign
+而	beard; and yet
+至	arrive; reach
+午	pestle; noon
+凶	bad luck
+呂	backbone; stacked blocks
+予	hand over; beforehand
+㓁	cave opening, as in 深
+兌	take off; exchange
+未	not yet; tree with new growth
+勿	not; streaming flag
+乃	from; bent line
+主	lord; lamp flame
+若	young; like
+呉	give; Wu
+壬	weight carried; 9th calendar sign
+辟	punish; law
+袁	long robe
+呆	child wrapped up; amazed, as in 保
+卆	soldier; finish
+台	platform
+旨	tasty; purport
+是	right; this
+此	this
+化	change
+今	now
+言	words; say
+⺍	small, on top; sparks
+⺌	small, on top
+覀	cover; west
+#
+# Kanji whose first dictionary meaning would mislead
+西	west; basket
+甫	field with seedlings; first
+冊	bound book
+允	sincere; permit
+非	not; two wings apart
+尚	still; esteem
+召	call
+回	turn; times
+品	goods; three mouths
+昔	long ago
+直	straight
+責	blame
+畐	full jar; full
+更	change; grow late
+放	let go; release
+尃	spread; announce
+敢	daring
+爰	draw towards; lead on
+尤	outstanding; reasonable
+付	attach; hand over
+周	around; circumference
+相	each other; mutual
+安	peaceful; cheap
+官	government office
+再	again; twice
+离	strange beast; leave
+旬	ten-day period
+屯	camp; barracks
+告	tell
+列	row; line
+奉	offer up
+固	hard; harden
+專	exclusive; spindle
+岡	hill
+斉	even; equal
+倉	storehouse
+甚	very; extreme
+即	at once; about to eat
+既	already; finished eating
+不	not
+虚	empty; void
+賁	decorate
+員	member; round pot
+介	come between
+某	a certain one
+于	go; from
+帚	broom
+布	cloth; spread
+廷	royal court
+尓	you
+爾	you
+単	single; simple
+單	single; simple
+采	pick; gather
+章	chapter; badge
+盾	shield
+弟	younger brother
+真	true; full
+眞	true; full
+曼	long; wide
+末	tip; end
+叟	old man
+居	be; live
+般	carry; general
+苟	at all; careless
+皆	all
+曹	officials; fellow
+票	slip of paper; ticket
+奚	servant
+隻	one bird; counter for ships
+失	lose
+它	snake; other
+之	go; of
+孚	hatch; sincere
+奄	cover
+委	entrust
+則	rule
+貞	upright
+敖	play about; proud
+豈	drum; how
+奴	servant; fellow
+劵	ticket; tired
+冏	bright window
+奐	clear; bright
+禹	King Yu; insect
+陏	melon; hanging
+荅	small beans; thick
+孰	which; cook through
+竟	finish
+亶	truly; granary
+貫	pierce; string of coins
+復	return; again
+景	scenery; bright
+來	come; wheat
+育	raise a child
+苗	seedling
+尭	high; far
+斬	cut down
+幾	how many
+闌	railing; late
+太	thick; fat
+州	sandbank; state
+争	contend
+爭	contend
+原	spring under a cliff; origin
+蜀	caterpillar
+寉	crane
+溥	wide; broad
+丑	bent hand; ox sign
+充	fill
+帛	silk cloth
+臧	good; hide
+朮	sticky millet
+彦	handsome man
+易	easy; change
+就	settle; take a position
+郷	village; sharing a meal
+咢	speak out
+以	by means of; use
+吏	official
+表	surface; fur coat
+桀	on top of a tree; cruel
+頃	lean; time
+禀	grain store; receive
+稟	grain store; receive
+孛	sprout; comet
+菫	clay; violet
+堇	clay; violet
+乎	question; call out
+臭	smell
+赫	bright red
+屏	folding screen
+丱	child's hair in two horns
+胥	together
+聽	listen
+卸	unload; wholesale
+亙	across; span
+串	skewer
+卓	table; high
+参	take part; three
+彗	comet; broom
+尉	iron flat; officer
+徴	sign; summon
+矣	end-of-sentence word
+奈	what
+窄	narrow
+執	take hold; arrest
+聶	whisper
+敕	imperial order
+耶	question word
+秦	Qin dynasty; pounding rice
+魯	foolish; Lu
+嬰	baby; necklace
+哥	elder brother; song
+昆	many insects; elder brother
+忝	grateful; ashamed
+巷	alley
+寅	tiger sign; arrow
+閏	leap month
+頼	rely on
+頻	often
+然	burnt meat; so
+英	flower; excellent
+舜	morning glory; Shun
+楚	thorn bush; Chu
+筑	old zither
+條	long branch; article
+庄	manor
+唐	Tang China
+量	measure; quantity
+致	send; bring about
+彖	pig; divination
+敏	quick; clever
+肅	solemn
+廛	shop; dwelling
+維	rope; tie
+匈	chest; Huns
+却	go back; reject
+府	storehouse; government office
+彭	sound of drums; swelling
+癸	10th calendar sign
+浦	shore; inlet
+烝	steam; many
+盍	cover; why not
+衰	straw raincoat; decline
+厥	that; stone catapult
+滕	rising water
+咨	consult
+朕	seam of a boat; royal I
+皃	face; appearance
+沓	pile up; shoes
+斿	swim; streamers
+庶	many; common people
+奠	wine offering
+畏	fear
+芻	cut grass
+叉	fork
+區	district; divide
+色	colour
+甲	shell; armour
+有	have; holding meat
+又	right hand
+亡	perish; missing
+京	capital; tall building
+重	heavy
+享	receive; offer
+余	leave over; I
+分	divide; part
+番	turn; animal track
+尺	foot measure; shaku
+元	origin; head
+禺	monkey
+公	public
+攸	flowing; far
+亘	across; span
+免	escape; excuse
+兼	hold two at once; both
+弔	mourn; bow and person
+爻	crossing lines
+弗	not; dollar
+利	profit; sharp
+匹	pair; equal
+侖	put in order; think
+垂	hang down
+或	some; territory
+区	district; divide
+咼	crooked mouth
+胡	barbarian; dewlap
+監	look into a mirror; oversee
+井	well; frame
+義	right; justice
+折	break; fold
+朋	friend; strings of shells
+市	market; lung part, as in 肺

@@ -23,6 +23,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.Ge
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeSummaryItemUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeWritingDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.VocabWordKanjiLoader
 
 val vocabPracticeScreenModule = module {
 
@@ -30,11 +31,14 @@ val vocabPracticeScreenModule = module {
         DefaultOnReadingDisplayLoader(appDataRepository = get(), practicePreferences = get())
     }
 
+    factory { VocabWordKanjiLoader(kanjiPartsSource = get()) }
+
     factory<GetVocabPracticeFlashcardDataUseCase> {
         DefaultGetVocabPracticeFlashcardDataUseCase(
             vocabCardResolver = get(),
             appDataRepository = get(),
             tokenizer = get(),
+            kanjiLoader = get(),
             displayLoader = get()
         )
     }
@@ -59,6 +63,7 @@ val vocabPracticeScreenModule = module {
             reviewHistoryRepository = get(),
             lookalikeKanjiSource = get(),
             tokenizer = get(),
+            kanjiLoader = get(),
             displayLoader = get()
         )
     }
@@ -81,6 +86,7 @@ val vocabPracticeScreenModule = module {
             reverseDistractors = ReverseQuizDistractors(dictionary, userWords, get()),
             appDataRepository = get(),
             tokenizer = get(),
+            kanjiLoader = get(),
             displayLoader = get()
         )
     }

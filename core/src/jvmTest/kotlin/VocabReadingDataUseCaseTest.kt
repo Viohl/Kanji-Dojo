@@ -65,9 +65,11 @@ class VocabReadingDataUseCaseTest {
             "getWordReadings" -> emptyList<String>()
             "getExampleSentences", "getSentencesWithText" -> emptyList<Sentence>()
             "getRadicalsInCharacter" -> when (args[0]) {
-                "質" -> listOf(CharacterRadical("質", "斤", 0, 4), CharacterRadical("質", "貝", 1, 7))
+                "質" -> listOf(CharacterRadical("質", "斤", 0, 4), CharacterRadical("質", "貝", 8, 7))
                 else -> emptyList<CharacterRadical>()
             }
+            "getStrokeCount" -> 0 // Unknown
+            "getMeanings" -> emptyList<String>()
             "getAlignedFurigana" -> when (args[0]) {
                 "無" -> buildFuriganaString { append("無") } // No annotated part at all
                 else -> buildFuriganaString { append(args[0] as String, args[1] as String) }
@@ -144,12 +146,12 @@ class VocabReadingDataUseCaseTest {
     }
 
     @Test
-    fun answeredCardListsItsKanjiWithRadicalsAndSpeaksTheKanaReading() {
+    fun answeredCardListsItsKanjiWithPartsAndSpeaksTheKanaReading() {
         val data = assertIs<VocabPracticeItemData.Reading>(load(4))
         assertEquals("しつもん", data.speechText)
         assertEquals(listOf("質", "問"), data.kanji.map { it.character })
-        assertEquals(listOf("斤", "貝"), data.kanji.first().radicals)
-        assertEquals(emptyList(), data.kanji.last().radicals)
+        assertEquals(listOf("斤", "貝"), data.kanji.first().parts.map { it.part })
+        assertEquals(emptyList(), data.kanji.last().parts.map { it.part })
 
         assertEquals(emptyList(), assertIs<VocabPracticeItemData.Flashcard>(load(1)).kanji)
     }

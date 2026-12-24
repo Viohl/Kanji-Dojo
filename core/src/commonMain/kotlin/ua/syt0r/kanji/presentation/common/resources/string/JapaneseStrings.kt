@@ -81,6 +81,7 @@ object JapaneseStrings : Strings {
     override val recentlyLearnt: RecentlyLearntStrings = JapaneseRecentlyLearntStrings
     override val sentences: SentenceStrings = JapaneseSentenceStrings
     override val mixedReview: MixedReviewStrings = JapaneseMixedReviewStrings
+    override val kanjiParts: KanjiPartStrings = JapaneseKanjiPartStrings
 
     override val urlPickerMessage: String = "開く"
     override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"

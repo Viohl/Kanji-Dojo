@@ -38,6 +38,7 @@ import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 /** A typeface bundled with the app. [licensePath] is the OFL.txt shipped with it. */
 private const val PitchAccentCreditUrl = "https://github.com/mifunetoshiro/kanjium"
+private const val SoundPartsCreditUrl = "https://github.com/luksgrin/KanjiKodama"
 
 private data class BundledFontCredit(val name: String, val licensePath: String)
 
@@ -140,6 +141,16 @@ fun CreditsScreen(
                                 headlineContent = { Text("Kanjium pitch accent data") },
                                 supportingContent = {
                                     Text("CC BY-SA 4.0 · $PitchAccentCreditUrl")
+                                }
+                            )
+                        }
+                        item {
+                            val uriHandler = LocalUriHandler.current
+                            AppListItem(
+                                onClick = { uriHandler.openUri(SoundPartsCreditUrl) },
+                                headlineContent = { Text("KanjiKodama sound parts of kanji") },
+                                supportingContent = {
+                                    Text("From KANJIDIC2 and KanjiVG, CC BY-SA · $SoundPartsCreditUrl")
                                 }
                             )
                         }

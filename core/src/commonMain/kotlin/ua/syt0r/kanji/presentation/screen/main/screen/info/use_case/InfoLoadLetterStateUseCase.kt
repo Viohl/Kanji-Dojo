@@ -4,11 +4,11 @@ import kotlinx.coroutines.CoroutineScope
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
-import ua.syt0r.kanji.core.app_data.data.CharacterRadical
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.LookalikeKanjiSource
+import ua.syt0r.kanji.core.kanji_parts.KanjiPartsSource
 import ua.syt0r.kanji.core.japanese.getKanaInfo
 import ua.syt0r.kanji.core.japanese.placeKanjiReading
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
@@ -29,7 +29,8 @@ class InfoLoadLetterStateUseCase(
     private val characterClassifier: CharacterClassifier,
     private val analyticsManager: AnalyticsManager,
     private val itemHistoryUseCase: InfoLoadItemHistoryUseCase,
-    private val lookalikeKanjiSource: LookalikeKanjiSource
+    private val lookalikeKanjiSource: LookalikeKanjiSource,
+    private val kanjiPartsSource: KanjiPartsSource
 ) : InfoScreenContract.LoadLetterStateUseCase {
 
     companion object {
@@ -85,10 +86,7 @@ class InfoLoadLetterStateUseCase(
 
         val classifications = characterClassifier.get(character)
         val strokes = getStrokes(character)
-        val radicals = getRadicals(character).sortedWith(
-            compareBy<CharacterRadical> { it.startPosition }
-                .thenByDescending { it.strokesCount }
-        )
+        val parts = kanjiPartsSource.getParts(character)
 
         return LetterInfoData.Kanji(
             character = character,
@@ -105,15 +103,17 @@ class InfoLoadLetterStateUseCase(
             frequency = kanjiData?.frequency,
             radicalsSectionData = KanjiRadicalsSectionData(
                 strokes = strokes,
-                radicals = radicals.map {
+                radicals = parts.map {
                     KanjiRadicalDetails(
-                        value = it.radical,
-                        strokeIndicies = it.startPosition until it.startPosition + it.strokesCount,
-                        meanings = appDataRepository.getMeanings(it.radical)
+                        value = it.part,
+                        strokeIndicies = it.strokes,
+                        meanings = it.names,
+                        isMain = it.isMain,
+                        sound = it.sound
                     )
                 }
             ),
-            displayRadicals = radicals.map { it.radical }.distinct(),
+            displayRadicals = parts.map { it.part }.distinct(),
             lookalikes = runCatching { lookalikeKanjiSource.getLookalikes(character) }
                 .getOrDefault(emptyList()),
             vocab = getPaginateableVocab(character, onReadings + kunReadings, coroutineScope),
@@ -125,10 +125,6 @@ class InfoLoadLetterStateUseCase(
     private suspend fun getStrokes(character: String) = parseKanjiStrokes(
         appDataRepository.getStrokes(character)
     ).also { require(it.isNotEmpty()) { NoStrokesErrorMessage } }
-
-    private suspend fun getRadicals(character: String) = appDataRepository
-        .getRadicalsInCharacter(character)
-        .sortedBy { it.strokesCount }
 
     /** [readings] are the letter's raw readings, to say which one each word uses. */
     private suspend fun getPaginateableVocab(
