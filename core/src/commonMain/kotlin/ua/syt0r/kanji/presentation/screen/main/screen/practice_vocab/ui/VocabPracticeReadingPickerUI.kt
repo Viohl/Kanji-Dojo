@@ -65,6 +65,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.sugges
 import kotlin.time.TimeSource
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.ReadingDiffCharacter
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
 import ua.syt0r.kanji.core.japanese.diffTypedReading
 import ua.syt0r.kanji.core.japanese.romajiToHiragana
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -184,6 +185,18 @@ fun VocabPracticeReadingPickerUI(
 
         if (isRevealed) {
             PitchAccentForWord(reviewState.displayReading.value)
+        }
+
+        reviewState.currentReadingKind.value?.let { kind ->
+            Text(
+                text = resolveString {
+                    if (kind == ReadingOrigin.ON) vocabPractice.readingAskedOnLabel
+                    else vocabPractice.readingAskedKunLabel
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
         }
 
         if (isRevealed || reviewState.showMeaning) {

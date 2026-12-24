@@ -4,6 +4,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.kanji_parts.KanjiPart
 import ua.syt0r.kanji.core.tts.toSpokenText
@@ -148,6 +149,12 @@ sealed interface VocabReviewState {
         /** The part being asked, or the last one once all are answered. */
         val currentPart: State<VocabReadingPart>
         val currentPartIndex: State<Int>
+
+        /**
+         * Whether the part being asked takes an on or a kun reading, to say while it is asked. Null
+         * when that is unknown or turned off, and once it is answered.
+         */
+        val currentReadingKind: State<ReadingOrigin?>
         val displayReading: State<FuriganaString>
         val partMarks: State<Map<Int, VocabReadingPartMark>>
         val partAnswers: State<List<VocabReadingPartAnswer>>

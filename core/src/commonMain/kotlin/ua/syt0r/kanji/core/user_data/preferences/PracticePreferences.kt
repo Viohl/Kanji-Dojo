@@ -139,6 +139,12 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val showAskedReadingKind: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "show_asked_reading_kind",
+        initialValue = { true }
+    )
+
     override val typedRecallKnown: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "typed_recall_known",

@@ -9,6 +9,8 @@ import ua.syt0r.kanji.core.vocab_quiz.ReverseQuizDistractors
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultOnReadingDisplayLoader
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.OnReadingDisplayLoader
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultReadingKindsLoader
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.ReadingKindsLoader
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQuizDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeConfigurationUseCase
@@ -29,6 +31,10 @@ val vocabPracticeScreenModule = module {
 
     factory<OnReadingDisplayLoader> {
         DefaultOnReadingDisplayLoader(appDataRepository = get(), practicePreferences = get())
+    }
+
+    factory<ReadingKindsLoader> {
+        DefaultReadingKindsLoader(appDataRepository = get(), practicePreferences = get())
     }
 
     factory { VocabWordKanjiLoader(kanjiPartsSource = get()) }
@@ -64,7 +70,8 @@ val vocabPracticeScreenModule = module {
             lookalikeKanjiSource = get(),
             tokenizer = get(),
             kanjiLoader = get(),
-            displayLoader = get()
+            displayLoader = get(),
+            readingKindsLoader = get()
         )
     }
 

@@ -7,6 +7,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ExpandNotesSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.VaryTypefaceSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.AskedReadingKindSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.OnReadingsKatakanaSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.TypedRecallKnownSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.NarrowOptionsSettingItem
@@ -37,6 +38,7 @@ val settingsScreenModule = module {
             SentenceNewPerDaySettingItem(appPreferences = get()),
             VaryTypefaceSettingItem(practicePreferences = get()),
             OnReadingsKatakanaSettingItem(practicePreferences = get()),
+            AskedReadingKindSettingItem(practicePreferences = get()),
             TypedRecallKnownSettingItem(practicePreferences = get()),
             NarrowOptionsSettingItem(practicePreferences = get()),
             ExpandNotesSettingItem(practicePreferences = get()),

@@ -8,6 +8,7 @@ import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.SqlDelightAppDataRepository
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
 import ua.syt0r.kanji.core.japanese.OnReadingDisplay
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
 import ua.syt0r.kanji.core.japanese.isHiraganaReading
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
@@ -19,11 +20,13 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeQueueItemDescriptor
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeReadingDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.OnReadingDisplayLoader
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.ReadingKindsLoader
 import java.io.File
 import java.lang.reflect.Proxy
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -39,7 +42,7 @@ class OnReadingDisplayDictionaryTest {
         ensureTestKoinStarted()
     }
 
-    private fun load(kanji: String, kana: String, katakana: Boolean): VocabPracticeItemData.Reading {
+    private fun load(kanji: String, kana: String, katakana: Boolean, tellKinds: Boolean = false): VocabPracticeItemData.Reading {
         assumeTrue(file.isFile) { "No bundled dictionary at $file" }
         val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}?open_mode=1")
         val appData = SqlDelightAppDataRepository(CompletableDeferred(AppDataDatabase(driver)))
@@ -71,6 +74,11 @@ class OnReadingDisplayDictionaryTest {
                 OnReadingDisplayLoader { OnReadingDisplay(it, appData.getReadingOrigins(it)) }
             } else {
                 OnReadingDisplayLoader.AsStored
+            },
+            readingKindsLoader = if (tellKinds) {
+                ReadingKindsLoader { appData.getReadingOrigins(it) }
+            } else {
+                ReadingKindsLoader.Off
             }
         )
         return runBlocking {
@@ -142,5 +150,41 @@ class OnReadingDisplayDictionaryTest {
     }
 
     private fun String.hiraganaToKatakana() = map { if (it in 'ぁ'..'ゖ') it + 0x60 else it }.joinToString("")
+
+
+    @Test
+    fun theKindAskedForIsToldOnlyWhileAsking() {
+        val state = load("重箱", "じゅうばこ", katakana = false, tellKinds = true)
+            .toReviewState(GlobalScope) as MutableVocabReviewState.Reading
+        assertEquals(ReadingOrigin.ON, state.currentReadingKind.value)
+        state.answerCurrentPart("じゅう")
+        assertEquals(ReadingOrigin.KUN, state.currentReadingKind.value)
+        state.answerCurrentPart("ばこ")
+        assertNull(state.currentReadingKind.value)
+        state.undoLastPart()
+        assertEquals(ReadingOrigin.KUN, state.currentReadingKind.value)
+    }
+
+    @Test
+    fun noKindIsToldWhenItIsUnknownOrTurnedOff() {
+        // Read as a whole, by neither kanji's own reading
+        val today = load("今日", "きょう", katakana = false, tellKinds = true)
+            .toReviewState(GlobalScope) as MutableVocabReviewState.Reading
+        assertNull(today.currentReadingKind.value)
+
+        val off = load("手紙", "てがみ", katakana = false)
+            .toReviewState(GlobalScope) as MutableVocabReviewState.Reading
+        assertNull(off.currentReadingKind.value)
+    }
+
+    @Test
+    fun aTypedPartStopsTellingItsKindWhileItsAnswerIsOnShow() {
+        val state = load("重箱", "じゅうばこ", katakana = false, tellKinds = true).copy(answerByTyping = true)
+            .toReviewState(GlobalScope) as MutableVocabReviewState.Reading
+        state.answerCurrentPart("じゅう")
+        assertNull(state.currentReadingKind.value)
+        state.continueToNextPart()
+        assertEquals(ReadingOrigin.KUN, state.currentReadingKind.value)
+    }
 
 }

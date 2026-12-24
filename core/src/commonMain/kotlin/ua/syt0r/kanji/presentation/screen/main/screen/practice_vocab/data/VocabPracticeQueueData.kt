@@ -10,6 +10,7 @@ import kotlinx.coroutines.Deferred
 import ua.syt0r.kanji.core.app_data.data.ENCODED_SYMBOL
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.japanese.OnReadingDisplay
+import ua.syt0r.kanji.core.japanese.ReadingOrigin
 import ua.syt0r.kanji.core.japanese.isTypedReadingCorrect
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -180,7 +181,9 @@ sealed interface VocabPracticeItemData {
         val vocabReference: InfoScreenData.Vocab,
         override val display: OnReadingDisplay = OnReadingDisplay.AsStored,
         /** "Narrow the options after a pause", or null when off. Multiple choice only. */
-        val narrowOptionsAfter: Duration? = null
+        val narrowOptionsAfter: Duration? = null,
+        /** One for each compound of [revealedReading], or empty when they aren't to be told. */
+        val readingKinds: List<ReadingOrigin?> = emptyList()
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope,
@@ -197,7 +200,8 @@ sealed interface VocabPracticeItemData {
             speechText = speechText,
             kanji = kanji,
             vocabReference = vocabReference,
-            display = display
+            display = display,
+            readingKinds = readingKinds
         )
     }
 
@@ -314,7 +318,8 @@ sealed interface MutableVocabReviewState {
         override val kanji: List<VocabWordKanji>,
         override val vocabReference: InfoScreenData.Vocab,
         private val display: OnReadingDisplay = OnReadingDisplay.AsStored,
-        override val narrowOptionsAfter: Duration? = null
+        override val narrowOptionsAfter: Duration? = null,
+        private val readingKinds: List<ReadingOrigin?> = emptyList()
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
@@ -335,6 +340,12 @@ sealed interface MutableVocabReviewState {
             else answeredCount.coerceAtMost(parts.lastIndex)
         }
         override val currentPart = derivedStateOf { parts[currentPartIndex.value] }
+
+        override val currentReadingKind = derivedStateOf {
+            if (isRevealed.value || isAwaitingNextPart.value) return@derivedStateOf null
+            readingKinds.getOrNull(currentPart.value.compoundIndex)
+                ?.takeIf { it != ReadingOrigin.UNKNOWN }
+        }
 
         override val selectedAnswer = derivedStateOf {
             partAnswers.value.takeIf { isRevealed.value }?.last()

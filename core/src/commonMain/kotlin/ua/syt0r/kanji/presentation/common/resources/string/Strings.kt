@@ -405,6 +405,8 @@ interface SettingsStrings {
 
     val onReadingsKatakanaTitle: String
     val onReadingsKatakanaMessage: String
+    val askedReadingKindTitle: String
+    val askedReadingKindMessage: String
 
     val typedRecallKnownTitle: String
     val typedRecallKnownMessage: String
@@ -676,6 +678,8 @@ interface VocabPracticeStrings {
     val readingTypingCheckButton: String
     val readingTypingNextPartButton: String
     val readingDontKnowButton: String
+    val readingAskedOnLabel: String
+    val readingAskedKunLabel: String
     val readingTypedRecallLabel: String
     val readingNarrowedSuggestion: String
     val readingTypingYourAnswerLabel: String

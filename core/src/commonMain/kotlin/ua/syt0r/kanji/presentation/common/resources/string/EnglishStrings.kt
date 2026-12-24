@@ -350,6 +350,9 @@ object EnglishSettingsStrings : SettingsStrings {
     override val pickerDialogApply: String = "Apply"
     override val onReadingsKatakanaTitle: String = "On readings in katakana"
     override val onReadingsKatakanaMessage: String = "Show on'yomi in katakana on practice cards"
+    override val askedReadingKindTitle: String = "Say which kind of reading is asked"
+    override val askedReadingKindMessage: String =
+        "Reading cards show “On reading” or “Kun reading” under the word until you answer"
     override val typedRecallKnownTitle: String = "Type readings I know well"
     override val typedRecallKnownMessage: String =
         "Sometimes asks for the reading of a well-known word by typing instead of choosing."
@@ -719,6 +722,8 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val readingTypingCheckButton: String = "Check"
     override val readingTypingNextPartButton: String = "Next part"
     override val readingDontKnowButton: String = "Don't know"
+    override val readingAskedOnLabel: String = "On reading"
+    override val readingAskedKunLabel: String = "Kun reading"
     override val readingTypedRecallLabel: String = "Typed: you know this one well"
     override val readingNarrowedSuggestion: String = "Answered after the options narrowed"
     override val readingTypingYourAnswerLabel: String = "You: "
