@@ -333,7 +333,7 @@ class PracticeQueueTest {
             grade { easy }
             grade { easy }
             grade { easy }
-            assertIs<TestQueueState.Summary>(queue.state.value)
+            assertIs<TestQueueState.Summary>(finishedState())
 
             undoAndWait()
             assertEquals("c repeats=0 pending=1 repeating=0 done=2", currentReview().summaryLine())
@@ -366,7 +366,7 @@ class PracticeQueueTest {
 
             timeUtils.instant += 1.days
             grade { easy }
-            assertIs<TestQueueState.Summary>(queue.state.value)
+            assertIs<TestQueueState.Summary>(finishedState())
 
             undoAndWait()
 
@@ -399,13 +399,13 @@ class PracticeQueueTest {
         fixture.apply {
             queue.initialize(listOf("a"))
             grade { easy }
-            assertEquals(TestQueueState.Summary(listOf("a")), queue.state.value)
+            assertEquals(TestQueueState.Summary(listOf("a")), finishedState())
 
             undoAndWait()
             assertEquals("a repeats=0 pending=1 repeating=0 done=0", currentReview().summaryLine())
 
             grade { easy }
-            assertEquals(TestQueueState.Summary(listOf("a")), queue.state.value)
+            assertEquals(TestQueueState.Summary(listOf("a")), finishedState())
             assertEquals(1, historyCount())
         }
     }

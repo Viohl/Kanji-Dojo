@@ -205,6 +205,12 @@ class PracticeQueueFixture(startTime: Instant) {
         reviewHistoryRepository = reviewHistoryRepository
     )
 
+    /** The state after the last card: loading for a moment, until its summary is worked out. */
+    suspend fun finishedState(): TestQueueState {
+        waitUntil { queue.state.value !is TestQueueState.Loading }
+        return queue.state.value
+    }
+
     suspend fun currentReview(): TestQueueState.Review = withTimeout(5_000) {
         queue.state.first { it is TestQueueState.Review } as TestQueueState.Review
     }
