@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import ua.syt0r.kanji.core.ResolvedVocabCard
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
@@ -53,10 +55,17 @@ class DefaultGetVocabPracticeQuizDataUseCase(
                     ?.takeIf { it.options.size >= MIN_OPTIONS }
                     ?: return card.toRecallFlashcard(meaningInFront = false)
 
+                val question =
+                    if (descriptor.showFurigana && VocabCardPart.Word in descriptor.question)
+                        descriptor.question + VocabCardPart.Kana
+                    else descriptor.question
+
                 quiz(
                     card = card,
                     kind = VocabQuizKind.Meaning,
-                    promptReading = if (descriptor.showFurigana) card.revealedReading() else card.writtenOnly(),
+                    question = question,
+                    promptReading = if (VocabCardPart.Kana in question) card.revealedReading()
+                    else card.writtenOnly(),
                     options = options.options,
                     correct = options.correct
                 )
@@ -74,6 +83,7 @@ class DefaultGetVocabPracticeQuizDataUseCase(
                 quiz(
                     card = card,
                     kind = VocabQuizKind.Reverse,
+                    question = descriptor.question,
                     promptReading = card.kanaReading.toFurigana(),
                     options = options.options,
                     correct = options.correct
@@ -87,6 +97,7 @@ class DefaultGetVocabPracticeQuizDataUseCase(
     private suspend fun quiz(
         card: ResolvedVocabCard,
         kind: VocabQuizKind,
+        question: Set<VocabCardPart>,
         promptReading: FuriganaString,
         options: List<String>,
         correct: String
@@ -94,6 +105,7 @@ class DefaultGetVocabPracticeQuizDataUseCase(
         val revealedReading = card.revealedReading()
         return VocabPracticeItemData.Quiz(
             kind = kind,
+            question = question,
             promptReading = promptReading,
             promptKanaReading = card.kanaReading,
             options = options,
@@ -121,7 +133,9 @@ class DefaultGetVocabPracticeQuizDataUseCase(
             exampleSentence = exampleSentenceFinder.find(this),
             speechText = kanaReading,
             kanji = kanjiLoader.load(kanjiReading),
-            showMeaningInFront = meaningInFront,
+            front = if (meaningInFront) setOf(VocabCardPart.Meaning)
+            else VocabCardSide.FlashcardFront.default,
+            back = VocabCardSide.FlashcardBack.default,
             vocabReference = toInfoScreenData(),
             display = displayLoader.load(reading)
         )

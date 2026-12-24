@@ -46,7 +46,9 @@ interface VocabPracticeScreenContract {
             val cardsSelectorState: PracticeConfigurationCardsSelectorState,
             val flashcard: VocabPracticeConfiguration.Flashcard,
             val readingPicker: VocabPracticeConfiguration.ReadingPicker,
-            val writing: VocabPracticeConfiguration.Writing
+            val writing: VocabPracticeConfiguration.Writing,
+            val meaningQuiz: VocabPracticeConfiguration.Quiz,
+            val reverseQuiz: VocabPracticeConfiguration.Quiz
         ) : ScreenState
 
         data class Review(

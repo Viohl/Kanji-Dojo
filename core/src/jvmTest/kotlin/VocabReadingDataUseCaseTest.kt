@@ -1,3 +1,4 @@
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
@@ -117,7 +118,7 @@ class VocabReadingDataUseCaseTest {
         assertEquals("もっと", data.reading.compounds.joinToString("") { it.text })
         assertEquals(data.reading, data.hiddenReading)
         assertEquals("more", data.meaning)
-        assertFalse(data.showMeaningInFront)
+        assertEquals(VocabCardSide.FlashcardFront.default, data.front)
 
         val state = assertIs<MutableVocabReviewState.Flashcard>(
             data.toReviewState(kotlinx.coroutines.GlobalScope)
@@ -128,7 +129,7 @@ class VocabReadingDataUseCaseTest {
     @Test
     fun meaningStaysHiddenEvenWithTheShowMeaningOption() {
         val data = assertIs<VocabPracticeItemData.Flashcard>(load(1, showMeaning = true))
-        assertFalse(data.showMeaningInFront)
+        assertEquals(VocabCardSide.FlashcardFront.default, data.front)
     }
 
     @Test

@@ -1,3 +1,4 @@
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -114,7 +115,7 @@ class MixedReviewQueueTest {
 
     private val wordFlashcard = MixedReviewQueueItemDescriptor.Vocab(
         mode = MixedReviewMode.WordFlashcard,
-        descriptor = VocabPracticeQueueItemDescriptor.Flashcard(cardId = 6, deckId = 8, translationInFont = false)
+        descriptor = VocabPracticeQueueItemDescriptor.Flashcard(cardId = 6, deckId = 8)
     )
 
     init {
@@ -246,6 +247,7 @@ private fun flashcardData() = VocabPracticeItemData.Flashcard(
     exampleSentence = null,
     speechText = "めし",
     kanji = emptyList(),
-    showMeaningInFront = false,
+    front = VocabCardSide.FlashcardFront.default,
+    back = VocabCardSide.FlashcardBack.default,
     vocabReference = InfoScreenData.Vocab(null, "飯", "めし")
 )

@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_common
 
+import androidx.compose.material3.FilterChip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -475,6 +476,34 @@ fun PracticeConfigurationOption(
         )
     }
 
+}
+
+/** Any number of [options], as chips under the title. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T : DisplayableEnum> PracticeConfigurationChips(
+    title: String,
+    subtitle: String,
+    options: List<T>,
+    selected: Set<T>,
+    onClick: (T) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(text = title)
+        Text(text = subtitle, style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { option ->
+                FilterChip(
+                    selected = option in selected,
+                    onClick = { onClick(option) },
+                    label = { Text(resolveString(option.titleResolver)) }
+                )
+            }
+        }
+    }
 }
 
 /** A switch for settings that can disagree between the decks of a practice: off, on, or mixed. */

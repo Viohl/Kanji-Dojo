@@ -1,5 +1,9 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
+import androidx.compose.runtime.MutableState
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationChips
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -192,12 +196,17 @@ private fun ScreenConfiguration(
 
         when (screenState.practiceType) {
             ScreenVocabPracticeType.Flashcard -> {
-                var translationInFront by screenState.flashcard.translationInFront
-                PracticeConfigurationOption(
-                    title = resolveString { vocabPractice.translationInFrontConfigurationTitle },
-                    subtitle = resolveString { vocabPractice.translationInFrontConfigurationMessage },
-                    checked = translationInFront,
-                    onChange = { translationInFront = it }
+                CardSideOption(
+                    title = resolveString { vocabCardSides.frontTitle },
+                    message = resolveString { vocabCardSides.frontMessage },
+                    side = VocabCardSide.FlashcardFront,
+                    selected = screenState.flashcard.front
+                )
+                CardSideOption(
+                    title = resolveString { vocabCardSides.backTitle },
+                    message = resolveString { vocabCardSides.backMessage },
+                    side = VocabCardSide.FlashcardBack,
+                    selected = screenState.flashcard.back
                 )
             }
 
@@ -238,23 +247,51 @@ private fun ScreenConfiguration(
                 }
             }
 
-            // Their settings belong to each deck
-            ScreenVocabPracticeType.MeaningQuiz,
-            ScreenVocabPracticeType.ReverseQuiz -> Unit
+            // Their other settings belong to each deck
+            ScreenVocabPracticeType.MeaningQuiz -> QuestionOption(
+                side = VocabCardSide.MeaningQuizQuestion,
+                selected = screenState.meaningQuiz.question
+            )
 
-            ScreenVocabPracticeType.Writing -> {
-                var showKanaReading by screenState.writing.showKanaReading
-                PracticeConfigurationOption(
-                    title = resolveString { vocabPractice.writingKanaReadingConfigurationTitle },
-                    subtitle = resolveString { vocabPractice.writingKanaReadingConfigurationMessage },
-                    checked = showKanaReading,
-                    onChange = { showKanaReading = it }
-                )
-            }
+            ScreenVocabPracticeType.ReverseQuiz -> QuestionOption(
+                side = VocabCardSide.ReverseQuizQuestion,
+                selected = screenState.reverseQuiz.question
+            )
+
+            ScreenVocabPracticeType.Writing -> QuestionOption(
+                side = VocabCardSide.WritingQuestion,
+                selected = screenState.writing.question
+            )
         }
 
     }
 
+}
+
+@Composable
+private fun QuestionOption(side: VocabCardSide, selected: MutableState<Set<VocabCardPart>>) {
+    CardSideOption(
+        title = resolveString { vocabCardSides.questionTitle },
+        message = resolveString { vocabCardSides.questionMessage },
+        side = side,
+        selected = selected
+    )
+}
+
+@Composable
+private fun CardSideOption(
+    title: String,
+    message: String,
+    side: VocabCardSide,
+    selected: MutableState<Set<VocabCardPart>>
+) {
+    PracticeConfigurationChips(
+        title = title,
+        subtitle = message,
+        options = side.choices,
+        selected = selected.value,
+        onClick = { selected.value = side.toggled(selected.value, it) }
+    )
 }
 
 @Composable

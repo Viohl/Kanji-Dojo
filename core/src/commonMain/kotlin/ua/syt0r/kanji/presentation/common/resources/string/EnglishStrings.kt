@@ -81,6 +81,7 @@ object EnglishStrings : Strings {
     override val typeface: TypefaceStrings = EnglishTypefaceStrings
     override val pitchAccent: PitchAccentStrings = EnglishPitchAccentStrings
     override val vocabQuiz: VocabQuizStrings = EnglishVocabQuizStrings
+    override val vocabCardSides: VocabCardSidesStrings = EnglishVocabCardSidesStrings
     override val recentlyLearnt: RecentlyLearntStrings = EnglishRecentlyLearntStrings
     override val sentences: SentenceStrings = EnglishSentenceStrings
     override val mixedReview: MixedReviewStrings = EnglishMixedReviewStrings
@@ -733,12 +734,6 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
         { part, correct, answer -> "$part: $correct (you answered $answer)" }
     override val readingWrongPartDontKnowMessage: (String, String) -> String =
         { part, correct -> "$part: $correct (you didn't know)" }
-    override val translationInFrontConfigurationTitle: String = "Translation In Front"
-    override val translationInFrontConfigurationMessage: String =
-        "Show translation instead of word when flashcard is hidden"
-    override val writingKanaReadingConfigurationTitle: String = "Show Kana Readings"
-    override val writingKanaReadingConfigurationMessage: String =
-        "Show kana readings even before answer is entered"
     override val detailsButton: String = "Details"
     override val sentenceFuriganaToggle: String = "Furigana"
 }

@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,8 +94,19 @@ fun VocabPracticeQuizUI(
         val promptFont = rememberCardPromptFontFamily(showing)
         val isReverse = reviewState.kind == VocabQuizKind.Reverse
 
-        // The meaning quiz shows the word, with its reading once answered; the reverse quiz the meaning
-        if (!isReverse) {
+        // The question shows what was chosen for it, and the answer brings the rest
+        val question = reviewState.question
+        val readingLines = @Composable {
+            VocabReadingLines(
+                // The word that comes with the answer has its own furigana, and doesn't take the
+                // question's kana away
+                parts = question,
+                kanaReading = reviewState.promptKanaReading,
+                storedReading = reviewState.speechText,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+        }
+        val wordUI = @Composable { withSpeakButton: Boolean ->
             CenteredBoxWithSide(
                 placeSideContentAtStart = false,
                 centerContent = {
@@ -109,47 +121,48 @@ fun VocabPracticeQuizUI(
                 },
                 sideContent = {
                     // Space is kept so the word doesn't move when the button comes
-                    Box(Modifier.size(48.dp)) { if (isRevealed) SpeakButton(reviewState.speechText) }
+                    Box(Modifier.size(48.dp)) { if (withSpeakButton) SpeakButton(reviewState.speechText) }
                 }
             )
-            if (isRevealed) PitchAccentForWord(reviewState.revealedReading)
-        } else {
-            CenteredBoxWithSide(
-                modifier = Modifier.widthIn(max = 400.dp),
-                placeSideContentAtStart = false,
-                centerContent = {
-                    Text(
-                        text = reviewState.meaning,
-                        style = MaterialTheme.typography.displaySmall,
-                        textAlign = TextAlign.Center
-                    )
-                },
-                sideContent = {
-                    // The kana prompt is what the reverse quiz gives, so speaking it is no hint
-                    Box(Modifier.size(48.dp)) { SpeakButton(reviewState.speechText) }
-                }
-            )
-            Text(
-                text = reviewState.promptKanaReading,
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            )
+        }
+
+        if (!isReverse) {
+            if (VocabCardPart.Word in question) wordUI(isRevealed)
+            readingLines()
             if (isRevealed) {
-                FuriganaText(
-                    furiganaString = reviewState.revealedReading,
-                    textStyle = MaterialTheme.typography.displayLarge.run {
-                        if (promptFont != null) copy(fontFamily = promptFont) else this
+                if (VocabCardPart.Word !in question) wordUI(true)
+                PitchAccentForWord(reviewState.revealedReading)
+            }
+        } else {
+            if (VocabCardPart.Meaning in question) {
+                CenteredBoxWithSide(
+                    modifier = Modifier.widthIn(max = 400.dp),
+                    placeSideContentAtStart = false,
+                    centerContent = {
+                        Text(
+                            text = reviewState.meaning,
+                            style = MaterialTheme.typography.displaySmall,
+                            textAlign = TextAlign.Center
+                        )
                     },
-                    annotationTextStyle = MaterialTheme.typography.bodyLarge,
-                    onKanjiClick = onKanjiClick
+                    sideContent = {
+                        // Speaking the reading is no hint when the question gives it
+                        val givesReading = VocabCardPart.Kana in question || VocabCardPart.Romaji in question
+                        Box(Modifier.size(48.dp)) {
+                            if (isRevealed || givesReading) SpeakButton(reviewState.speechText)
+                        }
+                    }
                 )
+            }
+            readingLines()
+            if (isRevealed) {
+                wordUI(VocabCardPart.Meaning !in question)
                 PitchAccentForWord(reviewState.revealedReading)
             }
         }
 
         if (isRevealed) {
-            if (!isReverse) {
+            if (VocabCardPart.Meaning !in question) {
                 CenteredBoxWithSide(
                     modifier = Modifier.widthIn(max = 400.dp),
                     placeSideContentAtStart = false,

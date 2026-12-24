@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
 import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.kanji_parts.KanjiPartsSource
@@ -63,7 +64,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
                 exampleSentence = exampleSentenceFinder.find(card),
                 speechText = card.kanaReading,
                 kanji = kanjiLoader.load(card.kanjiReading),
-                showMeaningInFront = false,
+                front = VocabCardSide.FlashcardFront.default,
+                back = VocabCardSide.FlashcardBack.default,
                 vocabReference = card.toInfoScreenData(),
                 display = displayLoader.load(reading)
             )

@@ -68,7 +68,8 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                         VocabPracticeQueueItemDescriptor.Flashcard(
                             cardId = wordId,
                             deckId = deckId,
-                            translationInFont = configuratedState.flashcard.translationInFront.value
+                            front = configuratedState.flashcard.front.value,
+                            back = configuratedState.flashcard.back.value
                         )
                     }
 
@@ -87,7 +88,7 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                         VocabPracticeQueueItemDescriptor.Writing(
                             cardId = wordId,
                             deckId = deckId,
-                            showKanaReading = configuratedState.writing.showKanaReading.value
+                            question = configuratedState.writing.question.value
                         )
                     }
 
@@ -95,14 +96,16 @@ class DefaultGetVocabPracticeQueueDataUseCase(
                         VocabPracticeQueueItemDescriptor.MeaningQuiz(
                             cardId = wordId,
                             deckId = deckId,
-                            showFurigana = deckSettings[deckId]?.meaningQuizFurigana ?: false
+                            showFurigana = deckSettings[deckId]?.meaningQuizFurigana ?: false,
+                            question = configuratedState.meaningQuiz.question.value
                         )
                     }
 
                     ScreenVocabPracticeType.ReverseQuiz -> {
                         VocabPracticeQueueItemDescriptor.ReverseQuiz(
                             cardId = wordId,
-                            deckId = deckId
+                            deckId = deckId,
+                            question = configuratedState.reverseQuiz.question.value
                         )
                     }
                 }

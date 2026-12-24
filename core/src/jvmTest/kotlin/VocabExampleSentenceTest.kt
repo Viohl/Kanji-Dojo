@@ -66,7 +66,7 @@ class VocabExampleSentenceTest {
     )
 
     private fun load(cardId: Long) = runBlocking {
-        useCase(VocabPracticeQueueItemDescriptor.Flashcard(cardId, 1, true))
+        useCase(VocabPracticeQueueItemDescriptor.Flashcard(cardId, 1))
     }
 
     @BeforeTest

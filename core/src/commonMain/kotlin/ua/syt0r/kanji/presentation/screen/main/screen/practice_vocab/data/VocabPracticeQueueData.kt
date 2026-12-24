@@ -76,7 +76,8 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class Flashcard(
         override val cardId: Long,
         override val deckId: Long,
-        val translationInFont: Boolean
+        val front: Set<VocabCardPart> = VocabCardSide.FlashcardFront.default,
+        val back: Set<VocabCardPart> = VocabCardSide.FlashcardBack.default
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Flashcard
     }
@@ -98,7 +99,7 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class Writing(
         override val cardId: Long,
         override val deckId: Long,
-        val showKanaReading: Boolean
+        val question: Set<VocabCardPart> = VocabCardSide.WritingQuestion.default
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Writing
     }
@@ -106,14 +107,17 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class MeaningQuiz(
         override val cardId: Long,
         override val deckId: Long,
-        val showFurigana: Boolean
+        /** The deck shows furigana, which goes with the word whenever the question shows that. */
+        val showFurigana: Boolean,
+        val question: Set<VocabCardPart> = VocabCardSide.MeaningQuizQuestion.default
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.MeaningQuiz
     }
 
     data class ReverseQuiz(
         override val cardId: Long,
-        override val deckId: Long
+        override val deckId: Long,
+        val question: Set<VocabCardPart> = VocabCardSide.ReverseQuizQuestion.default
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReverseQuiz
     }
@@ -148,7 +152,8 @@ sealed interface VocabPracticeItemData {
         val exampleSentence: VocabExampleSentence?,
         val speechText: String,
         val kanji: List<VocabWordKanji>,
-        val showMeaningInFront: Boolean,
+        val front: Set<VocabCardPart>,
+        val back: Set<VocabCardPart>,
         val vocabReference: InfoScreenData.Vocab,
         override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
@@ -157,14 +162,16 @@ sealed interface VocabPracticeItemData {
             coroutineScope: CoroutineScope,
             typedRecall: Boolean
         ) = MutableVocabReviewState.Flashcard(
-            display.furigana(reading),
-            display.furigana(hiddenReading),
-            meaning,
-            exampleSentence,
-            speechText,
-            kanji,
-            showMeaningInFront,
-            vocabReference
+            reading = display.furigana(reading),
+            noFuriganaReading = display.furigana(hiddenReading),
+            kanaReading = display.kana(speechText),
+            meaning = meaning,
+            exampleSentence = exampleSentence,
+            speechText = speechText,
+            kanji = kanji,
+            front = front,
+            back = back,
+            vocabReference = vocabReference
         )
 
     }
@@ -207,6 +214,7 @@ sealed interface VocabPracticeItemData {
 
     data class Quiz(
         val kind: VocabQuizKind,
+        val question: Set<VocabCardPart>,
         val promptReading: FuriganaString,
         val promptKanaReading: String,
         val options: List<String>,
@@ -226,6 +234,7 @@ sealed interface VocabPracticeItemData {
             typedRecall: Boolean
         ) = MutableVocabReviewState.Quiz(
             kind = kind,
+            question = question,
             promptReading = display.furigana(promptReading),
             promptKanaReading = display.kana(promptKanaReading),
             options = options.shuffled(),
@@ -246,7 +255,8 @@ sealed interface VocabPracticeItemData {
         val writerData: List<Pair<String, CharacterWriterData?>>,
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
-        val showKanaReading: Boolean,
+        val speechText: String,
+        val question: Set<VocabCardPart>,
         override val display: OnReadingDisplay = OnReadingDisplay.AsStored
     ) : VocabPracticeItemData {
 
@@ -275,7 +285,8 @@ sealed interface VocabPracticeItemData {
             },
             vocabReference = vocabReference,
             kanaReading = display.kana(kanaReading),
-            showKanaReading = showKanaReading
+            speechText = speechText,
+            question = question
         )
 
     }
@@ -291,11 +302,13 @@ sealed interface MutableVocabReviewState {
     class Flashcard(
         override val reading: FuriganaString,
         override val noFuriganaReading: FuriganaString,
+        override val kanaReading: String,
         override val meaning: String,
         override val exampleSentence: VocabExampleSentence?,
         override val speechText: String,
         override val kanji: List<VocabWordKanji>,
-        override val showMeaningInFront: Boolean,
+        override val front: Set<VocabCardPart>,
+        override val back: Set<VocabCardPart>,
         override val vocabReference: InfoScreenData.Vocab,
     ) : MutableVocabReviewState, VocabReviewState.Flashcard {
 
@@ -463,6 +476,7 @@ sealed interface MutableVocabReviewState {
 
     class Quiz(
         override val kind: VocabQuizKind,
+        override val question: Set<VocabCardPart>,
         override val promptReading: FuriganaString,
         override val promptKanaReading: String,
         override val options: List<String>,
@@ -509,7 +523,8 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val vocabReference: InfoScreenData.Vocab,
         override val kanaReading: String,
-        override val showKanaReading: Boolean
+        override val speechText: String,
+        override val question: Set<VocabCardPart>
     ) : MutableVocabReviewState, VocabReviewState.Writing {
         override val asImmutable: VocabReviewState.Writing = this
         override val selected: MutableState<VocabCharacterWritingData> = mutableStateOf(

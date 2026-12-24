@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import ua.syt0r.kanji.core.srs.VocabPracticeType
@@ -91,9 +92,13 @@ fun VocabPracticeFlashcardUI(
             )
         }
 
-        // With the meaning in front the word is the answer, which keeps the normal font
+        // Revealing adds to the front rather than turning the card over
+        val isRevealed = reviewState.showAnswer.value
+        val parts = reviewState.run { if (isRevealed) front + back else front }
+
+        // When the word isn't in front it is the answer, which keeps the normal font
         val promptFont = rememberCardPromptFontFamily(showing)
-            .takeIf { !reviewState.showMeaningInFront }
+            .takeIf { VocabCardPart.Word in reviewState.front }
 
         val wordUI = @Composable { furigana: FuriganaString ->
             CenteredBoxWithSide(
@@ -145,30 +150,39 @@ fun VocabPracticeFlashcardUI(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            if (reviewState.showMeaningInFront) {
-
-                meaningUI()
-
-                if (reviewState.showAnswer.value) {
-                    Spacer(Modifier.height(8.dp))
-                    wordUI(reviewState.reading)
-                    PitchAccentForWord(reviewState.reading)
-                    sentenceUI(true)
+            val japaneseUI = @Composable {
+                if (VocabCardPart.Word in parts) {
+                    wordUI(reviewState.run { if (VocabCardPart.Kana in parts) reading else noFuriganaReading })
                 }
+                VocabReadingLines(
+                    parts = parts,
+                    kanaReading = reviewState.kanaReading,
+                    storedReading = reviewState.speechText
+                )
+                if (isRevealed && VocabCardPart.Kana in parts) PitchAccentForWord(reviewState.reading)
+            }
 
+            // What was in front stays on top, so nothing moves when the rest comes in under it
+            if (reviewState.front == setOf(VocabCardPart.Meaning)) {
+                meaningUI()
+                if (isRevealed) {
+                    Spacer(Modifier.height(8.dp))
+                    japaneseUI()
+                }
             } else {
-
-                val text = reviewState.run { if (showAnswer.value) reading else noFuriganaReading }
-                wordUI(text)
-
-                if (reviewState.showAnswer.value) {
-                    PitchAccentForWord(reviewState.reading)
+                japaneseUI()
+                if (VocabCardPart.Meaning in parts) {
                     Spacer(Modifier.height(Dimens.SpacingMid))
                     meaningUI()
                 }
+            }
 
-                sentenceUI(reviewState.showAnswer.value)
+            // The sentence has the word in it, so it only comes before the answer with the word
+            if (isRevealed || VocabCardPart.Word in reviewState.front) sentenceUI(isRevealed)
 
+            // Otherwise next to the meaning
+            if (isRevealed && VocabCardPart.Meaning !in parts) {
+                IconButton(onClick = onInfoClick) { Icon(Icons.Default.ArrowOutward, null) }
             }
 
             NoteHintSection(

@@ -78,6 +78,7 @@ object JapaneseStrings : Strings {
     override val typeface: TypefaceStrings = JapaneseTypefaceStrings
     override val pitchAccent: PitchAccentStrings = JapanesePitchAccentStrings
     override val vocabQuiz: VocabQuizStrings = JapaneseVocabQuizStrings
+    override val vocabCardSides: VocabCardSidesStrings = JapaneseVocabCardSidesStrings
     override val recentlyLearnt: RecentlyLearntStrings = JapaneseRecentlyLearntStrings
     override val sentences: SentenceStrings = JapaneseSentenceStrings
     override val mixedReview: MixedReviewStrings = JapaneseMixedReviewStrings
@@ -710,12 +711,6 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
         { part, correct, answer -> "$part：$correct（あなたの回答：$answer）" }
     override val readingWrongPartDontKnowMessage: (String, String) -> String =
         { part, correct -> "$part：$correct（わからなかった）" }
-    override val translationInFrontConfigurationTitle: String = "表に翻訳を置く"
-    override val translationInFrontConfigurationMessage: String =
-        "フラッシュカードが隠れているときに単語の代わりに翻訳を表示する"
-    override val writingKanaReadingConfigurationTitle: String = "かなの読み方の表示"
-    override val writingKanaReadingConfigurationMessage: String =
-        "答えを入力する前でもかなの読み方を表示します"
     override val detailsButton: String = "詳細"
     override val sentenceFuriganaToggle: String = "ふりがな"
 }

@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
 import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.core.srs.VocabPracticeType
@@ -212,33 +214,39 @@ private fun Progress(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
-        CenteredBoxWithSide(
-            modifier = Modifier,
-            placeSideContentAtStart = false,
-            centerContent = {
-                Text(
-                    text = reviewState.meaning,
-                    style = MaterialTheme.typography.displaySmall,
-                    textAlign = TextAlign.Center
-                )
-            },
-            sideContent = {
-                IconButton(
-                    enabled = revealAnswer.value,
-                    onClick = onInfoClick
-                ) {
-                    Icon(Icons.Default.ArrowOutward, null)
-                }
-            },
-        )
+        // Until the word is written, only what was chosen for the question
+        val parts =
+            if (revealAnswer.value) reviewState.question + VocabCardSide.WritingQuestion.default + VocabCardPart.Kana
+            else reviewState.question
 
-        if (reviewState.showKanaReading) {
-            Text(
-                text = reviewState.kanaReading,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
+        if (VocabCardPart.Meaning in parts) {
+            CenteredBoxWithSide(
+                modifier = Modifier,
+                placeSideContentAtStart = false,
+                centerContent = {
+                    Text(
+                        text = reviewState.meaning,
+                        style = MaterialTheme.typography.displaySmall,
+                        textAlign = TextAlign.Center
+                    )
+                },
+                sideContent = {
+                    IconButton(
+                        enabled = revealAnswer.value,
+                        onClick = onInfoClick
+                    ) {
+                        Icon(Icons.Default.ArrowOutward, null)
+                    }
+                },
             )
         }
+
+        VocabReadingLines(
+            parts = parts,
+            kanaReading = reviewState.kanaReading,
+            storedReading = reviewState.speechText,
+            kanaStyle = MaterialTheme.typography.titleLarge
+        )
 
         val lazyListState = rememberLazyListState()
         AutoscrollCharacterIndicatorRowLaunchedEffect(reviewState, lazyListState)

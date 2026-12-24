@@ -95,6 +95,7 @@ interface Strings {
     val typeface: TypefaceStrings
     val pitchAccent: PitchAccentStrings
     val vocabQuiz: VocabQuizStrings
+    val vocabCardSides: VocabCardSidesStrings
     val recentlyLearnt: RecentlyLearntStrings
     val sentences: SentenceStrings
     val mixedReview: MixedReviewStrings
@@ -688,11 +689,7 @@ interface VocabPracticeStrings {
     val readingWrongPartMessage: (part: String, correct: String, answer: String) -> String
     val readingWrongPartDontKnowMessage: (part: String, correct: String) -> String
 
-    val translationInFrontConfigurationTitle: String
-    val translationInFrontConfigurationMessage: String
 
-    val writingKanaReadingConfigurationTitle: String
-    val writingKanaReadingConfigurationMessage: String
 
     val detailsButton: String
 

@@ -98,6 +98,36 @@ class PracticePreferences(
         initialValue = { false }
     )
 
+    override val vocabFlashcardFront: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_flashcard_front",
+        initialValue = { emptySet() }
+    )
+
+    override val vocabFlashcardBack: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_flashcard_back",
+        initialValue = { emptySet() }
+    )
+
+    override val vocabMeaningQuizQuestion: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_meaning_quiz_question",
+        initialValue = { emptySet() }
+    )
+
+    override val vocabReverseQuizQuestion: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_reverse_quiz_question",
+        initialValue = { emptySet() }
+    )
+
+    override val vocabWritingQuestion: SuspendedProperty<Set<String>> = createProperty(
+        type = jsonPojoSuspendedPropertyType(),
+        key = "vocab_writing_question",
+        initialValue = { emptySet() }
+    )
+
     override val vocabSentenceFurigana: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "vocab_sentence_furigana",

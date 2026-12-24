@@ -46,7 +46,8 @@ enum class TypingChoice { Off, On, Mixed }
 sealed interface VocabPracticeConfiguration {
 
     data class Flashcard(
-        val translationInFront: MutableState<Boolean>
+        val front: MutableState<Set<VocabCardPart>>,
+        val back: MutableState<Set<VocabCardPart>>
     ) : VocabPracticeConfiguration
 
     data class ReadingPicker(
@@ -94,7 +95,11 @@ sealed interface VocabPracticeConfiguration {
     }
 
     data class Writing(
-        val showKanaReading: MutableState<Boolean>
+        val question: MutableState<Set<VocabCardPart>>
+    ) : VocabPracticeConfiguration
+
+    data class Quiz(
+        val question: MutableState<Set<VocabCardPart>>
     ) : VocabPracticeConfiguration
 
 }
@@ -110,7 +115,9 @@ sealed interface VocabReviewState {
         val exampleSentence: VocabExampleSentence?
         val speechText: String
         val kanji: List<VocabWordKanji>
-        val showMeaningInFront: Boolean
+        val kanaReading: String
+        val front: Set<VocabCardPart>
+        val back: Set<VocabCardPart>
         val showAnswer: State<Boolean>
     }
 
@@ -178,7 +185,10 @@ sealed interface VocabReviewState {
     interface Quiz : VocabReviewState {
         val kind: VocabQuizKind
 
-        /** The word as the meaning quiz asks about it; the reverse quiz shows [meaning] instead. */
+        /** What the question shows, before it is answered. */
+        val question: Set<VocabCardPart>
+
+        /** The word as the meaning quiz asks about it, when the question shows it. */
         val promptReading: FuriganaString
         val promptKanaReading: String
 
@@ -199,7 +209,8 @@ sealed interface VocabReviewState {
         val charactersData: List<VocabCharacterWritingData>
         val selected: MutableState<VocabCharacterWritingData>
         val kanaReading: String
-        val showKanaReading: Boolean
+        val speechText: String
+        val question: Set<VocabCardPart>
     }
 
 }

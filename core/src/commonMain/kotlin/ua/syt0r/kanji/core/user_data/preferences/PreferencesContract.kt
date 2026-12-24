@@ -98,10 +98,20 @@ interface PreferencesContract {
 
         val readingRomajiFuriganaForKanaWords: SuspendedProperty<Boolean>
 
+        /** Replaced by [vocabFlashcardFront], and read only until that is first chosen. */
         val vocabFlashcardMeaningInFront: SuspendedProperty<Boolean>
         val vocabReadingPickerShowMeaning: SuspendedProperty<Boolean>
         val vocabReadingPickerTypedDeckIds: SuspendedProperty<Set<Long>>
+        /** Replaced by [vocabWritingQuestion], and read only until that is first chosen. */
         val vocabWritingShowKanaReading: SuspendedProperty<Boolean>
+
+        // What each side of a word card shows, as the names of its parts; empty until first chosen
+        val vocabFlashcardFront: SuspendedProperty<Set<String>>
+        val vocabFlashcardBack: SuspendedProperty<Set<String>>
+        val vocabMeaningQuizQuestion: SuspendedProperty<Set<String>>
+        val vocabReverseQuizQuestion: SuspendedProperty<Set<String>>
+        val vocabWritingQuestion: SuspendedProperty<Set<String>>
+
         val vocabSentenceFurigana: SuspendedProperty<Boolean>
         val vocabAutoPlayAudio: SuspendedProperty<Boolean>
 

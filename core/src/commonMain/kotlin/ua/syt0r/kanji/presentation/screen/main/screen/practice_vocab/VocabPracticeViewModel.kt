@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
+import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.toSavedNames
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,8 +86,24 @@ class VocabPracticeViewModel(
                 newCardsOrder.set(configurationState.cardsSelectorState.newCardsOrder.value)
                 vocabReadingPickerShowMeaning.set(configurationState.readingPicker.showMeaning.value)
                 vocabReadingPickerTypedDeckIds.set(configurationState.readingPicker.updatedTypedDeckIds())
-                vocabFlashcardMeaningInFront.set(configurationState.flashcard.translationInFront.value)
-                vocabWritingShowKanaReading.set(configurationState.writing.showKanaReading.value)
+                // Only the sides on offer, so that the switch an unopened one replaced keeps counting
+                when (configurationState.practiceType) {
+                    ScreenVocabPracticeType.Flashcard -> {
+                        vocabFlashcardFront.set(configurationState.flashcard.front.value.toSavedNames())
+                        vocabFlashcardBack.set(configurationState.flashcard.back.value.toSavedNames())
+                    }
+
+                    ScreenVocabPracticeType.MeaningQuiz ->
+                        vocabMeaningQuizQuestion.set(configurationState.meaningQuiz.question.value.toSavedNames())
+
+                    ScreenVocabPracticeType.ReverseQuiz ->
+                        vocabReverseQuizQuestion.set(configurationState.reverseQuiz.question.value.toSavedNames())
+
+                    ScreenVocabPracticeType.Writing ->
+                        vocabWritingQuestion.set(configurationState.writing.question.value.toSavedNames())
+
+                    ScreenVocabPracticeType.ReadingPicker -> Unit
+                }
             }
 
             practiceQueue.initialize(

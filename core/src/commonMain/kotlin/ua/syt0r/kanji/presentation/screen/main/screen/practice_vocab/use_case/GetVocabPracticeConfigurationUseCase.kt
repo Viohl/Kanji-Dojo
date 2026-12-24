@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardSide
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import androidx.compose.runtime.mutableStateOf
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
@@ -31,8 +33,18 @@ class DefaultGetVocabPracticeConfigurationUseCase(
             practiceType = configuration.practiceType,
             cardsSelectorState = selectorState,
             flashcard = VocabPracticeConfiguration.Flashcard(
-                translationInFront = mutableStateOf(
-                    practicePreferences.vocabFlashcardMeaningInFront.get()
+                front = mutableStateOf(
+                    VocabCardSide.FlashcardFront.read(
+                        saved = practicePreferences.vocabFlashcardFront.get(),
+                        initial = if (practicePreferences.vocabFlashcardMeaningInFront.get()) {
+                            setOf(VocabCardPart.Meaning)
+                        } else {
+                            VocabCardSide.FlashcardFront.default
+                        }
+                    )
+                ),
+                back = mutableStateOf(
+                    VocabCardSide.FlashcardBack.read(practicePreferences.vocabFlashcardBack.get())
                 )
             ),
             readingPicker = VocabPracticeConfiguration.ReadingPicker(
@@ -49,8 +61,25 @@ class DefaultGetVocabPracticeConfigurationUseCase(
                 narrowOptionsAfter = practicePreferences.narrowOptionsDelay.get().seconds?.seconds
             ),
             writing = VocabPracticeConfiguration.Writing(
-                showKanaReading = mutableStateOf(
-                    practicePreferences.vocabWritingShowKanaReading.get()
+                question = mutableStateOf(
+                    VocabCardSide.WritingQuestion.read(
+                        saved = practicePreferences.vocabWritingQuestion.get(),
+                        initial = if (practicePreferences.vocabWritingShowKanaReading.get()) {
+                            VocabCardSide.WritingQuestion.default + VocabCardPart.Kana
+                        } else {
+                            VocabCardSide.WritingQuestion.default
+                        }
+                    )
+                )
+            ),
+            meaningQuiz = VocabPracticeConfiguration.Quiz(
+                question = mutableStateOf(
+                    VocabCardSide.MeaningQuizQuestion.read(practicePreferences.vocabMeaningQuizQuestion.get())
+                )
+            ),
+            reverseQuiz = VocabPracticeConfiguration.Quiz(
+                question = mutableStateOf(
+                    VocabCardSide.ReverseQuizQuestion.read(practicePreferences.vocabReverseQuizQuestion.get())
                 )
             )
         )
