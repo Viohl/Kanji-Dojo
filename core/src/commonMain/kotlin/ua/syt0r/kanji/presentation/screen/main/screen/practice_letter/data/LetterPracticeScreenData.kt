@@ -92,6 +92,7 @@ sealed interface LetterPracticeReviewState {
         override val layout: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration,
         override val itemData: LetterPracticeItemData.WritingData,
         val answers: PracticeAnswers,
+        val showing: CardShowing,
         val studyWriterState: CharacterWriterState?,
         val reviewWriterState: CharacterWriterState
     ) : LetterPracticeReviewState {

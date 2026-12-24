@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_common
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import ua.syt0r.kanji.core.srs.CardFamiliarity
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.StabilityRamp
@@ -21,6 +23,12 @@ data class CardShowing(
     /** Uniform in [0, 1): whether a reading card is asked by typing. */
     val typedRecallDraw: Double
 ) {
+
+    /**
+     * My note was opened as a hint before answering. It belongs to the showing, so it stays open
+     * across parts, undo and a visit to an info screen, and starts closed when the card comes back.
+     */
+    val isNoteHintOpen: MutableState<Boolean> = mutableStateOf(false)
 
     fun familiarity(ramp: StabilityRamp): Double = CardFamiliarity.of(card, ramp)
 

@@ -733,6 +733,8 @@ interface NotesStrings {
     val sectionTitle: String
     val myNoteLabel: String
     val myNoteHint: String
+    val hintButton: String
+    val hintUsed: String
     val claudeLabel: String
     val editButton: String
     val doneButton: String

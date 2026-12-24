@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,7 +167,16 @@ fun VocabPracticeQuizUI(
             } else {
                 IconButton(onClick = onInfoClick) { Icon(Icons.Default.ArrowOutward, null) }
             }
+        }
 
+        NoteHintSection(
+            target = reviewState.vocabReference.toNoteTarget(),
+            isOpen = showing.isNoteHintOpen,
+            isRevealed = isRevealed,
+            modifier = Modifier.padding(horizontal = 20.dp)
+        )
+
+        if (isRevealed) {
             ItemNotesPracticeSection(
                 target = reviewState.vocabReference.toNoteTarget(),
                 practiceType = (if (isReverse) VocabPracticeType.ReverseQuiz else VocabPracticeType.MeaningQuiz)
@@ -221,7 +231,8 @@ fun VocabPracticeQuizUI(
                     val (state, updatedAnswers) = updatedState.value
                     ExpandableVocabPracticeAnswersRowState(
                         answers = updatedAnswers,
-                        showButton = state.isRevealed.value
+                        showButton = state.isRevealed.value,
+                        highlightHard = state.isRevealed.value && showing.isNoteHintOpen.value
                     )
                 }
             },

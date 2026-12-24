@@ -138,6 +138,7 @@ fun LetterPracticeReadingUI(
             showAnswer = reviewState.revealed,
             onRevealAnswerClick = { reviewState.revealed.value = true },
             onAnswerClick = onNextClick,
+            highlightHard = reviewState.showing.isNoteHintOpen.value
         )
 
     }

@@ -240,7 +240,8 @@ private sealed interface LetterWritingButtonsState {
     object StudyButtons : LetterWritingButtonsState
     data class DefaultButtons(
         val answers: PracticeAnswers,
-        val mistakes: Int
+        val mistakes: Int,
+        val highlightHard: Boolean
     ) : LetterWritingButtonsState
 }
 
@@ -257,7 +258,8 @@ private fun State<LetterPracticeReviewState.Writing>.toAnswerButtonsState(): Sta
                     if (currentState.isStudyMode.value) LetterWritingButtonsState.StudyButtons
                     else LetterWritingButtonsState.DefaultButtons(
                         answers = currentState.answers,
-                        mistakes = progress.mistakes
+                        mistakes = progress.mistakes,
+                        highlightHard = currentState.showing.isNoteHintOpen.value
                     )
                 }
 
@@ -333,7 +335,8 @@ private fun AnswerButtons(
                         onClick = {
                             val updatedAnswer = it.copy(mistakes = writingButtonsState.mistakes)
                             answerSelected(updatedAnswer)
-                        }
+                        },
+                        highlightHard = writingButtonsState.highlightHard
                     )
                 }
             }

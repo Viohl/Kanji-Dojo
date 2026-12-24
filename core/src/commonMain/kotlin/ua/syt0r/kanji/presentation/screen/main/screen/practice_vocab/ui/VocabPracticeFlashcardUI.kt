@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
@@ -60,7 +61,8 @@ fun VocabPracticeFlashcardUI(
                 answers = answers,
                 showAnswer = reviewState.showAnswer,
                 onRevealAnswerClick = onRevealAnswerClick,
-                onAnswerClick = onNextClick
+                onAnswerClick = onNextClick,
+                highlightHard = showing.isNoteHintOpen.value
             )
         }
     ) {
@@ -168,6 +170,13 @@ fun VocabPracticeFlashcardUI(
                 sentenceUI(reviewState.showAnswer.value)
 
             }
+
+            NoteHintSection(
+                target = reviewState.vocabReference.toNoteTarget(),
+                isOpen = showing.isNoteHintOpen,
+                isRevealed = reviewState.showAnswer.value,
+                modifier = Modifier.padding(top = Dimens.SpacingMid)
+            )
 
             if (reviewState.showAnswer.value) {
                 Spacer(Modifier.height(Dimens.SpacingMid))

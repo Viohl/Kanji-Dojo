@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.toNoteTarget
@@ -77,6 +79,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabR
 @Composable
 fun VocabPracticeWritingUI(
     reviewState: VocabReviewState.Writing,
+    showing: CardShowing,
     answers: PracticeAnswers,
     answerSelected: (PracticeAnswer) -> Unit,
     onInfoClick: () -> Unit,
@@ -117,7 +120,8 @@ fun VocabPracticeWritingUI(
             val (updatedShowNextButtonState, updatedAnswers) = updatedState.value
             ExpandableVocabPracticeAnswersRowState(
                 answers = updatedAnswers,
-                showButton = updatedShowNextButtonState.value
+                showButton = updatedShowNextButtonState.value,
+                highlightHard = showing.isNoteHintOpen.value
             )
         }
     }
@@ -146,6 +150,7 @@ fun VocabPracticeWritingUI(
 
                     Progress(
                         reviewState = reviewState,
+                        showing = showing,
                         onInfoClick = onInfoClick,
                         revealAnswer = revealAnswer,
                         modifier = Modifier.fillMaxSize().padding(20.dp)
@@ -159,6 +164,7 @@ fun VocabPracticeWritingUI(
 
                     Progress(
                         reviewState = reviewState,
+                        showing = showing,
                         onInfoClick = onInfoClick,
                         revealAnswer = revealAnswer,
                         modifier = Modifier.weight(1f)
@@ -194,6 +200,7 @@ fun VocabPracticeWritingUI(
 @Composable
 private fun Progress(
     reviewState: VocabReviewState.Writing,
+    showing: CardShowing,
     revealAnswer: State<Boolean>,
     onInfoClick: () -> Unit,
     modifier: Modifier,
@@ -250,6 +257,12 @@ private fun Progress(
             }
 
         }
+
+        NoteHintSection(
+            target = reviewState.vocabReference.toNoteTarget(),
+            isOpen = showing.isNoteHintOpen,
+            isRevealed = revealAnswer.value
+        )
 
         if (revealAnswer.value) {
             ItemNotesPracticeSection(

@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.presentation.common.ui.rememberCardPromptFontFamily
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.notes.NoteTarget
@@ -76,6 +77,13 @@ fun LetterPracticeReadingInfoSection(
             }
 
         }
+
+        NoteHintSection(
+            target = NoteTarget.letter(state.itemData.character),
+            isOpen = state.showing.isNoteHintOpen,
+            isRevealed = revealed.value,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
 
         if (revealed.value) {
             ItemNotesPracticeSection(

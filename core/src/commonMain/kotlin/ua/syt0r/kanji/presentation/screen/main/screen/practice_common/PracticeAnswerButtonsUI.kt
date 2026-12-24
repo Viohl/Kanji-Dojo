@@ -197,7 +197,8 @@ fun FlashcardPracticeAnswerButtonsRow(
     answers: PracticeAnswers,
     showAnswer: State<Boolean>,
     onRevealAnswerClick: () -> Unit,
-    onAnswerClick: (PracticeAnswer) -> Unit
+    onAnswerClick: (PracticeAnswer) -> Unit,
+    highlightHard: Boolean = false
 ) {
 
     Box(
@@ -230,6 +231,7 @@ fun FlashcardPracticeAnswerButtonsRow(
                 answers = answers,
                 enableKeyboardControls = isVisible,
                 onClick = { if (isVisible) onAnswerClick(it) },
+                highlightHard = highlightHard && isVisible,
                 modifier = Modifier.graphicsLayer { if (!isVisible) alpha = 0f }
             )
         }

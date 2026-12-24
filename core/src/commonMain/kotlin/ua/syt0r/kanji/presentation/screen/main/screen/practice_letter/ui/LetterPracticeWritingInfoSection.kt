@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui
 
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CardShowing
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.notes.NoteTarget
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
@@ -71,6 +73,7 @@ private const val NoTranslationLayoutPreviewWordsLimit = 5
 
 data class WritingPracticeInfoSectionData(
     val characterData: LetterPracticeItemData.WritingData,
+    val showing: CardShowing,
     val isStudyMode: Boolean,
     val revealCharacter: Boolean,
     val layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration
@@ -90,6 +93,7 @@ fun State<LetterPracticeReviewState.Writing>.asInfoSectionState(
                 CharacterWriterConfiguration.CharacterInput -> {
                     WritingPracticeInfoSectionData(
                         characterData = currentState.itemData,
+                        showing = currentState.showing,
                         isStudyMode = false,
                         revealCharacter = revealCharacter,
                         layoutConfiguration = layoutConfiguration
@@ -99,6 +103,7 @@ fun State<LetterPracticeReviewState.Writing>.asInfoSectionState(
                 is CharacterWriterConfiguration.StrokeInput -> {
                     WritingPracticeInfoSectionData(
                         characterData = currentState.itemData,
+                        showing = currentState.showing,
                         isStudyMode = configuration.isStudyMode,
                         revealCharacter = revealCharacter,
                         layoutConfiguration = layoutConfiguration
@@ -179,6 +184,22 @@ fun LetterPracticeWritingInfoSection(
                 }
             }
 
+            // Once the character is revealed (written, or shown in study mode)
+            val isCharacterRevealed = state.value.let {
+                it.characterData.character == currentSectionData.characterData.character &&
+                        (it.revealCharacter || it.isStudyMode)
+            }
+            // Study mode already shows the notes, and is no answer to need a hint for. Nor does a card
+            // sliding away offer one
+            if (!currentSectionData.isStudyMode && state.value.showing === currentSectionData.showing) {
+                NoteHintSection(
+                    target = NoteTarget.letter(currentSectionData.characterData.character),
+                    isOpen = currentSectionData.showing.isNoteHintOpen,
+                    isRevealed = isCharacterRevealed,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
+
             val examples = currentSectionData.characterData.examples
 
             if (examples.total != 0) {
@@ -201,11 +222,6 @@ fun LetterPracticeWritingInfoSection(
                 }
             }
 
-            // Once the character is revealed (written, or shown in study mode)
-            val isCharacterRevealed = state.value.let {
-                it.characterData.character == currentSectionData.characterData.character &&
-                        (it.revealCharacter || it.isStudyMode)
-            }
             if (isCharacterRevealed) {
                 ItemNotesPracticeSection(
                     target = NoteTarget.letter(currentSectionData.characterData.character),

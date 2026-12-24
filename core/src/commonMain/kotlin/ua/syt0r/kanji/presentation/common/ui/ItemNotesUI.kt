@@ -1,5 +1,7 @@
 package ua.syt0r.kanji.presentation.common.ui
 
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.runtime.MutableState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -124,6 +126,51 @@ fun ItemNotesPracticeSection(
             }
         }
 
+    }
+}
+
+/**
+ * Before the answer: a button that opens my own note as a hint, for an item that has one. Claude's
+ * note isn't offered, as it often spells the answer out. After it: a line saying the hint was used.
+ */
+@Composable
+fun NoteHintSection(
+    target: NoteTarget,
+    isOpen: MutableState<Boolean>,
+    isRevealed: Boolean,
+    modifier: Modifier = Modifier,
+    notesManager: NotesManager = koinInject()
+) {
+    if (isRevealed && !isOpen.value) return
+    val strings = resolveString { notes }
+
+    if (isRevealed) {
+        Text(
+            text = strings.hintUsed,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier
+        )
+        return
+    }
+
+    val note = rememberItemNotes(target, notesManager).value?.mine ?: return
+    if (isOpen.value) {
+        Column(
+            modifier = modifier.widthIn(max = 400.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            NoteLabel(strings.myNoteLabel)
+            CollapsibleNoteText(text = note.text, resetKey = target)
+        }
+    } else {
+        TextButton(
+            onClick = { isOpen.value = true },
+            // The keyboard stays with the answer: the typing field, or the space bar's reveal
+            modifier = modifier.focusProperties { canFocus = false }
+        ) {
+            Text(strings.hintButton)
+        }
     }
 }
 

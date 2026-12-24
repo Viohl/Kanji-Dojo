@@ -25,6 +25,7 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                     layout = descriptor.layoutConfiguration,
                     itemData = data,
                     answers = queueState.answers,
+                    showing = queueState.showing,
                     studyWriterState = when (
                         descriptor.shouldStudy && queueState.currentItemRepeat == 0
                     ) {

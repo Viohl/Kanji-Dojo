@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import ua.syt0r.kanji.presentation.common.ui.NoteHintSection
 import ua.syt0r.kanji.presentation.common.ui.PitchAccentForWord
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.presentation.common.ui.ItemNotesPracticeSection
@@ -221,19 +222,26 @@ fun VocabPracticeReadingPickerUI(
                     }
                 }
             )
+        }
 
-            // Only after every part is answered, so notes never give an answer away
-            if (isRevealed) {
-                ItemNotesPracticeSection(
-                    target = reviewState.vocabReference.toNoteTarget(),
-                    practiceType = VocabPracticeType.ReadingPicker.srsPracticeType.value,
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
-                VocabWordKanjiUI(
-                    kanji = reviewState.kanji,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-                )
-            }
+        NoteHintSection(
+            target = reviewState.vocabReference.toNoteTarget(),
+            isOpen = showing.isNoteHintOpen,
+            isRevealed = isRevealed,
+            modifier = Modifier.padding(horizontal = 20.dp)
+        )
+
+        // Only after every part is answered, so notes never give an answer away
+        if (isRevealed) {
+            ItemNotesPracticeSection(
+                target = reviewState.vocabReference.toNoteTarget(),
+                practiceType = VocabPracticeType.ReadingPicker.srsPracticeType.value,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+            VocabWordKanjiUI(
+                kanji = reviewState.kanji,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
         }
 
         // Only after every part is answered, so the sentence never gives an answer away
@@ -346,7 +354,8 @@ fun VocabPracticeReadingPickerUI(
                         answers = updatedAnswers,
                         showButton = state.isRevealed.value,
                         highlightHard = state.isRevealed.value &&
-                                suggestsHardAfterNarrowing(state.partAnswers.value)
+                                (showing.isNoteHintOpen.value ||
+                                        suggestsHardAfterNarrowing(state.partAnswers.value))
                     )
                 }
             },

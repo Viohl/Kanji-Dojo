@@ -365,6 +365,7 @@ fun VocabPracticeReviewContent(
             is VocabReviewState.Writing -> {
                 VocabPracticeWritingUI(
                     reviewState = currentState,
+                    showing = reviewState.showing,
                     answers = reviewState.answers,
                     answerSelected = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
