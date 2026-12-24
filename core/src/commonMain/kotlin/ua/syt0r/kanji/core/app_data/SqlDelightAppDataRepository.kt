@@ -17,6 +17,9 @@ import ua.syt0r.kanji.core.app_data.data.RadicalData
 import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.data.VocabReading
 import ua.syt0r.kanji.core.app_data.data.VocabReadingInfo
+import ua.syt0r.kanji.core.appdata.db.GetVocabKanaElementsWithDetails
+import ua.syt0r.kanji.core.appdata.db.GetVocabKanjiElementsWithDetails
+import ua.syt0r.kanji.core.appdata.db.GetVocabSensesWithDetails
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
 import ua.syt0r.kanji.core.appdata.db.LettersQueries
 import ua.syt0r.kanji.core.appdata.db.VocabQueries
@@ -159,6 +162,14 @@ class SqlDelightAppDataRepository(
         ).executeAsList()
     }
 
+    override suspend fun searchKanjiByMeaning(meaning: String, limit: Int): List<String> = lettersQuery {
+        searchKanjiByMeaning(
+            meaning = meaning,
+            wholeWord = "% " + meaning.escapedForLike() + " %",
+            limit = limit.toLong()
+        ).executeAsList()
+    }
+
     override suspend fun getStrokeCount(character: String): Int = lettersQuery {
         getStrokeCount(character).executeAsOne().toInt()
     }
@@ -199,18 +210,24 @@ class SqlDelightAppDataRepository(
     ): List<JapaneseWord> = vocabQuery {
         if (query.isEmpty) return@vocabQuery emptyList()
         val p = query.toSqlParameters()
-        searchVocabEntries(
+        val hits = searchVocabEntries(
             written = p.written, kana = p.kana, katakana = p.katakana,
             kanaPrefix = p.kanaPrefix, katakanaPrefix = p.katakanaPrefix,
             writtenPrefix = p.writtenPrefix, writtenContained = p.writtenContained,
+            kanaContained = p.kanaContained, katakanaContained = p.katakanaContained,
             meaning = p.meaning, meaningPrefix = p.meaningPrefix, meaningWord = p.meaningWord,
+            meaningWithNote = p.meaningWithNote, toMeaning = p.toMeaning,
+            toMeaningWithNote = p.toMeaningWithNote, meaningWholeWord = p.meaningWholeWord,
             offset = offset.toLong(), limit = limit.toLong()
-        ).executeAsList().mapNotNull { hit ->
+        ).executeAsList()
+        val words = getDetailedWordsInternal(hits.map { it.entry_id })
+        hits.mapNotNull { hit ->
+            val word = words[hit.entry_id] ?: return@mapNotNull null
             when (hit.isKana) {
-                // The first reading of the first sense, which is the usual way to write the word
-                2L -> getWord(hit.entry_id, null, null)
-                1L -> getWord(hit.entry_id, hit.reading, null)
-                else -> getWord(hit.entry_id, null, hit.reading)
+                // The first reading, which is the usual way to write the word, of the sense that means this
+                2L -> word.toWord(null, null, meaning = query.meaning)
+                1L -> word.toWord(kanaReading = hit.reading, kanjiReading = null)
+                else -> word.toWord(kanaReading = null, kanjiReading = hit.reading)
             }
         }
     }
@@ -219,9 +236,10 @@ class SqlDelightAppDataRepository(
         if (query.isEmpty) return@vocabQuery 0
         val p = query.toSqlParameters()
         countSearchVocabEntries(
-            written = p.written, kana = p.kana, katakana = p.katakana,
+            written = p.written, kana = p.kana,
             kanaPrefix = p.kanaPrefix, katakanaPrefix = p.katakanaPrefix,
             writtenPrefix = p.writtenPrefix, writtenContained = p.writtenContained,
+            kanaContained = p.kanaContained, katakanaContained = p.katakanaContained,
             meaning = p.meaning, meaningPrefix = p.meaningPrefix, meaningWord = p.meaningWord
         ).executeAsOne().toInt()
     }
@@ -459,12 +477,30 @@ class SqlDelightAppDataRepository(
             }
     }
 
-    private fun VocabQueries.getDetailedWordInternal(id: Long): DetailedJapaneseWord? {
-        val senseElements = getVocabSensesWithDetails(listOf(id), DELIMITER).executeAsList()
+    private fun VocabQueries.getDetailedWordInternal(id: Long): DetailedJapaneseWord? =
+        getDetailedWordsInternal(listOf(id))[id]
 
-        val kanjiElements = getVocabKanjiElementsWithDetails(id, DELIMITER).executeAsList()
-        val kanaElements = getVocabKanaElementsWithDetails(id, DELIMITER).executeAsList()
+    /**
+     * Many words at once. The tables have no index on the entry, so each query reads one whole,
+     * and asking word by word takes as many times longer as there are words.
+     */
+    private fun VocabQueries.getDetailedWordsInternal(ids: List<Long>): Map<Long, DetailedJapaneseWord> =
+        ids.distinct().chunked(WORDS_PER_QUERY).flatMap { chunk ->
+            val senses = getVocabSensesWithDetails(chunk, DELIMITER).executeAsList().groupBy { it.entry_id }
+            val kanji = getVocabKanjiElementsWithDetails(chunk, DELIMITER).executeAsList().groupBy { it.entry_id }
+            val kana = getVocabKanaElementsWithDetails(chunk, DELIMITER).executeAsList().groupBy { it.entry_id }
+            chunk.mapNotNull { id ->
+                toDetailedWord(id, senses[id].orEmpty(), kanji[id].orEmpty(), kana[id].orEmpty())
+                    ?.let { id to it }
+            }
+        }.toMap()
 
+    private fun VocabQueries.toDetailedWord(
+        id: Long,
+        senseElements: List<GetVocabSensesWithDetails>,
+        kanjiElements: List<GetVocabKanjiElementsWithDetails>,
+        kanaElements: List<GetVocabKanaElementsWithDetails>
+    ): DetailedJapaneseWord? {
         if (senseElements.isEmpty() || (kanjiElements.isEmpty() && kanaElements.isEmpty())) {
             Logger.d("Not enough info about jmDictWord[$id]")
             return null
@@ -546,9 +582,18 @@ class SqlDelightAppDataRepository(
         id: Long,
         kanaReading: String?,
         kanjiReading: String?,
+    ): JapaneseWord? = getDetailedWordInternal(id)?.toWord(kanaReading, kanjiReading)
+
+    private fun DetailedJapaneseWord.toWord(
+        kanaReading: String?,
+        kanjiReading: String?,
+        /** Shows the sense closest to this English meaning rather than the first one that fits. */
+        meaning: String? = null
     ): JapaneseWord? {
-        val detailedWord = getDetailedWordInternal(id) ?: return null
-        for (sense in detailedWord.senseList) {
+        val senses =
+            if (meaning == null) senseList
+            else senseList.sortedBy { sense -> sense.glossary.minOf { glossDistance(it, meaning) } }
+        for (sense in senses) {
 
             for (reading in sense.readings) {
 
@@ -675,10 +720,32 @@ private class SearchSqlParameters(
     val katakanaPrefix: String,
     val writtenPrefix: String,
     val writtenContained: String,
+    val kanaContained: String,
+    val katakanaContained: String,
     val meaning: String,
     val meaningPrefix: String,
-    val meaningWord: String
+    val meaningWord: String,
+    val meaningWithNote: String,
+    val toMeaning: String,
+    val toMeaningWithNote: String,
+    val meaningWholeWord: String
 )
+
+private const val WORDS_PER_QUERY = 200
+
+/** Shorter readings are inside too many words to be worth listing. */
+private const val MIN_CONTAINED_KANA = 2
+
+/** How far an English gloss is from [meaning]: 0 for just it, as searchVocabEntries has it. */
+internal fun glossDistance(gloss: String, meaning: String): Int {
+    val bare = gloss.substringBefore(" (").removePrefix("to ")
+    return when {
+        bare.equals(meaning.removePrefix("to "), ignoreCase = true) -> 0
+        " $gloss ".contains(" $meaning ", ignoreCase = true) -> 1
+        " $gloss".contains(" $meaning", ignoreCase = true) -> 2
+        else -> 3
+    }
+}
 
 /** Escapes what LIKE treats as wildcards, for use with ESCAPE '\'. */
 private fun String.escapedForLike(): String =
@@ -694,8 +761,14 @@ private fun WordSearchQuery.toSqlParameters(): SearchSqlParameters {
         katakanaPrefix = katakana.escapedForLike() + "%",
         writtenPrefix = written.escapedForLike() + "%",
         writtenContained = if (containedInWritten) "%" + written.escapedForLike() + "%" else "",
+        kanaContained = if (kana.length < MIN_CONTAINED_KANA) "" else "%" + kana.escapedForLike() + "%",
+        katakanaContained = if (kana.length < MIN_CONTAINED_KANA) "" else "%" + katakana.escapedForLike() + "%",
         meaning = meaning,
         meaningPrefix = meaning.escapedForLike() + "%",
-        meaningWord = "% " + meaning.escapedForLike() + "%"
+        meaningWord = "% " + meaning.escapedForLike() + "%",
+        meaningWithNote = meaning.escapedForLike() + " (%",
+        toMeaning = "to $meaning",
+        toMeaningWithNote = "to " + meaning.escapedForLike() + " (%",
+        meaningWholeWord = "% " + meaning.escapedForLike() + " %"
     )
 }

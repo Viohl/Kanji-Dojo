@@ -226,11 +226,12 @@ LIMIT :limit;
 
 getVocabKanjiElementsWithDetails:
 WITH
-    KanjiReadings AS (SELECT * FROM vocab_kanji_element WHERE entry_id = :wordId),
+    KanjiReadings AS (SELECT * FROM vocab_kanji_element WHERE entry_id IN :wordIds),
     KanjiElements AS (SELECT element_id FROM KanjiReadings),
     KanjiInformations AS (SELECT * FROM vocab_kanji_information WHERE element_id IN KanjiElements),
     KanjiPriorities AS (SELECT * FROM vocab_kanji_priority WHERE element_id IN KanjiElements)
-SELECT KanjiReadings.element_id,
+SELECT KanjiReadings.entry_id,
+       KanjiReadings.element_id,
        KanjiReadings.reading,
        group_concat(KanjiInformations.information, :delimiter) AS informations,
        group_concat(KanjiPriorities.priority, :delimiter)      AS priorities
@@ -241,12 +242,13 @@ GROUP BY KanjiReadings.element_id;
 
 getVocabKanaElementsWithDetails:
 WITH
-    KanaReadings AS (SELECT * FROM vocab_kana_element WHERE entry_id = :wordId),
+    KanaReadings AS (SELECT * FROM vocab_kana_element WHERE entry_id IN :wordIds),
     KanaElements AS (SELECT element_id FROM KanaReadings),
     KanaRestrictions AS (SELECT * FROM vocab_kana_restriction WHERE element_id IN KanaElements),
     KanaInformations AS (SELECT * FROM vocab_kana_information WHERE element_id IN KanaElements),
     KanaPriorities AS (SELECT * FROM vocab_kana_priority WHERE element_id IN KanaElements)
-SELECT KanaReadings.element_id,
+SELECT KanaReadings.entry_id,
+       KanaReadings.element_id,
        KanaReadings.reading,
        group_concat(KanaInformations.information, :delimiter)      AS informations,
        group_concat(KanaPriorities.priority, :delimiter)           AS priorities,
@@ -436,46 +438,64 @@ LIMIT :limit;
 
 
 -- One field for kanji, kana, romaji and English: the best match of each entry decides its group, in
--- order: written exactly (1), read exactly (2), starts with it or has it inside (3), English meaning (4).
--- Within a group the most common entries (lowest priority number, any element) come first.
+-- order: written exactly (10); read exactly, or meaning just this first of all (20); meaning just this
+-- among others (25); starts with it (30) or has it inside, as written (31); has it as a word of an
+-- English meaning (40 to 42); has it inside its reading (50).
+-- Romaji can be an English word too, which is why an exact reading and an exact meaning share a group.
+-- Within a group the most common entries (lowest priority number, any element) come first, then the
+-- shortest. Ranking a meaning by "to" and brackets and by its place among the senses follows Eiji.
 searchVocabEntries:
 WITH
 hits AS (
 
-    SELECT entry_id, reading, 0 AS isKana, 1 AS tier, 0 AS sub
+    SELECT entry_id, reading, 0 AS isKana, 10 AS rank
     FROM vocab_kanji_element
     WHERE :written != '' AND reading = :written
     UNION ALL
-    SELECT entry_id, reading, 1, 1, 0
+    SELECT entry_id, reading, 1, 10
     FROM vocab_kana_element
     WHERE :written != '' AND no_kanji = 1 AND reading = :written
     UNION ALL
-    SELECT entry_id, reading, 1, 2, 0
+    SELECT entry_id, reading, 1, 20
     FROM vocab_kana_element
     WHERE :kana != '' AND (reading = :kana OR reading = :katakana)
     UNION ALL
-    SELECT entry_id, reading, 1, 3, 0
+    SELECT entry_id, reading, 1, 30
     FROM vocab_kana_element
     WHERE :kana != '' AND (reading LIKE :kanaPrefix ESCAPE '\' OR reading LIKE :katakanaPrefix ESCAPE '\')
     UNION ALL
-    SELECT entry_id, reading, 0, 3, 0
+    SELECT entry_id, reading, 0, 30
     FROM vocab_kanji_element
     WHERE :written != '' AND reading LIKE :writtenPrefix ESCAPE '\'
     UNION ALL
-    SELECT entry_id, reading, 0, 3, 1
+    SELECT entry_id, reading, 0, 31
     FROM vocab_kanji_element
     WHERE :writtenContained != '' AND reading LIKE :writtenContained ESCAPE '\'
     UNION ALL
-    SELECT sense.entry_id, '', 2, 4,
-           CASE WHEN gloss.gloss_text = :meaning COLLATE NOCASE THEN 0
-                WHEN gloss.gloss_text LIKE :meaningPrefix ESCAPE '\' THEN 1
-                ELSE 2 END
-    FROM vocab_sense_gloss AS gloss
-    JOIN vocab_sense AS sense ON sense.id = gloss.sense_id
-    WHERE :meaning != '' AND (gloss.gloss_text LIKE :meaningPrefix ESCAPE '\'
-                              OR gloss.gloss_text LIKE :meaningWord ESCAPE '\')
+    SELECT entry_id, reading, 1, 50
+    FROM vocab_kana_element
+    WHERE :kanaContained != '' AND (reading LIKE :kanaContained ESCAPE '\' OR reading LIKE :katakanaContained ESCAPE '\')
+    UNION ALL
+    SELECT entry_id, '', 2,
+           -- The whole gloss, give or take "to" and a note in brackets, or the text inside a longer one
+           CASE WHEN gloss_text = :meaning COLLATE NOCASE
+                  OR gloss_text = :toMeaning COLLATE NOCASE
+                  OR gloss_text LIKE :meaningWithNote ESCAPE '\'
+                  OR gloss_text LIKE :toMeaningWithNote ESCAPE '\'
+                THEN CASE WHEN is_first_sense THEN 20 ELSE 25 END
+                WHEN ' ' || gloss_text || ' ' LIKE :meaningWholeWord ESCAPE '\'
+                THEN CASE WHEN is_first_sense THEN 40 ELSE 41 END
+                ELSE 42 END
+    FROM (SELECT sense.entry_id, gloss.gloss_text,
+                 -- An entry's senses have ids one after another, and entry_id has no index to look by
+                 (SELECT entry_id FROM vocab_sense AS previous WHERE previous.id = sense.id - 1)
+                     IS NOT sense.entry_id AS is_first_sense
+          FROM vocab_sense_gloss AS gloss
+          JOIN vocab_sense AS sense ON sense.id = gloss.sense_id
+          WHERE :meaning != '' AND (gloss.gloss_text LIKE :meaningPrefix ESCAPE '\'
+                                    OR gloss.gloss_text LIKE :meaningWord ESCAPE '\'))
 ),
-best AS (SELECT entry_id, reading, isKana, MIN(tier * 10 + sub) AS rank FROM hits GROUP BY entry_id),
+best AS (SELECT entry_id, reading, isKana, MIN(rank) AS rank FROM hits GROUP BY entry_id),
 priorities AS (
     SELECT entry_id, MIN(priority) AS priority
     FROM (SELECT entry_id, priority FROM vocab_kanji_element
@@ -487,41 +507,28 @@ priorities AS (
 SELECT best.entry_id, best.reading, best.isKana, best.rank
 FROM best
 LEFT JOIN priorities ON priorities.entry_id = best.entry_id
-ORDER BY best.rank, priorities.priority IS NULL, priorities.priority, best.entry_id
+ORDER BY best.rank, priorities.priority IS NULL, priorities.priority, LENGTH(best.reading), best.entry_id
 LIMIT :offset, :limit;
 
 countSearchVocabEntries:
 WITH
 hits AS (
-
-    SELECT entry_id, reading, 0 AS isKana, 1 AS tier, 0 AS sub
-    FROM vocab_kanji_element
-    WHERE :written != '' AND reading = :written
-    UNION ALL
-    SELECT entry_id, reading, 1, 1, 0
-    FROM vocab_kana_element
-    WHERE :written != '' AND no_kanji = 1 AND reading = :written
-    UNION ALL
-    SELECT entry_id, reading, 1, 2, 0
-    FROM vocab_kana_element
-    WHERE :kana != '' AND (reading = :kana OR reading = :katakana)
-    UNION ALL
-    SELECT entry_id, reading, 1, 3, 0
-    FROM vocab_kana_element
-    WHERE :kana != '' AND (reading LIKE :kanaPrefix ESCAPE '\' OR reading LIKE :katakanaPrefix ESCAPE '\')
-    UNION ALL
-    SELECT entry_id, reading, 0, 3, 0
-    FROM vocab_kanji_element
+    SELECT entry_id FROM vocab_kanji_element
     WHERE :written != '' AND reading LIKE :writtenPrefix ESCAPE '\'
     UNION ALL
-    SELECT entry_id, reading, 0, 3, 1
-    FROM vocab_kanji_element
+    SELECT entry_id FROM vocab_kana_element
+    WHERE :written != '' AND no_kanji = 1 AND reading = :written
+    UNION ALL
+    SELECT entry_id FROM vocab_kana_element
+    WHERE :kana != '' AND (reading LIKE :kanaPrefix ESCAPE '\' OR reading LIKE :katakanaPrefix ESCAPE '\')
+    UNION ALL
+    SELECT entry_id FROM vocab_kanji_element
     WHERE :writtenContained != '' AND reading LIKE :writtenContained ESCAPE '\'
     UNION ALL
-    SELECT sense.entry_id, '', 2, 4,
-           CASE WHEN gloss.gloss_text = :meaning COLLATE NOCASE THEN 0
-                WHEN gloss.gloss_text LIKE :meaningPrefix ESCAPE '\' THEN 1
-                ELSE 2 END
+    SELECT entry_id FROM vocab_kana_element
+    WHERE :kanaContained != '' AND (reading LIKE :kanaContained ESCAPE '\' OR reading LIKE :katakanaContained ESCAPE '\')
+    UNION ALL
+    SELECT sense.entry_id
     FROM vocab_sense_gloss AS gloss
     JOIN vocab_sense AS sense ON sense.id = gloss.sense_id
     WHERE :meaning != '' AND (gloss.gloss_text LIKE :meaningPrefix ESCAPE '\'

@@ -138,6 +138,16 @@ GROUP BY reading.kanji
 ORDER BY kanji_data.frequency IS NULL, kanji_data.frequency
 LIMIT :limit;
 
+-- Kanji whose meaning is the text, then those with it as a word of one, the most common first
+searchKanjiByMeaning:
+SELECT meaning.kanji
+FROM kanji_meaning AS meaning
+LEFT JOIN kanji_data ON kanji_data.kanji = meaning.kanji
+WHERE :meaning != '' AND ' ' || meaning.meaning || ' ' LIKE :wholeWord ESCAPE '\'
+GROUP BY meaning.kanji
+ORDER BY MIN(meaning.meaning != :meaning COLLATE NOCASE), kanji_data.frequency IS NULL, kanji_data.frequency
+LIMIT :limit;
+
 getStrokeCount:
 SELECT COUNT(*) FROM character_stroke WHERE character = :character;
 

@@ -47,6 +47,9 @@ interface AppDataRepository {
     /** Kanji read exactly [kana] (hiragana), on or kun, most common first. */
     suspend fun searchKanjiByReading(kana: String, limit: Int): List<String>
 
+    /** Kanji with the English [meaning], or with it as a word of a meaning, the closest and most common first. */
+    suspend fun searchKanjiByMeaning(meaning: String, limit: Int): List<String>
+
     suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String>
 
     suspend fun getWordsWithTextCount(text: String): Int
