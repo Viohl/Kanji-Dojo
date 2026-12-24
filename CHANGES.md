@@ -6,8 +6,8 @@ This fork is a modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-D
 | --- | --- |
 | Based on | Upstream `develop` at [`f9a4aca`](https://github.com/syt0r/Kanji-Dojo/commit/f9a4aca42bf57439feccfc663662bcb4bed4e7c2): v2.2.1 plus the AMOLED theme commit |
 | Upstream status | Archived by its owner on 27 August 2026 |
-| Modified | 26 September to 7 November 2026 |
-| Extent | 91 commits up to `e6bbc40`: 194 files added, 152 changed, 6 removed |
+| Modified | 26 September to 24 December 2026 |
+| Extent | 119 commits: 249 files added, 168 changed, 6 removed |
 | Built and tested on | Android, F-Droid flavour, debug build |
 | Name and version | Unchanged for now: Kanji Dojo 2.2.1, debug package ID `ua.syt0r.kanji.fdroid.dev` |
 | User data | Schema version 19 (upstream: 12) |
@@ -24,6 +24,7 @@ The vocab reading picker carries most reviews, so it changed the most.
 - **Answer by typing** (#236), a per-deck option, off by default. Romaji turns into hiragana as you type, and a Japanese keyboard works as normal.
 - **"Don't know"** in both the typed field and the multiple-choice picker.
 - **Kana-only words** are recalled by meaning, instead of quizzing one random kana.
+- **On or kun, said while asking.** Under the word, "On reading" or "Kun reading" says which kind the part being asked takes, for words like 四 where both し and よん are right somewhere. It is left out when the dictionary can't tell, and goes once you answer. On by default, with a switch in Settings.
 - **Undo** (#198) on practice screens, several times in a row, back to the start of the session. On a part-answered card it steps back one part.
 - **A card that returns after Again** starts with nothing answered.
 
@@ -40,9 +41,18 @@ All of this appears only once a card is answered, so it can't give the answer aw
 
 - **An example sentence** with the word highlighted, its translation and a furigana toggle, which flashcards get too (#256). Sentences now come from the dictionary's linked examples, in a stable order (#272, #259).
 - **Audio** through Android text-to-speech, for words and sentences (#280, #221, #266) and for each reading on a kanji's info screen (#308), with an option to play word audio automatically. Speech follows the readings shown as furigana. Settings choose the speech engine and voice for this app alone, so the system default can stay on another language.
-- **The kanji inside a word** (#234, #264, #207). Each one opens its info screen, and coming back leaves the card answered. Its radicals and notes are shown under the word.
+- **The kanji inside a word** (#234, #264, #207). Each one opens its info screen, and coming back leaves the card answered. Its main parts, each with a name, the part that gives its sound, and its notes are shown under the word.
 - **Pitch accent**, in the usual overline notation.
 - **Notes**, described below.
+
+### Before answering
+
+- **Your note as a hint.** A card whose kanji or word has a note of yours offers "Hint: my note", in every kind of kanji and word practice except graded sentences. Afterwards the card says it was answered with your note, and Hard is outlined as a suggestion, as it is after narrowing. Claude's note is never offered as a hint, as it often spells the answer out.
+- **Choose what each side of a word card shows**, before a practice: the word, its reading in kana, its reading in romaji and its meaning.
+  - Flashcards have a front and a back. Revealing adds the back to the front.
+  - The meaning quiz, the reverse quiz and writing have a question side. The answer brings the rest.
+  - Each kind of practice remembers its own choice, which mixed review uses too. The old "Translation in front" and "Show kana readings" switches carry over into it.
+  - The reading picker keeps its own "Always show meanings", as anything else there would answer the question.
 
 A word with several readings can be set to test a particular one, when adding it or later in deck editing (#182, #261).
 
@@ -104,6 +114,12 @@ Everything else in this section needs a folder chosen in Settings (Android only)
 - **Text analysis runs on the device** with Kuromoji. Upstream sent the text to the developer's server and needed an account there. The screen is rebuilt, with furigana that can be hidden for words you know, tappable words, a word list marked known, in a deck or new, adding new words to a deck, and pasting from the clipboard. The clipboard is read only when you tap Paste.
 - **Look up from any app** (#305, #223). "Kanji Dojo" appears in Android's text-selection menu and share sheet. One word opens its entry, one kanji its info screen, and longer text the analysis screen. It runs in its own task, so a practice session is left alone, and it never replaces the selected text.
 - **One search field** for kanji, kana, romaji and English (#157), with exact matches first (#262).
+  - Words that mean just what you typed come next to words read that way, so "eat" finds 食べる and "take" finds both 竹 and 取る. Then come words that start with it, words with it inside, and longer meanings with it as a word. In each group the most common words are first.
+  - A word is shown with the meaning it was found by, and what matched is highlighted.
+  - English finds kanji as well: "sun" finds 日.
+  - Recent searches are listed while the field is empty. They stay on the device and aren't backed up.
+  - Results are read from the dictionary together instead of one by one, several times faster than before.
+- **Every part of a kanji has a name.** Upstream left many blank, or gave a label such as "kettle lid radical (no. 8)". The info screen also shows which part gives the kanji its on reading, and what the part itself is read as: 時 has 寺, じ. The names are in `component-names.txt` and the sound parts in `component-sounds.txt`.
 - **Info screens** gain words grouped by reading (#228), your history with the item (#212), the decks holding it (#216) and lookalike kanji. Lookalikes come from shared components, kanji you have confused, and a list you can edit in `lookalike-kanji.txt`.
 
 ## Decks
@@ -127,6 +143,7 @@ Everything else in this section needs a folder chosen in Settings (Android only)
 
 ## Other fixes
 
+- Mixed review did nothing when **Start** was tapped: closing the start sheet cancelled the start.
 - Phase 9B: ordinary vocab practice (every word practice type) crashed on starting in the Phase 9 build, because the mixed review's queue replaced the vocab queue in dependency injection. Fixed, with a test that no two modules bind the same key.
 
 - A stray second tap in the reading picker, landing after the next card had loaded, no longer crashes the app.
@@ -181,6 +198,9 @@ Existing values are unchanged. The fork adds 13 (vocab meaning quiz), 14 (vocab 
 | Mixed review types (`mixed_review_types`) | Which of the five practice types a mixed review covers, all five by default. Set on the start sheet |
 | On readings in katakana | Practice cards show on'yomi in katakana and kun'yomi in hiragana, as dictionaries do: ジュギョウ for 授業, てがみ for 手紙. Display only; answers, exports and speech stay in hiragana |
 
+| Say which kind of reading is asked | On by default. "On reading" or "Kun reading" under the word in the reading picker |
+| Card sides (`vocab_flashcard_front`, `vocab_flashcard_back`, `vocab_meaning_quiz_question`, `vocab_reverse_quiz_question`, `vocab_writing_question`) | What each side of a word card shows. Set before a practice, not in Settings |
+
 Per deck: Answer by typing, the two quizzes, and Introduce new words only when I know their kanji.
 
 ## Android
@@ -195,6 +215,18 @@ No new permissions. The fork adds a `queries` entry so it can find text-to-speec
 | [Jetpack Glance](https://developer.android.com/jetpack/compose/glance) 1.1.1 | Home-screen widget | Apache-2.0 |
 | [Noto Serif JP](https://fonts.google.com/noto/specimen/Noto+Serif+JP) and [Klee One](https://fonts.google.com/specimen/Klee+One), subset | Card typefaces | SIL OFL 1.1, texts included |
 | [Kanjium](https://github.com/mifunetoshiro/kanjium) `accents.txt`, compressed | Pitch accent | CC BY-SA 4.0 |
+| [KanjiKodama](https://github.com/luksgrin/KanjiKodama) sound parts, from KANJIDIC2 and KanjiVG | `component-sounds.txt` | CC BY-SA |
+
+Ideas, and in one case an approach, also came from other projects based on Kanji Dojo:
+
+| Project | What came from it | Licence |
+| --- | --- | --- |
+| [KanjiKodama](https://github.com/luksgrin/KanjiKodama) | Showing the sound part, and saying which kind of reading is asked | Data as above |
+| [Kanji Jojo](https://github.com/RudrakshKashyap/Kanji-Jojo) | Your note as a hint | GPL-3.0 |
+| [Benkyou Shiro](https://github.com/re-saishun/benkyou-shiro2) | Choosing what a question shows | GPL-3.0 |
+| [Eiji](https://github.com/auren0/Eiji) | How searches by meaning are ranked, kanji by meaning, highlighting and recent searches | GPL-3.0 |
+
+Nothing was copied from their code; the search ranking follows Eiji's rules in a query of its own.
 
 ## Tests
 
@@ -202,7 +234,7 @@ No new permissions. The fork adds a `queries` entry so it can find text-to-speec
 ./gradlew :core:jvmTest
 ```
 
-The fork adds 56 test files, including a migration test that runs every migration and compares the result with a fresh install. To run the migration test against a copy of a real database or backup, set `KD_TEST_DB` to its path.
+The fork adds 60 test files, including a migration test that runs every migration and compares the result with a fresh install. To run the migration test against a copy of a real database or backup, set `KD_TEST_DB` to its path.
 
 ## History by branch
 
@@ -219,5 +251,6 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-7` | 6 to 7 Nov | 17 | Quizzes, graded sentences, recently learnt |
 | `phase-8` | 24 Nov | 6 | Difficulty by familiarity: typefaces, typed recall, narrowing |
 | `phase-9` | 9 Dec | 10 | Mixed review; 9B: vocab practice crash fix, choosing the types and size on a start sheet |
+| `other-forks-ideas` | 24 Dec | 9 | Mixed review start fix, part names and sound parts, on or kun label, note as a hint, card sides, search |
 
 The code was written with Claude Code, working from briefs by the author.

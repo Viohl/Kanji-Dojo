@@ -107,7 +107,25 @@ tappable through `LocalNoteLinkHandler`.
   `fonttools varLib.instancer`, then `pyftsubset` to kana, ASCII, Japanese punctuation and every kanji
   in `kanji_data`/`character_stroke`.
 - Home search is one field: `parseWordSearchQuery` (romaji goes through `romajiToHiragana`), the
-  `searchVocabEntries` query (written, reading, prefix/inside, meaning) and `searchKanjiByReading`.
+  `searchVocabEntries` query (its ranks are listed above it), `searchKanjiByReading` and
+  `searchKanjiByMeaning`. `searchHighlight` marks what matched. The dictionary's entry tables have no
+  index on `entry_id`, so load many words with one query (`getDetailedWordsInternal`), never in a loop.
+
+## Kanji parts
+
+`core/kanji_parts/KanjiParts.kt` puts together KanjiVG's parts (from the dictionary), their names
+(`composeResources/files/component-names.txt`) and the part that gives the sound
+(`component-sounds.txt`). `KanjiPartsDictionaryTest` fails if any part of any kanji has no name. Both
+files are listed as `forkFiles` in `buildSrc/.../AppAssets.kt`, or the build would delete them.
+
+## Word cards
+
+- What a side of a card shows is a `Set<VocabCardPart>`; `VocabCardSide` holds the choices and defaults
+  for each practice type, and reads the saved names. The old switches are only read until a first choice.
+- Anything chosen or drawn for one showing of a card, such as whether my note was opened as a hint, lives
+  in `CardShowing`, so undo and info screens keep it and a card coming back after Again starts clean.
+- Only my own note is offered before the answer (`NoteHintSection`); everything else about notes, and
+  all of Claude's, waits for it.
 
 ## Which day a review belongs to
 
