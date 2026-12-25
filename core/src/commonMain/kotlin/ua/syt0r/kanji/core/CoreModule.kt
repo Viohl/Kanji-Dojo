@@ -58,7 +58,8 @@ val coreModule = module {
         DefaultLookalikeKanjiSource(
             appDataRepository = get(),
             reviewHistoryRepository = get(),
-            knownGroupsText = { Res.readBytes("files/lookalike-kanji.txt").decodeToString() }
+            knownGroupsText = { Res.readBytes("files/lookalike-kanji.txt").decodeToString() },
+            shapesText = { Res.readBytes("files/lookalike-shapes.txt").decodeToString() }
         )
     }
 

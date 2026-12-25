@@ -120,7 +120,7 @@ Everything else in this section needs a folder chosen in Settings (Android only)
   - Recent searches are listed while the field is empty. They stay on the device and aren't backed up.
   - Results are read from the dictionary together instead of one by one, several times faster than before.
 - **Every part of a kanji has a name.** Upstream left many blank, or gave a label such as "kettle lid radical (no. 8)". The info screen also shows which part gives the kanji its on reading, and what the part itself is read as: 時 has 寺, じ. The names are in `component-names.txt` and the sound parts in `component-sounds.txt`.
-- **Info screens** gain words grouped by reading (#228), your history with the item (#212), the decks holding it (#216) and lookalike kanji. Lookalikes come from shared components, kanji you have confused, and a list you can edit in `lookalike-kanji.txt`.
+- **Info screens** gain words grouped by reading (#228), your history with the item (#212), the decks holding it (#216) and lookalike kanji. Lookalikes are the kanji drawn most alike, compared stroke by stroke, plus a list you can edit in `lookalike-kanji.txt`. The ones you have confused come first.
 
 ## Decks
 
@@ -215,6 +215,7 @@ No new permissions. The fork adds a `queries` entry so it can find text-to-speec
 | [Jetpack Glance](https://developer.android.com/jetpack/compose/glance) 1.1.1 | Home-screen widget | Apache-2.0 |
 | [Noto Serif JP](https://fonts.google.com/noto/specimen/Noto+Serif+JP) and [Klee One](https://fonts.google.com/specimen/Klee+One), subset | Card typefaces | SIL OFL 1.1, texts included |
 | [Kanjium](https://github.com/mifunetoshiro/kanjium) `accents.txt`, compressed | Pitch accent | CC BY-SA 4.0 |
+| Lookalike kanji, worked out from [KanjiVG](https://kanjivg.tagaini.net)'s strokes | `lookalike-shapes.txt` | CC BY-SA 3.0 |
 | [KanjiKodama](https://github.com/luksgrin/KanjiKodama) sound parts, from KANJIDIC2 and KanjiVG | `component-sounds.txt` | CC BY-SA |
 
 Ideas, and in one case an approach, also came from other projects based on Kanji Dojo:

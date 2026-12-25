@@ -1,6 +1,8 @@
 import ua.syt0r.kanji.core.app_data.LookalikeCandidate
 import ua.syt0r.kanji.core.japanese.MAX_LOOKALIKES
+import ua.syt0r.kanji.core.japanese.countConfusions
 import ua.syt0r.kanji.core.japanese.parseKnownLookalikeGroups
+import ua.syt0r.kanji.core.japanese.parseLookalikeShapes
 import ua.syt0r.kanji.core.japanese.rankLookalikes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,12 +56,29 @@ class LookalikesTest {
     }
 
     @Test
-    fun confusionsComeFirstThenKnownPairs() {
+    fun knownPairsComeFirstThenShapes() {
         val groups = parseKnownLookalikeGroups("侍/待/持/特\n末/未\n")
-        val result = rankLookalikes("持", 9, candidatesFor持, confusions = listOf("詩"), knownGroups = groups)
-        assertEquals("詩", result[0])
-        assertEquals(listOf("侍", "待", "特"), result.slice(1..3))
-        assertEquals(result.distinct(), result)
+        val result = rankLookalikes("持", 9, candidatesFor持, knownGroups = groups, shapes = listOf("待", "拷", "詩"))
+        assertEquals(listOf("侍", "待", "特", "拷", "詩"), result)
+    }
+
+    @Test
+    fun componentsOnlyStandInForKanjiThatWerentCompared() {
+        val shapes = parseLookalikeShapes("# comment\n木:本未\n心:\n")
+        assertEquals(mapOf("木" to listOf("本", "未"), "心" to emptyList()), shapes)
+        assertEquals(emptyList(), rankLookalikes("心", 4, candidatesFor持, shapes = shapes["心"]))
+        assertTrue(rankLookalikes("持", 9, candidatesFor持, shapes = shapes["持"]).isNotEmpty())
+    }
+
+    @Test
+    fun onlyReadingsTheKanjiNeverHasCountAsConfusions() {
+        // 待: タイ, ま.つ. 持: ジ, も.つ. まっ is まつ with its sound changed
+        val counts = countConfusions(
+            wrongChoices = listOf("も", "も", "まっ", "たい", "ジ"),
+            ownReadings = listOf("タイ", "ま.つ"),
+            others = mapOf("持" to listOf("ジ", "も.つ"), "侍" to listOf("ジ", "さむらい"), "隊" to listOf("タイ"))
+        )
+        assertEquals(mapOf("持" to 3, "侍" to 1), counts)
     }
 
     @Test

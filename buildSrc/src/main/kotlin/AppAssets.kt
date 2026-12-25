@@ -32,7 +32,8 @@ object AppAssets {
         "accents.txt.gz",
         "component-names.txt",
         "component-sounds.txt",
-        "lookalike-kanji.txt"
+        "lookalike-kanji.txt",
+        "lookalike-shapes.txt"
     )
 
     val CommonAssetsLocation = AssetLocation(

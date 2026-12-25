@@ -98,9 +98,11 @@ tappable through `LocalNoteLinkHandler`.
 
 ## Lookalikes, typefaces, search
 
-- Lookalike kanji (`core/japanese/Lookalikes.kt`): shared components, kanji confused in
-  `review_answer`, and the pairs in `composeResources/files/lookalike-kanji.txt` (one `a/b/c` group per
-  line, edit it freely). It is the reading picker's `LookalikeKanjiSource` and is shown on kanji info screens.
+- Lookalike kanji (`core/japanese/Lookalikes.kt`): the pairs in
+  `composeResources/files/lookalike-kanji.txt` (one `a/b/c` group per line, edit it freely), then the
+  kanji drawn most alike (`lookalike-shapes.txt`, made by `tools/make_lookalikes.py`; run it again if the
+  dictionary changes). Ones confused in `review_answer` move to the front, but a wrong reading the kanji
+  has in another word isn't a confusion. Shared components only stand in for kanji missing from the file. It is the reading picker's `LookalikeKanjiSource` and is shown on kanji info screens.
 - "Vary the typeface on cards" (`vary_card_typeface`) uses the subset fonts in `composeResources/font`
   (OFL texts in `composeResources/files`, listed on the credits screen). `rememberCardPromptFontFamily`
   is for prompts only. To regenerate a subset: instantiate Noto Serif JP at wght=400 with
