@@ -2,87 +2,44 @@
 
   <img src="preview_assets//inkscape_icon.svg" height=120 style="border-radius: 20px;">
 
-  # Kanji Dojo
-  ![Version Badge](https://img.shields.io/badge/version-v2.2.1-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
+  # Kanji Dojo, a personal fork
 
 </div>
 
-> A personal, modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo) by Yaroslav Shuliak, under the same licence (GPL-3.0). What's different is listed in [CHANGES.md](CHANGES.md). The rest of this page, download links included, is about the original app. To use this version, build it yourself: `./gradlew :app:assembleFdroidDebug`
+An Android app for learning to read and write Japanese. It's a modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo) by Yaroslav Shuliak, whose own project is now archived. It isn't connected with the original, though it still has its name and icon.
 
-## Table of Contents
-- [About this app](#about-this-app)
-- [Screenshots](#screenshots)
-- [Downloads and Installation](#downloads)
-  * [Android](#android)
-  * [Desktop (Windows, Linux, MacOS)](#desktop)
-- [Version Comparison](#version-comparison)
-- [Contributions](#contributions)
-- [Technical Details](#technical-details)
-- [Credits](#credits)
+I changed it to suit how I study and put it here in case someone finds it useful. There are no downloads and no support, and some of it is made for my own setup.
 
-## About this app
-Practice writing Japanese letters, learn their meanings and related words 
-
-### Features
-- Memorize how to write and read kana and kanji
-- Follow JLPT levels or school grades
-- Create your own decks to study, more than 6000 characters in total are available
-- Use SRS reviewing system to avoid forgetting learned information
-- Search letters and words with built-in dictionary
-- Study words with flashcards
-- Available modes to write words and pick correct letter readings
-- Works offline
-
-Repository with dictionary data and parsers here: [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data)
-
-## Screenshots
-<p float="left">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" height="400"/>
+<p>
+<img src="docs/screenshots/reading-question.png" width="24%" alt="A reading question that says it wants the on reading, with a button for your own note as a hint"/>
+<img src="docs/screenshots/reading-answer.png" width="24%" alt="The answered card, with the parts of each kanji named and an example sentence"/>
+<img src="docs/screenshots/card-sides.png" width="24%" alt="Choosing what the front and back of a flashcard show"/>
+<img src="docs/screenshots/search.png" width="24%" alt="Searching the dictionary for eat"/>
 </p>
 
-## Downloads
-### Android
-[![Play Store](https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=ua.syt0r.kanji)
-[![F-Droid](https://img.shields.io/badge/F--Droid-1976D2?style=for-the-badge&logo=f-droid&logoColor=white)](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/)
+## What's different
+- Reading practice asks every part of a word, with believable wrong answers, or by typing
+- It says whether an on or a kun reading is wanted, and can show your own note as a hint
+- Each part of a kanji has a name, and the part that gives its sound is marked
+- New practice modes: meaning quiz, reverse quiz, graded sentences and a mixed review of everything due
+- You choose what each side of a word card shows
+- Audio, pitch accent and example sentences on answered cards
+- One dictionary search for kanji, kana, romaji and English
+- Text analysis works on the device, without an account
+- Notes, daily backups, a home-screen widget and a reworked stats screen
 
-1. Available in [F-Droid](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/), the same version is published in [GitHub Releases](https://github.com/syt0r/Kanji-Dojo/releases/latest)
-2. [Google Play](https://play.google.com/store/apps/details?id=ua.syt0r.kanji)
+[CHANGES.md](CHANGES.md) has the full list. "Ask Claude", and the notes, practice sets and word suggestions that come from Claude, only matter if you set up the folder described in [docs/NOTES-FOLDER.md](docs/NOTES-FOLDER.md).
 
-### iOS
-[![App Store](https://img.shields.io/badge/App_Store-blue?style=for-the-badge&logo=appstore&logoColor=blue&color=white)](https://apps.apple.com/ua/app/kanji-dojo/id6745169386)
+## Building it
+Only the Android F-Droid debug build is used and tested. You need JDK 17 and the Android SDK.
 
-### Desktop
+```
+./gradlew :app:assembleFdroidDebug
+```
 
-#### Windows
-- Download `.msi` installer from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases)
-#### Mac
-1. Download `.dmg` installer from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases) for your platform
-   - `Kanji Dojo-arm-*.dmg` for Apple Silicon
-   - `Kanji Dojo-intel-*.dmg` for devices with older Intel CPU
-2. Install the app
-   - Go to `Privacy & Security` screen in system settings and click on `Open Anyway` button under security section for `Kanji Dojo.app`
-#### Linux
-- Download `.AppImage` executable from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases)
+The app lands in `app/build/outputs/apk/fdroid/debug/`. It installs beside the original app, as `ua.syt0r.kanji.fdroid.dev`. The iOS and desktop code is the original's and hasn't been kept up.
 
-## Version comparison
-| Google Play                                                                         | F-Droid | Desktop |
-|-------------------------------------------------------------------------------------|---------|---------|
-| Firebase Analytics </br>Play services for in app review </br> Billing for donations | -       | -       |
-
-## Contributions
-- Pull-Requests are welcome!
-- Before making PR create and discuss your issue
-- Use proper code formatting
-
-### Technical details
-Used Libraries: `Compose Multiplatform`, `Kotlin Coroutines`, `Koin`, `SqlDelight`
-
-### Credits
+## Credits
 * **KanjiVG**</br>
   Provides writing strokes, radicals information </br>
   License: Creative Commons Attribution-Share Alike 3.0</br>
@@ -111,9 +68,13 @@ Used Libraries: `Compose Multiplatform`, `Kotlin Coroutines`, `Koin`, `SqlDeligh
   This meta dictionary adds JLPT-level tags to words in Yomichan. Provides associations between JLPT words from Tanos and JMDict</br>
   License: Creative Commons Attribution-Share Alike 4.0</br>
   Link: https://github.com/stephenmk/yomichan-jlpt-vocab</br>
+* **More data added in this fork**</br>
+  Listed with sources and licences in [CHANGES.md](CHANGES.md#dependencies-and-bundled-data)
 
-### License
+## Licence
 > (c) 2022-2023 Yaroslav Shuliak
+>
+> Modified in 2026, as listed in CHANGES.md
 > 
 > This is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 > 
