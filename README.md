@@ -7,6 +7,8 @@
 
 </div>
 
+> A personal, modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo) by Yaroslav Shuliak, under the same licence (GPL-3.0). What's different is listed in [CHANGES.md](CHANGES.md). The rest of this page, download links included, is about the original app. To use this version, build it yourself: `./gradlew :app:assembleFdroidDebug`
+
 ## Table of Contents
 - [About this app](#about-this-app)
 - [Screenshots](#screenshots)
