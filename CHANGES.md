@@ -9,7 +9,7 @@ This fork is a modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-D
 | Modified | 26 September to 24 December 2026 |
 | Extent | 119 commits: 249 files added, 168 changed, 6 removed |
 | Built and tested on | Android, F-Droid flavour, debug build |
-| Name and version | Unchanged for now: Kanji Dojo 2.2.1, debug package ID `ua.syt0r.kanji.fdroid.dev` |
+| Name and version | Unchanged for now: Kanji Dojo 2.2.1 (version code from 2211), debug package ID `ua.syt0r.kanji.fdroid.dev` |
 | User data | Schema version 19 (upstream: 12) |
 
 A number such as #291 is an issue on the upstream repository.

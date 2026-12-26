@@ -1,9 +1,12 @@
 # Runs the tests and builds the one variant this fork uses, on every push to the branches below.
+# A tag named build-<versionCode> also puts the app in a release, signed with the key in the DEBUG_KEYSTORE secret
+# (an Android debug keystore in base64), so that it installs over the copies signed with that key.
 name: Test and build
 
 on:
   push:
     branches: [ develop, better-lookalikes ]
+    tags: [ 'build-*' ]
 
 permissions:
   contents: read
@@ -19,7 +22,8 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
-      - run: bash ./gradlew :core:jvmTest
+      # Some tests open a window
+      - run: xvfb-run -a bash ./gradlew :core:jvmTest
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -37,9 +41,36 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: gradle
+      - name: Use the kept key for a release
+        if: github.ref_type == 'tag'
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          test -n "$KEYSTORE" || { echo "::error::DEBUG_KEYSTORE isn't set"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 --decode > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
       - run: bash ./gradlew :app:assembleFdroidDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-fdroid-debug
           path: app/build/outputs/apk/fdroid/debug/*.apk
           retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [ test, build ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-fdroid-debug
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mv *.apk "kanji-dojo-fork-$TAG.apk"
+          gh release create "$TAG" "kanji-dojo-fork-$TAG.apk" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+            --notes "A build of this personal fork. What's in it is listed in CHANGES.md."

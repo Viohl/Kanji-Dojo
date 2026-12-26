@@ -1,6 +1,6 @@
 object AppVersion {
 
-    const val versionCode = 2210
+    const val versionCode = 2211
 
     const val versionName = "2.2.1"
 
