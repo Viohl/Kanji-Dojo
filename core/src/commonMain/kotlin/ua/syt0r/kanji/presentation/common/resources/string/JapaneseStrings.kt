@@ -681,6 +681,9 @@ object JapaneseLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "代替字画認識"
     override val altStrokeEvaluatorMessage: String =
         "オリジナルの字画認識の代わりに代替のアルゴリズムを使う"
+    override val kanaAutoPlayTitle: String = "かなの音声を再生"
+    override val kanaAutoPlayWritingMessage: String = "カードが表示されると、かなの読みを音声で再生します"
+    override val kanaAutoPlayReadingMessage: String = "答えを表示すると、かなの読みを音声で再生します"
     override val noKanjiTranslationsLabel: String = "[翻訳なし]"
 
     override val variantsTitle: String = "異体字"

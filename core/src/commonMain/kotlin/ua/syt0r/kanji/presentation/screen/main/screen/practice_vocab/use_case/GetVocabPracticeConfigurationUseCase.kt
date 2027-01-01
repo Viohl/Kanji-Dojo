@@ -4,6 +4,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabC
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCardPart
 import androidx.compose.runtime.mutableStateOf
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeConfiguration
@@ -81,7 +82,11 @@ class DefaultGetVocabPracticeConfigurationUseCase(
                 question = mutableStateOf(
                     VocabCardSide.ReverseQuizQuestion.read(practicePreferences.vocabReverseQuizQuestion.get())
                 )
-            )
+            ),
+            playAudio = when (configuration.practiceType) {
+                ScreenVocabPracticeType.Writing -> null
+                else -> mutableStateOf(practicePreferences.vocabAutoPlayAudio.get())
+            }
         )
     }
 

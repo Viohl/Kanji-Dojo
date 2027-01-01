@@ -16,6 +16,7 @@ class DefaultUpdateLetterPracticeConfigurationUseCase(
     ) = practicePreferences.run {
         shuffle.set(configuration.selectorState.shuffle.value)
         newCardsOrder.set(configuration.selectorState.newCardsOrder.value)
+        configuration.kanaAutoPlay?.let { kanaAutoPlay.set(it.value) }
 
         when (configuration) {
             is LetterPracticeConfiguration.Writing -> {

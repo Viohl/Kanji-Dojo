@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import kotlinx.coroutines.flow.StateFlow
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -48,7 +49,9 @@ interface VocabPracticeScreenContract {
             val readingPicker: VocabPracticeConfiguration.ReadingPicker,
             val writing: VocabPracticeConfiguration.Writing,
             val meaningQuiz: VocabPracticeConfiguration.Quiz,
-            val reverseQuiz: VocabPracticeConfiguration.Quiz
+            val reverseQuiz: VocabPracticeConfiguration.Quiz,
+            /** "Play word audio after answering", from Settings; null for writing, which never plays by itself. */
+            val playAudio: MutableState<Boolean>? = null
         ) : ScreenState
 
         data class Review(

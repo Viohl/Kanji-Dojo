@@ -703,6 +703,9 @@ object EnglishLetterPracticeStrings : LetterPracticeStrings {
 
     override val altStrokeEvaluatorTitle: String = "Strict Stroke Evaluator"
     override val altStrokeEvaluatorMessage: String = "Alternative algorithm for stroke evaluation"
+    override val kanaAutoPlayTitle: String = "Play kana audio"
+    override val kanaAutoPlayWritingMessage: String = "Speaks each kana when its card appears"
+    override val kanaAutoPlayReadingMessage: String = "Speaks each kana when its answer is shown"
 
     override val variantsTitle: String = "Variants: "
     override val variantsHint: String = "Click to reveal"

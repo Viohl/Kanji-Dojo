@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -21,7 +22,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
+import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.tts.JapaneseSpeech
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -264,8 +267,27 @@ private fun ScreenConfiguration(
             )
         }
 
+        screenState.playAudio?.let { PlayAudioOption(it) }
+
     }
 
+}
+
+/** The same switch as in Settings, with the same line under it when there is no Japanese voice. */
+@Composable
+private fun PlayAudioOption(
+    enabled: MutableState<Boolean>,
+    engine: JapaneseSpeech = koinInject()
+) {
+    val isAvailable by engine.isAvailable.collectAsState()
+    PracticeConfigurationOption(
+        title = resolveString { speech.autoPlayTitle },
+        subtitle = resolveString {
+            if (isAvailable) speech.autoPlayMessage else speech.noVoiceMessage
+        },
+        checked = enabled.value,
+        onChange = { enabled.value = it }
+    )
 }
 
 @Composable

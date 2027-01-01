@@ -40,7 +40,7 @@ The grade buttons are unchanged, and nothing chooses a grade for you or restrict
 All of this appears only once a card is answered, so it can't give the answer away.
 
 - **An example sentence** with the word highlighted, its translation and a furigana toggle, which flashcards get too (#256). Sentences now come from the dictionary's linked examples, in a stable order (#272, #259).
-- **Audio** through Android text-to-speech, for words and sentences (#280, #221, #266) and for each reading on a kanji's info screen (#308), with an option to play word audio automatically. Speech follows the readings shown as furigana. Settings choose the speech engine and voice for this app alone, so the system default can stay on another language.
+- **Audio** through Android text-to-speech, for words and sentences (#280, #221, #266) and for each reading on a kanji's info screen (#308), with an option to play word audio automatically, in Settings and on the Configuration page before each word practice that can use it. Kana decks have their own switch there, the same as the "A" on a kana card. Speech follows the readings shown as furigana. Settings choose the speech engine and voice for this app alone, so the system default can stay on another language.
 - **The kanji inside a word** (#234, #264, #207). Each one opens its info screen, and coming back leaves the card answered. Its main parts, each with a name, the part that gives its sound, and its notes are shown under the word.
 - **Pitch accent**, in the usual overline notation.
 - **Notes**, described below.
@@ -186,7 +186,7 @@ Existing values are unchanged. The fork adds 13 (vocab meaning quiz), 14 (vocab 
 | Day starts at | Replaces upstream's reset time |
 | Daily review target | Informational |
 | New sentences per day | Graded sentences |
-| Play word audio after answering | |
+| Play word audio after answering | Also on the Configuration page of word practice |
 | Speech engine, Voice | Android only |
 | Notes folder | Android only |
 | Expand notes by default | |
@@ -235,7 +235,7 @@ Nothing was copied from their code; the search ranking follows Eiji's rules in a
 ./gradlew :core:jvmTest
 ```
 
-The fork adds 60 test files, including a migration test that runs every migration and compares the result with a fresh install. To run the migration test against a copy of a real database or backup, set `KD_TEST_DB` to its path.
+The fork adds more than 60 test files, including a migration test that runs every migration and compares the result with a fresh install. To run the migration test against a copy of a real database or backup, set `KD_TEST_DB` to its path.
 
 ## History by branch
 
@@ -253,5 +253,7 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-8` | 24 Nov | 6 | Difficulty by familiarity: typefaces, typed recall, narrowing |
 | `phase-9` | 9 Dec | 10 | Mixed review; 9B: vocab practice crash fix, choosing the types and size on a start sheet |
 | `other-forks-ideas` | 24 Dec | 9 | Mixed review start fix, part names and sound parts, on or kun label, note as a hint, card sides, search |
+| `better-lookalikes` | 25 to 26 Dec | 5 | Lookalike kanji picked by how they are drawn, the public README, builds on GitHub |
+| `audio-on-configuration` | 1 Jan 2027 | 2 | The audio switches on the Configuration page, downloads |
 
 The code was written with Claude Code, working from briefs by the author.

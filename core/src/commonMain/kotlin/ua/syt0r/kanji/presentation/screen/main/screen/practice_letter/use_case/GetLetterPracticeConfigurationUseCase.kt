@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case
 
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
+import ua.syt0r.kanji.core.japanese.isKana
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -71,6 +72,13 @@ class DefaultGetLetterPracticeConfigurationUseCase(
             }
         }
 
+        val kanaAutoPlay = when {
+            configuration.cards.any { it.letter.first().isKana() } ->
+                mutableStateOf(practicePreferences.kanaAutoPlay.get())
+
+            else -> null
+        }
+
         return when (configuration.practiceType) {
             ScreenLetterPracticeType.Writing -> {
                 LetterPracticeConfiguration.Writing(
@@ -83,7 +91,8 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                         practicePreferences.writingInputMethod.get().toScreenType()
                     ),
                     hintMode = mutableStateOf(WritingPracticeHintMode.OnlyNew),
-                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get())
+                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get()),
+                    kanaAutoPlay = kanaAutoPlay
                 )
             }
 
@@ -91,7 +100,8 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                 LetterPracticeConfiguration.Reading(
                     selectorState = selectorState,
                     unfilteredResultCardsList = unfilteredResultCardsList,
-                    useRomajiForKanaWords = mutableStateOf(practicePreferences.readingRomajiFuriganaForKanaWords.get())
+                    useRomajiForKanaWords = mutableStateOf(practicePreferences.readingRomajiFuriganaForKanaWords.get()),
+                    kanaAutoPlay = kanaAutoPlay
                 )
             }
         }

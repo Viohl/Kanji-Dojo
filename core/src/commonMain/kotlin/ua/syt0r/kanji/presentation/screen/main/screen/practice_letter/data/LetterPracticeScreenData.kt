@@ -42,6 +42,9 @@ sealed interface LetterPracticeConfiguration {
     val selectorState: PracticeConfigurationCardsSelectorState
     val unfilteredResultCardsList: State<List<LetterPracticeCardConfigurationData>>
 
+    /** The same as the "A" on a kana card; null when there are no kana to practise. */
+    val kanaAutoPlay: MutableState<Boolean>?
+
     data class Writing(
         override val selectorState: PracticeConfigurationCardsSelectorState,
         override val unfilteredResultCardsList: State<List<LetterPracticeCardConfigurationData>>,
@@ -51,6 +54,7 @@ sealed interface LetterPracticeConfiguration {
         val noTranslationsLayout: MutableState<Boolean>,
         val leftHandedMode: MutableState<Boolean>,
         val altStrokeEvaluatorEnabled: MutableState<Boolean>,
+        override val kanaAutoPlay: MutableState<Boolean>? = null
     ) : LetterPracticeConfiguration {
         override val practiceType: ScreenLetterPracticeType = ScreenLetterPracticeType.Writing
     }
@@ -58,7 +62,8 @@ sealed interface LetterPracticeConfiguration {
     data class Reading(
         override val selectorState: PracticeConfigurationCardsSelectorState,
         override val unfilteredResultCardsList: State<List<LetterPracticeCardConfigurationData>>,
-        val useRomajiForKanaWords: MutableState<Boolean>
+        val useRomajiForKanaWords: MutableState<Boolean>,
+        override val kanaAutoPlay: MutableState<Boolean>? = null
     ) : LetterPracticeConfiguration {
         override val practiceType: ScreenLetterPracticeType = ScreenLetterPracticeType.Reading
     }

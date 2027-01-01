@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -296,6 +297,8 @@ private fun ConfiguringState(
                     checked = altStrokeEvaluatorEnabled,
                     onChange = { altStrokeEvaluatorEnabled = it }
                 )
+
+                KanaAutoPlayOption(configuration.kanaAutoPlay, strings.kanaAutoPlayWritingMessage)
             }
 
             is LetterPracticeConfiguration.Reading -> {
@@ -316,11 +319,24 @@ private fun ConfiguringState(
                     onChange = { configuration.useRomajiForKanaWords.value = it }
                 )
 
+                KanaAutoPlayOption(configuration.kanaAutoPlay, strings.kanaAutoPlayReadingMessage)
+
             }
         }
 
     }
 
+}
+
+@Composable
+private fun KanaAutoPlayOption(enabled: MutableState<Boolean>?, message: String) {
+    enabled ?: return
+    PracticeConfigurationOption(
+        title = resolveString { letterPractice.kanaAutoPlayTitle },
+        subtitle = message,
+        checked = enabled.value,
+        onChange = { enabled.value = it }
+    )
 }
 
 /** One letter card: writing or reading. Also shown by mixed review. */

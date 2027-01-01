@@ -86,6 +86,7 @@ class VocabPracticeViewModel(
                 newCardsOrder.set(configurationState.cardsSelectorState.newCardsOrder.value)
                 vocabReadingPickerShowMeaning.set(configurationState.readingPicker.showMeaning.value)
                 vocabReadingPickerTypedDeckIds.set(configurationState.readingPicker.updatedTypedDeckIds())
+                configurationState.playAudio?.let { vocabAutoPlayAudio.set(it.value) }
                 // Only the sides on offer, so that the switch an unopened one replaced keeps counting
                 when (configurationState.practiceType) {
                     ScreenVocabPracticeType.Flashcard -> {

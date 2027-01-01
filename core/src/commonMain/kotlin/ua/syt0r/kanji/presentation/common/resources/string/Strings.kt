@@ -663,6 +663,9 @@ interface LetterPracticeStrings {
 
     val altStrokeEvaluatorTitle: String
     val altStrokeEvaluatorMessage: String
+    val kanaAutoPlayTitle: String
+    val kanaAutoPlayWritingMessage: String
+    val kanaAutoPlayReadingMessage: String
 
     val variantsTitle: String
     val variantsHint: String
