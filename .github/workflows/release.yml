@@ -1,0 +1,80 @@
+# Puts the app in a release, when started by hand from the Actions tab. It is signed with the key in the DEBUG_KEYSTORE
+# secret (an Android debug keystore in base64), so that it installs over the copies signed with that key.
+# The release is named after the branch's versionCode, which has to go up each time.
+name: Release the app
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to release
+        required: true
+        default: audio-on-configuration
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Where the build looks for the debug key; the runner's own settings would send it elsewhere
+      ANDROID_USER_HOME: /home/runner/.android
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - id: version
+        run: |
+          code=$(grep -oP 'versionCode = \K[0-9]+' buildSrc/src/main/kotlin/AppVersion.kt)
+          echo "name=build-$code" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - name: Use the kept key
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          test -n "$KEYSTORE" || { echo "::error::The DEBUG_KEYSTORE secret isn't set"; exit 1; }
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$KEYSTORE" | base64 --decode > "$ANDROID_USER_HOME/debug.keystore"
+          keytool -list -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android -alias androiddebugkey > /dev/null \
+            || { echo "::error::DEBUG_KEYSTORE isn't a debug keystore"; exit 1; }
+      - run: bash ./gradlew :app:assembleFdroidDebug
+      - name: Check the app is signed with that key
+        run: |
+          key=$(keytool -exportcert -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android \
+            -alias androiddebugkey 2>/dev/null | sha256sum | cut -d' ' -f1)
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$signer" verify --print-certs app/build/outputs/apk/fdroid/debug/*.apk | grep -q "$key" \
+            || { echo "::error::The app is signed with another key"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/fdroid/debug/*.apk
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          mv *.apk "kanji-dojo-fork-$NAME.apk"
+          gh release create "$NAME" "kanji-dojo-fork-$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
+            --title "$NAME" --notes "A build of this personal fork. What's in it is listed in CHANGES.md."
