@@ -254,6 +254,6 @@ Each branch contains all the earlier ones. There is no `phase-3`: that phase, a 
 | `phase-9` | 9 Dec | 10 | Mixed review; 9B: vocab practice crash fix, choosing the types and size on a start sheet |
 | `other-forks-ideas` | 24 Dec | 9 | Mixed review start fix, part names and sound parts, on or kun label, note as a hint, card sides, search |
 | `better-lookalikes` | 25 to 26 Dec | 5 | Lookalike kanji picked by how they are drawn, the public README, builds on GitHub |
-| `audio-on-configuration` | 1 Jan 2027 | 2 | The audio switches on the Configuration page, downloads |
+| `audio-on-configuration` | 1 Jan 2027 | 3 | The audio switches on the Configuration page, downloads |
 
 The code was written with Claude Code, working from briefs by the author.
