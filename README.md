@@ -8,7 +8,7 @@
 
 An Android app for learning to read and write Japanese. It's a modified version of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo) by Yaroslav Shuliak, whose own project is now archived. It isn't connected with the original, though it still has its name and icon.
 
-I changed it to suit how I study and put it here in case someone finds it useful. There are no downloads and no support, and some of it is made for my own setup.
+I changed it to suit how I study and put it here in case someone finds it useful. The finished app is under [Releases](https://github.com/Viohl/Kanji-Dojo/releases), or you can build it yourself. There is no support, and some of it is made for my own setup.
 
 <p>
 <img src="docs/screenshots/reading-question.png" width="24%" alt="A reading question that says it wants the on reading, with a button for your own note as a hint"/>
